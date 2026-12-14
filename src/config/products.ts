@@ -19,6 +19,10 @@ export type Product = {
   formats: string[];
   features: string[];
   image: string | null;
+  /** true si la foto no es del producto real (p. ej. generada con IA): muestra "Imagen referencial". */
+  imageIsReference?: boolean;
+  /** Qué parte de la foto mostrar al recortarla (CSS object-position, p. ej. "50% 40%"). */
+  imagePosition?: string;
 };
 
 export const products: Product[] = [
@@ -36,7 +40,8 @@ export const products: Product[] = [
       "Tu WhatsApp, tus redes y tu sitio web",
       "Cambias tus datos cuando quieras",
     ],
-    image: null,
+    image: "/productos/tarjeta.webp",
+    imageIsReference: true,
   },
   {
     kind: "sos",
@@ -52,7 +57,9 @@ export const products: Product[] = [
       "Tú eliges qué se muestra y qué no",
       "Para niños, adultos mayores y para ti",
     ],
-    image: null,
+    image: "/productos/pulsera_sos_keztap.webp",
+    imageIsReference: true,
+    imagePosition: "50% 45%",
   },
   {
     kind: "conductor",

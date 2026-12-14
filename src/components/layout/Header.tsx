@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
@@ -39,13 +39,13 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Principal" className="hidden md:block">
+        <nav aria-label="Principal" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-full px-3 py-2 text-sm text-text-muted transition-colors hover:text-text"
+                  className="whitespace-nowrap rounded-full px-3 py-2 text-sm text-text-muted transition-colors hover:text-text"
                 >
                   {item.label}
                 </Link>
@@ -58,14 +58,22 @@ export function Header() {
           {/* Selector de paleta y fondo: compacto en escritorio, panel en pantallas chicas */}
           <ThemeControls variant="compact" className="hidden xl:flex" />
           <ThemeMenu className="xl:hidden" />
+          <Link
+            href="/mi-espacio"
+            aria-label="Tu espacio"
+            title="Tu espacio"
+            className="hidden h-11 w-11 place-items-center rounded-full border border-border text-sm font-medium text-text-muted transition-colors hover:text-text lg:grid"
+          >
+            <UserRound className="h-5 w-5" aria-hidden="true" />
+          </Link>
           <span className="hidden sm:contents">
-            <ButtonLink href="/demo/tarjeta" variant="secondary">
+            <ButtonLink href="/demo/tarjeta" variant="secondary" className="whitespace-nowrap">
               Ver ejemplo
             </ButtonLink>
           </span>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-full border border-border md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full border border-border lg:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
@@ -79,10 +87,10 @@ export function Header() {
       <nav
         id="menu-movil"
         aria-label="Menú móvil"
-        className={`border-t border-border bg-bg md:hidden ${open ? "block" : "hidden"}`}
+        className={`border-t border-border bg-bg lg:hidden ${open ? "block" : "hidden"}`}
       >
         <ul className="container-page flex flex-col py-3">
-          {[...nav, { href: "/demo/tarjeta", label: "Ver ejemplo" }].map((item) => (
+          {[...nav, { href: "/demo/tarjeta", label: "Ver ejemplo" }, { href: "/mi-espacio", label: "Tu espacio" }].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}

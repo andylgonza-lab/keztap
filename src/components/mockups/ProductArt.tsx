@@ -21,7 +21,13 @@ export function ProductArt({ product }: { product: Product }) {
           fill
           sizes="(min-width: 768px) 40vw, 100vw"
           className="object-cover"
+          style={product.imagePosition ? { objectPosition: product.imagePosition } : undefined}
         />
+        {product.imageIsReference && (
+          <span className="absolute left-3 top-3 rounded-full border border-border bg-bg/85 px-2.5 py-1 text-[11px] font-semibold text-text-muted backdrop-blur">
+            Imagen referencial
+          </span>
+        )}
       </div>
     );
   }

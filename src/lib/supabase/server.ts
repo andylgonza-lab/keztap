@@ -24,7 +24,7 @@ export async function createClient() {
           }
         } catch {
           // Llamado desde un Server Component: no se pueden escribir cookies.
-          // La sesión se refresca en el proxy (Etapa 2).
+          // La sesión se refresca en el proxy (src/proxy.ts).
         }
       },
     },

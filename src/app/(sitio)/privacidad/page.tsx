@@ -1,3 +1,4 @@
+import { legalVersions } from "@/config/legal";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { brand } from "@/config/brand";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadPage() {
   return (
-    <LegalPage title="Política de privacidad" version="borrador-1">
+    <LegalPage title="Política de privacidad" version={legalVersions.privacidad}>
       <section>
         <h2>1. Responsable del tratamiento</h2>
         <p>

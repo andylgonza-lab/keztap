@@ -46,15 +46,70 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0008), y luego `supabase/seed.sql`.
-4. Reinicia `npm run dev`.
+     `supabase/migrations/` **en orden** (0001 → 0009), y luego `supabase/seed.sql`.
+4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+5. Reinicia `npm run dev`.
+
+### Ingreso con Google (forma principal)
+
+1. En https://console.cloud.google.com crea un proyecto (por ejemplo "Keztap").
+2. **APIs y servicios → Pantalla de consentimiento de OAuth** (o "Google Auth Platform → Branding"):
+   tipo **Externo**, nombre de la app "Keztap", tu correo de soporte, y los permisos básicos
+   (`email`, `profile`, `openid`). Agrega tu correo como usuario de prueba mientras pruebas.
+3. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**:
+   - *Orígenes de JavaScript autorizados*: `http://localhost:3000` (y luego `https://keztap.cl`).
+   - *URI de redireccionamiento autorizados*: `https://TU-PROYECTO.supabase.co/auth/v1/callback`
+     (aparece en Supabase → Authentication → Sign In / Providers → Google, como "Callback URL").
+4. Copia el **ID de cliente** y el **Secreto** en Supabase → **Authentication → Sign In / Providers → Google**
+   y actívalo. (El secreto queda guardado en Supabase, no en este proyecto.)
+5. En **Authentication → URL Configuration** agrega `http://localhost:3000/auth/confirmar`
+   en *Redirect URLs* (ver abajo).
+6. Antes de abrirlo al público, en la pantalla de consentimiento pasa la app a **"En producción"**.
+
+Para dejar **solo** Google (sin la opción por correo), cambia `emailCode` a `false` en
+`src/config/auth.ts`.
+
+### Ingreso por correo (opción secundaria)
+
+Para quien no tiene Google: entra con un código que le llega al correo (sin contraseña).
+
+1. **Authentication → URL Configuration**:
+   - *Site URL*: `http://localhost:3000` (en producción, `https://keztap.cl`).
+   - *Redirect URLs*: agrega `http://localhost:3000/auth/confirmar` (y luego `https://keztap.cl/auth/confirmar`).
+2. **Authentication → Email Templates → Magic Link**: reemplaza el contenido por algo así,
+   para que el correo traiga el código **y** un enlace que funcione en cualquier navegador:
+   ```html
+   <h2>Tu código para entrar a Keztap</h2>
+   <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
+   <p>O entra directo con este enlace:</p>
+   <p><a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=email&next=/mi-espacio">Entrar a mi espacio</a></p>
+   <p>Si no pediste este correo, ignóralo.</p>
+   ```
+   Haz lo mismo en la plantilla **Confirm signup** (la reciben las personas nuevas).
+3. El correo que trae Supabase de fábrica permite **muy pocos envíos por hora**: sirve para probar.
+   Antes de vender, configura un servidor de correo propio (**Authentication → SMTP Settings**,
+   por ejemplo Resend o Brevo).
+
+### Probar con una tarjeta de prueba
+
+En el **SQL Editor** ejecuta `supabase/dev/crear_tarjeta_prueba.sql`. Te devuelve un `enlace`
+(lo que iría grabado en la tarjeta) y un `codigo` (lo que iría impreso en el empaque).
+Abre el enlace, toca **Dejarla lista**, entra con tu correo y escribe el código.
+(En la Etapa 3 el panel de administración generará tarjetas por lotes.)
 
 ## Estructura
 
 ```
 src/
-  app/            Rutas. app/(sitio)/ = páginas públicas del negocio (landing, demos, legales),
-                  con header, footer y botones flotantes. La carpeta entre paréntesis no cambia la URL.
+  app/            Rutas. La carpeta entre paréntesis no cambia la URL.
+                  (sitio)/  páginas públicas del negocio, con header, footer y botones flotantes
+                  (cuenta)/ /ingresar y /mi-espacio ("tu espacio" del cliente)
+                  c/[slug]/ página pública de cada tarjeta
+                  auth/     enlace del correo de ingreso
+  proxy.ts        Renueva la sesión y protege /mi-espacio
   components/     Componentes (landing, layout, mockups, perfiles, theme, UI)
   config/         brand.ts (marca y WhatsApp), design-tokens.ts (colores), products.ts (catálogo y precios)
   content/        Textos: FAQ y datos ficticios de las demos
@@ -62,6 +117,8 @@ src/
 supabase/
   migrations/     Esquema de base de datos con RLS
   seed.sql        Productos y versiones legales iniciales
+  dev/            Scripts SOLO para pruebas (crear una tarjeta de prueba)
+  dev/            Scripts SOLO para pruebas (crear una tarjeta de prueba)
 ```
 
 ## Colores y temas

@@ -1,3 +1,4 @@
+import { legalVersions } from "@/config/legal";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { brand } from "@/config/brand";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TerminosPage() {
   return (
-    <LegalPage title="Términos y condiciones" version="borrador-1">
+    <LegalPage title="Términos y condiciones" version={legalVersions.terminos}>
       <section>
         <h2>1. El servicio</h2>
         <p>

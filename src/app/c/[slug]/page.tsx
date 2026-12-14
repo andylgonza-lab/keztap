@@ -1,0 +1,218 @@
+import { Clock, EyeOff, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { Suspense, type ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
+import { CardProfileView } from "@/components/profile/CardProfileView";
+import { ThemeMenu } from "@/components/theme/ThemeControls";
+import { buttonClasses } from "@/components/ui/Button";
+import { brand } from "@/config/brand";
+import type { ProductKind } from "@/config/design-tokens";
+import type { CardData } from "@/lib/card";
+import { avatarPublicUrl, hasSupabaseEnv } from "@/lib/env";
+import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
+import { parseOrigen, recordScan } from "@/lib/scans";
+import { SLUG_PATTERN } from "@/lib/slug";
+import { getNetwork, type SocialLink } from "@/lib/social";
+import { createPublicClient } from "@/lib/supabase/public";
+
+/**
+ * Página pública de cada tarjeta: https://keztap.cl/c/[slug]
+ * Sin header del sitio ni botones flotantes (CLAUDE.md §5.5/§5.6), pero
+ * respeta los colores que eligió quien la visita. No se indexa en buscadores.
+ */
+export const metadata: Metadata = {
+  title: { absolute: `Tarjeta · ${brand.name}` },
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "no-referrer",
+};
+
+export default function TagPage(props: PageProps<"/c/[slug]">) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="relative flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <Link href="/" aria-label={`${brand.name}, conocer más`} className="rounded-lg opacity-90 hover:opacity-100">
+          <Logo gradientId="logo-tag" className="scale-90 origin-left" />
+        </Link>
+        <ThemeMenu />
+      </header>
+      <main id="contenido" className="flex flex-1 flex-col items-center px-4 pt-6 pb-10">
+        <div className="w-full max-w-md">
+          <Suspense fallback={<CardSkeleton />}>
+            <TagContent {...props} />
+          </Suspense>
+        </div>
+      </main>
+      <footer className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-sm text-text-muted">
+        Hecho con {brand.name} ·{" "}
+        <Link href="/" className="font-semibold text-text underline underline-offset-4">
+          Quiero la mía
+        </Link>
+      </footer>
+    </div>
+  );
+}
+
+type EstadoPublico = { tipo: ProductKind; estado: "sin_activar" | "activa" | "no_disponible" };
+
+type PerfilPublico = {
+  nombre: string;
+  cargo: string | null;
+  empresa: string | null;
+  bio: string | null;
+  telefono: string | null;
+  whatsapp: string | null;
+  email: string | null;
+  sitio_web: string | null;
+  redes: unknown;
+  avatar_path: string | null;
+};
+
+async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  if (!SLUG_PATTERN.test(slug)) notFound();
+
+  const ip = await getClientIp();
+  if (!rateLimit(`c:${ip}`, 60, 60 * 1000)) {
+    return (
+      <Message icon={<Clock className="h-6 w-6" />} title="Un momento, por favor">
+        Recibimos muchas visitas seguidas desde tu conexión. Espera un minuto y vuelve a intentar.
+      </Message>
+    );
+  }
+
+  if (!hasSupabaseEnv()) return <Unavailable />;
+
+  const supabase = createPublicClient();
+  const { data: estado, error } = await supabase.rpc("estado_publico_tag", { p_slug: slug });
+  if (error) {
+    console.error("[c] estado", error.code);
+    return <Unavailable />;
+  }
+  if (!estado) notFound();
+  const { tipo, estado: e } = estado as EstadoPublico;
+
+  if (e === "sin_activar") {
+    return (
+      <Message icon={<Sparkles className="h-6 w-6" />} title="Esta tarjeta todavía no está lista">
+        <p>Si es tuya, déjala lista en un par de minutos. Solo necesitas el código que viene en el empaque.</p>
+        <Link
+          href={`/mi-espacio?activar=${encodeURIComponent(slug)}#activar`}
+          className={buttonClasses("cta", "md", "mt-6")}
+        >
+          Dejarla lista
+        </Link>
+      </Message>
+    );
+  }
+
+  if (e === "no_disponible") {
+    return (
+      <Message icon={<EyeOff className="h-6 w-6" />} title="Esta tarjeta no está disponible">
+        Su dueño la pausó o la reportó como perdida. Si la encontraste, gracias por tu ayuda: puedes escribirnos a{" "}
+        <a href={`mailto:${brand.email}`} className="font-semibold text-text underline underline-offset-4">
+          {brand.email}
+        </a>
+        .
+      </Message>
+    );
+  }
+
+  // Desde aquí la tarjeta está funcionando: contamos la visita después de responder.
+  const ipHash = hashIp(ip);
+  const origen = parseOrigen(sp.o);
+  after(() => recordScan(slug, origen, ipHash));
+
+  if (tipo !== "presentacion") {
+    return (
+      <Message icon={<Clock className="h-6 w-6" />} title="Muy pronto">
+        Esta página estará lista muy pronto.
+      </Message>
+    );
+  }
+
+  const { data: perfil, error: perfilError } = await supabase.rpc("perfil_publico_presentacion", { p_slug: slug });
+  if (perfilError) {
+    console.error("[c] perfil", perfilError.code);
+    return <Unavailable />;
+  }
+  if (!perfil) {
+    return (
+      <Message icon={<Clock className="h-6 w-6" />} title="Aún no hay nada que mostrar">
+        Su dueño todavía está completando esta página. Vuelve a intentarlo más tarde.
+      </Message>
+    );
+  }
+
+  const p = perfil as PerfilPublico;
+  const card: CardData = {
+    nombre: p.nombre,
+    cargo: p.cargo,
+    empresa: p.empresa,
+    bio: p.bio,
+    telefono: p.telefono,
+    whatsapp: p.whatsapp,
+    email: p.email,
+    sitioWeb: p.sitio_web,
+    redes: sanitizeRedes(p.redes),
+    avatarUrl: avatarPublicUrl(p.avatar_path),
+  };
+
+  return (
+    <div className="overflow-hidden rounded-[2rem] border border-border bg-surface/80 backdrop-blur">
+      <CardProfileView card={card} live />
+    </div>
+  );
+}
+
+/** Solo muestra redes conocidas con enlace https (defensa extra). */
+function sanitizeRedes(value: unknown): SocialLink[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (r): r is SocialLink =>
+        typeof r === "object" &&
+        r !== null &&
+        typeof r.red === "string" &&
+        typeof r.url === "string" &&
+        Boolean(getNetwork(r.red)) &&
+        r.url.startsWith("https://"),
+    )
+    .slice(0, 10);
+}
+
+function Message({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10 rounded-[2rem] border border-border bg-surface/80 px-6 py-10 text-center backdrop-blur">
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-surface-2 text-acc" aria-hidden="true">
+        {icon}
+      </div>
+      <h1 className="mt-5 font-display text-2xl font-bold">{title}</h1>
+      <div className="mt-3 text-text-muted">{children}</div>
+    </section>
+  );
+}
+
+function Unavailable() {
+  return (
+    <Message icon={<Clock className="h-6 w-6" />} title="No pudimos abrir esta página">
+      Algo no salió bien de nuestro lado. Inténtalo de nuevo en un momento.
+    </Message>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className="mt-4 rounded-[2rem] border border-border bg-surface/60 px-6 pt-10 pb-8" aria-hidden="true">
+      <div className="mx-auto h-24 w-24 rounded-full bg-surface-2" />
+      <div className="mx-auto mt-4 h-6 w-40 rounded bg-surface-2" />
+      <div className="mx-auto mt-2 h-4 w-28 rounded bg-surface-2" />
+      <div className="mt-8 grid grid-cols-2 gap-3">
+        <div className="h-11 rounded-xl bg-surface-2" />
+        <div className="h-11 rounded-xl bg-surface-2" />
+      </div>
+    </div>
+  );
+}

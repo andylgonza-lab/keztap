@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Perfiles de clientes (/c/...) y paneles privados no deben indexarse.
-      disallow: ["/c/", "/panel/", "/admin/", "/api/"],
+      disallow: ["/c/", "/mi-espacio", "/ingresar", "/auth/", "/admin/", "/api/"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,

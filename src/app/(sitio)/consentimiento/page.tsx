@@ -1,3 +1,4 @@
+import { legalVersions } from "@/config/legal";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { brand } from "@/config/brand";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ConsentimientoPage() {
   return (
-    <LegalPage title="Consentimiento para el tratamiento de datos de salud" version="borrador-1">
+    <LegalPage title="Consentimiento para el tratamiento de datos de salud" version={legalVersions.consentimiento_salud}>
       <section>
         <h2>¿Por qué te pedimos esto?</h2>
         <p>
