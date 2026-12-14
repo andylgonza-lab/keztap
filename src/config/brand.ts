@@ -22,6 +22,7 @@ export const brand = {
    * ni guiones). Ejemplo: "569XXXXXXXX". Si queda vacío, el botón flotante de
    * WhatsApp no se muestra.
    */
+  // TODO: número FICTICIO mientras el repositorio sea público. Poner el real antes de vender.
   whatsapp: "56900000000",
   /** Correo de contacto. */
   email: "contacto@keztap.cl",
