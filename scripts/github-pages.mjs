@@ -76,6 +76,29 @@ function completar() {
     }
   };
   recorrer(salida);
+
+  // La imagen para compartir sale sin extensión y GitHub Pages la entrega
+  // como archivo genérico; WhatsApp y otras redes podrían no mostrarla.
+  // La copiamos como .png y actualizamos las páginas que la mencionan.
+  const og = path.join(salida, "opengraph-image");
+  if (fs.existsSync(og) && fs.statSync(og).isFile()) {
+    fs.copyFileSync(og, path.join(salida, "opengraph-image.png"));
+    const htmls = [];
+    const buscarHtml = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const r = path.join(dir, e.name);
+        if (e.isDirectory()) buscarHtml(r);
+        else if (e.name.endsWith(".html")) htmls.push(r);
+      }
+    };
+    buscarHtml(salida);
+    for (const html of htmls) {
+      const texto = fs.readFileSync(html, "utf8");
+      const nuevo = texto.replaceAll("/opengraph-image?", "/opengraph-image.png?");
+      if (nuevo !== texto) fs.writeFileSync(html, nuevo);
+    }
+  }
+
   // Evita que GitHub Pages ignore la carpeta _next (por empezar con "_").
   fs.writeFileSync(path.join(salida, ".nojekyll"), "");
   console.log(`vitrina lista: ${copias} archivos de navegación copiados`);
