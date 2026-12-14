@@ -1,0 +1,103 @@
+"use client";
+
+import { AnimatePresence, m } from "framer-motion";
+import { ExternalLink } from "lucide-react";
+import { useId, useState, type KeyboardEvent } from "react";
+import { PhoneFrame } from "@/components/mockups/PhoneFrame";
+import { CardProfileView } from "@/components/profile/CardProfileView";
+import { SosProfileView } from "@/components/profile/SosProfileView";
+import { ButtonLink } from "@/components/ui/Button";
+
+const tabs = [
+  {
+    key: "tarjeta",
+    label: "Tarjeta de presentación",
+    href: "/demo/tarjeta",
+    text: "Así ve tu perfil quien acerca su celular a tu tarjeta: botones para llamarte, escribirte por WhatsApp y guardar tu contacto en un clic.",
+  },
+  {
+    key: "sos",
+    label: "Pulsera SOS",
+    href: "/demo/sos",
+    text: "Así ve una persona que ayuda en una emergencia: solo los datos que tú elegiste mostrar y botones para llamar a tus contactos.",
+  },
+] as const;
+
+type TabKey = (typeof tabs)[number]["key"];
+
+/** Pestañas accesibles (patrón WAI-ARIA: flechas izquierda/derecha). */
+export function LiveDemo() {
+  const [active, setActive] = useState<TabKey>("tarjeta");
+  const baseId = useId();
+  const current = tabs.find((t) => t.key === active)!;
+
+  function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const idx = tabs.findIndex((t) => t.key === active);
+    const next = tabs[(idx + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    setActive(next.key);
+    document.getElementById(`${baseId}-tab-${next.key}`)?.focus();
+  }
+
+  return (
+    <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
+      <div>
+        <div role="tablist" aria-label="Elige una demo" className="inline-flex rounded-full border border-border bg-surface p-1">
+          {tabs.map((t) => {
+            const selected = t.key === active;
+            return (
+              <button
+                key={t.key}
+                id={`${baseId}-tab-${t.key}`}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActive(t.key)}
+                onKeyDown={onKeyDown}
+                className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
+                  selected ? "bg-surface-2 text-text" : "text-text-muted hover:text-text"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${active}`}>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-text-muted">{current.text}</p>
+          <p className="mt-3 text-sm text-text-muted">
+            <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-medium text-text">Demo</span>{" "}
+            Todos los datos son ficticios.
+          </p>
+          <ButtonLink href={current.href} variant="secondary" className="mt-8">
+            Abrir demo completa <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </ButtonLink>
+        </div>
+      </div>
+
+      <div className="flex justify-center">
+        <PhoneFrame
+          label={`Vista previa de la demo: ${current.label}, con datos ficticios.`}
+          className="w-[16rem] sm:w-[17rem]"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={active}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25 }}
+              aria-hidden="true"
+            >
+              {active === "tarjeta" ? <CardProfileView compact /> : <SosProfileView compact />}
+            </m.div>
+          </AnimatePresence>
+        </PhoneFrame>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de diseño (Tailwind CSS v4).
+ * En Tailwind 4 la configuración vive aquí, en @theme, en lugar de
+ * tailwind.config. Cada --color-X genera clases como bg-X, text-X, border-X.
+ * Fuente de verdad equivalente en TypeScript: src/config/design-tokens.ts
+ */
+@theme {
+  --color-bg: #0a0f1e;
+  --color-surface: #121a2e;
+  --color-surface-2: #182340;
+  --color-border: #1f2a44;
+  --color-text: #f5f7fb;
+  --color-text-muted: #9aa7c0;
+  --color-brand-from: #6366f1;
+  --color-brand-to: #22d3ee;
+  /* Solo botones de compra y acción principal */
+  --color-cta: #ff7a45;
+  --color-cta-hover: #ff8f63;
+  --color-cta-text: #0a0f1e;
+  --color-success: #22c55e;
+  /* Solo contexto de emergencia / SOS */
+  --color-danger: #ef4444;
+
+  /* Color por producto */
+  --color-presentacion: #22d3ee;
+  --color-sos: #ef4444;
+  --color-conductor: #f59e0b;
+  --color-recuerdo: #a78bfa;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.75rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Foco visible y consistente para navegación con teclado */
+:focus-visible {
+  outline: 2px solid var(--color-brand-to);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Las secciones con ancla no quedan tapadas por el header fijo */
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, var(--color-brand-from), var(--color-brand-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-brand {
+  background-image: linear-gradient(120deg, var(--color-brand-from), var(--color-brand-to));
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Acordeón FAQ: animación nativa de <details> donde el navegador la soporte */
+details.faq::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size 0.3s ease,
+    content-visibility 0.3s allow-discrete;
+}
+details.faq[open]::details-content {
+  block-size: auto;
+}
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
