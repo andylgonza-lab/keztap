@@ -1,13 +1,29 @@
 import type { NextConfig } from "next";
 
+/**
+ * Versión vitrina para GitHub Pages (solo archivos fijos, sin servidor).
+ * Se activa únicamente desde .github/workflows/pages.yml.
+ */
+const staticDemo = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  experimental: {
-    // La foto de la tarjeta puede pesar hasta 2 MB (se valida en el servidor).
-    serverActions: { bodySizeLimit: "3mb" },
-  },
+  // La vitrina es 100% fija: no usa estas funciones del servidor.
+  cacheComponents: !staticDemo,
+  partialPrefetching: !staticDemo,
+  ...(staticDemo
+    ? {
+        output: "export",
+        basePath: basePath || undefined,
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        experimental: {
+          // La foto de la tarjeta puede pesar hasta 2 MB (se valida en el servidor).
+          serverActions: { bodySizeLimit: "3mb" },
+        },
+      }),
   turbopack: {
     rules: {
       "*.css": {

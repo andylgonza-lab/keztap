@@ -4,6 +4,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ParticlesBackground } from "@/components/theme/ParticlesBackground";
 import { ThemeSync } from "@/components/theme/ThemeSync";
 import { brand, siteUrl } from "@/config/brand";
+import { isStaticDemo } from "@/config/deploy";
 import { themes } from "@/config/design-tokens";
 import { organizationJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { themeInitScript } from "@/lib/theme";
@@ -38,7 +39,8 @@ export const metadata: Metadata = {
     title,
     description: brand.description,
   },
-  robots: { index: true, follow: true },
+  // La vitrina de GitHub Pages es una muestra: que los buscadores no la indexen.
+  robots: isStaticDemo ? { index: false, follow: false } : { index: true, follow: true },
   formatDetection: { telephone: false },
 };
 

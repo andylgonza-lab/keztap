@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/config/brand";
+import { isStaticDemo } from "@/config/deploy";
 
 export default function robots(): MetadataRoute.Robots {
+  // Vitrina de muestra (GitHub Pages): no indexar nada.
+  if (isStaticDemo) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: {
       userAgent: "*",

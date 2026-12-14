@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { assetPath } from "@/config/deploy";
 import type { ProductKind } from "@/config/design-tokens";
 import { inkColor, productColors } from "@/config/design-tokens";
 import type { Product } from "@/config/products";
@@ -16,7 +17,7 @@ export function ProductArt({ product }: { product: Product }) {
     return (
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
         <Image
-          src={product.image}
+          src={assetPath(product.image)}
           alt={product.name}
           fill
           sizes="(min-width: 768px) 40vw, 100vw"

@@ -1,0 +1,51 @@
+# Publica la "vitrina" de Keztap en GitHub Pages cada vez que se sube algo a main.
+# La vitrina es la página principal, los ejemplos y los textos legales (sin
+# ingreso ni "tu espacio", porque GitHub Pages no tiene servidor).
+# Dirección: https://<usuario>.github.io/<repositorio>/
+name: Vitrina en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_STATIC_DEMO: "1"
+      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/github-pages.mjs preparar
+      - run: npx next build
+      - run: node scripts/github-pages.mjs completar
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

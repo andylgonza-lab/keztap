@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { brand } from "@/config/brand";
+import { isStaticDemo } from "@/config/deploy";
 import { ThemeControls, ThemeMenu } from "@/components/theme/ThemeControls";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -58,14 +59,16 @@ export function Header() {
           {/* Selector de paleta y fondo: compacto en escritorio, panel en pantallas chicas */}
           <ThemeControls variant="compact" className="hidden xl:flex" />
           <ThemeMenu className="xl:hidden" />
-          <Link
-            href="/mi-espacio"
-            aria-label="Tu espacio"
-            title="Tu espacio"
-            className="hidden h-11 w-11 place-items-center rounded-full border border-border text-sm font-medium text-text-muted transition-colors hover:text-text lg:grid"
-          >
-            <UserRound className="h-5 w-5" aria-hidden="true" />
-          </Link>
+          {!isStaticDemo && (
+            <Link
+              href="/mi-espacio"
+              aria-label="Tu espacio"
+              title="Tu espacio"
+              className="hidden h-11 w-11 place-items-center rounded-full border border-border text-sm font-medium text-text-muted transition-colors hover:text-text lg:grid"
+            >
+              <UserRound className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          )}
           <span className="hidden sm:contents">
             <ButtonLink href="/demo/tarjeta" variant="secondary" className="whitespace-nowrap">
               Ver ejemplo
@@ -90,7 +93,11 @@ export function Header() {
         className={`border-t border-border bg-bg lg:hidden ${open ? "block" : "hidden"}`}
       >
         <ul className="container-page flex flex-col py-3">
-          {[...nav, { href: "/demo/tarjeta", label: "Ver ejemplo" }, { href: "/mi-espacio", label: "Tu espacio" }].map((item) => (
+          {[
+            ...nav,
+            { href: "/demo/tarjeta", label: "Ver ejemplo" },
+            ...(isStaticDemo ? [] : [{ href: "/mi-espacio", label: "Tu espacio" }]),
+          ].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
