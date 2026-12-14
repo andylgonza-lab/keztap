@@ -19,7 +19,7 @@ export function SaveContactButton() {
     <button
       type="button"
       onClick={handleClick}
-      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-presentacion py-3 text-sm font-semibold text-bg transition-transform active:scale-[0.98]"
+      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-presentacion py-3 text-sm font-semibold text-ink transition-transform active:scale-[0.98]"
     >
       <Download className="h-4 w-4" aria-hidden="true" />
       Guardar contacto

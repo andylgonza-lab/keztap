@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { brand } from "@/config/brand";
+import { ThemeControls, ThemeMenu } from "@/components/theme/ThemeControls";
 import { ButtonLink } from "@/components/ui/Button";
 
 const nav = [
@@ -26,7 +27,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-bg/75 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-bg/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"
@@ -54,9 +55,14 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ButtonLink href="/demo/tarjeta" variant="secondary" className="hidden sm:inline-flex">
-            Ver demo
-          </ButtonLink>
+          {/* Selector de paleta y fondo: compacto en escritorio, panel en pantallas chicas */}
+          <ThemeControls variant="compact" className="hidden xl:flex" />
+          <ThemeMenu className="xl:hidden" />
+          <span className="hidden sm:contents">
+            <ButtonLink href="/demo/tarjeta" variant="secondary">
+              Ver ejemplo
+            </ButtonLink>
+          </span>
           <button
             type="button"
             className="grid h-11 w-11 place-items-center rounded-full border border-border md:hidden"
@@ -76,7 +82,7 @@ export function Header() {
         className={`border-t border-border bg-bg md:hidden ${open ? "block" : "hidden"}`}
       >
         <ul className="container-page flex flex-col py-3">
-          {[...nav, { href: "/demo/tarjeta", label: "Ver demo" }].map((item) => (
+          {[...nav, { href: "/demo/tarjeta", label: "Ver ejemplo" }].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}

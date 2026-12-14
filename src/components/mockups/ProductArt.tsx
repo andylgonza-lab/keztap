@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ProductKind } from "@/config/design-tokens";
-import { productColors } from "@/config/design-tokens";
+import { inkColor, productColors } from "@/config/design-tokens";
 import type { Product } from "@/config/products";
 
 /**
@@ -30,13 +30,13 @@ export function ProductArt({ product }: { product: Product }) {
     <div
       className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border"
       style={{
-        background: `radial-gradient(120% 90% at 70% 10%, ${color}33, transparent 60%), #0d1426`,
+        background: `radial-gradient(120% 90% at 70% 10%, ${color}40, transparent 60%), var(--card2)`,
       }}
     >
       <svg viewBox="0 0 320 240" className="h-full w-full" role="img" aria-label={`Ilustración referencial: ${product.name}`}>
         <Art kind={product.kind} color={color} />
       </svg>
-      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[11px] font-medium text-text-muted backdrop-blur">
+      <span className="absolute left-3 top-3 rounded-full border border-border bg-bg/85 px-2.5 py-1 text-[11px] font-semibold text-text-muted backdrop-blur">
         Imagen referencial · reemplazar
       </span>
     </div>
@@ -58,22 +58,22 @@ function Art({ kind, color }: { kind: ProductKind; color: string }) {
     case "presentacion":
       return (
         <g>
-          <rect x="62" y="66" width="176" height="111" rx="14" fill="#1b2540" transform="rotate(-8 150 120)" />
+          <rect x="62" y="66" width="176" height="111" rx="14" className="fill-border" transform="rotate(-8 150 120)" />
           <rect x="78" y="58" width="176" height="111" rx="14" fill={color} transform="rotate(4 166 113)" />
           <g transform="rotate(4 166 113)">
-            <rect x="96" y="76" width="34" height="34" rx="9" fill="#0A0F1E" opacity=".85" />
-            <rect x="96" y="132" width="90" height="8" rx="4" fill="#0A0F1E" opacity=".7" />
-            <rect x="96" y="146" width="58" height="8" rx="4" fill="#0A0F1E" opacity=".45" />
-            <Waves x={214} y={140} color="#0A0F1E" />
+            <rect x="96" y="76" width="34" height="34" rx="9" fill={inkColor} opacity=".85" />
+            <rect x="96" y="132" width="90" height="8" rx="4" fill={inkColor} opacity=".7" />
+            <rect x="96" y="146" width="58" height="8" rx="4" fill={inkColor} opacity=".45" />
+            <Waves x={214} y={140} color={inkColor} />
           </g>
         </g>
       );
     case "sos":
       return (
         <g>
-          <ellipse cx="160" cy="124" rx="104" ry="58" fill="none" stroke="#2a1520" strokeWidth="30" />
+          <ellipse cx="160" cy="124" rx="104" ry="58" fill="none" className="stroke-border" strokeWidth="30" />
           <ellipse cx="160" cy="118" rx="104" ry="58" fill="none" stroke={color} strokeWidth="26" />
-          <rect x="128" y="160" width="64" height="40" rx="12" fill="#0A0F1E" stroke={color} strokeWidth="4" />
+          <rect x="128" y="160" width="64" height="40" rx="12" className="fill-bg" stroke={color} strokeWidth="4" />
           <path d="M160 168v24M148 180h24" stroke={color} strokeWidth="6" strokeLinecap="round" />
         </g>
       );
@@ -83,25 +83,25 @@ function Art({ kind, color }: { kind: ProductKind; color: string }) {
           <rect x="70" y="62" width="180" height="114" rx="14" fill={color} />
           <path
             d="M104 136l10-24c3-7 8-10 15-10h46c7 0 12 3 15 10l10 24v18h-96z"
-            fill="#0A0F1E"
+            fill={inkColor}
             opacity=".85"
           />
           <circle cx="122" cy="154" r="9" fill={color} />
           <circle cx="198" cy="154" r="9" fill={color} />
-          <rect x="218" y="76" width="20" height="26" rx="5" fill="#0A0F1E" opacity=".85" />
+          <rect x="218" y="76" width="20" height="26" rx="5" fill={inkColor} opacity=".85" />
           <circle cx="228" cy="86" r="4" fill={color} />
         </g>
       );
     case "recuerdo":
       return (
         <g>
-          <circle cx="160" cy="58" r="16" fill="none" stroke="#5b6680" strokeWidth="6" />
-          <path d="M160 74v18" stroke="#5b6680" strokeWidth="6" />
+          <circle cx="160" cy="58" r="16" fill="none" className="stroke-text-muted" strokeWidth="6" />
+          <path d="M160 74v18" className="stroke-text-muted" strokeWidth="6" />
           <path
             d="M160 196c-46-30-74-56-74-86 0-20 15-34 34-34 17 0 30 10 40 24 10-14 23-24 40-24 19 0 34 14 34 34 0 30-28 56-74 86z"
             fill={color}
           />
-          <g fill="#0A0F1E" opacity=".8">
+          <g fill={inkColor} opacity=".8">
             <rect x="128" y="118" width="6" height="20" rx="3" />
             <rect x="140" y="110" width="6" height="36" rx="3" />
             <rect x="152" y="104" width="6" height="48" rx="3" />

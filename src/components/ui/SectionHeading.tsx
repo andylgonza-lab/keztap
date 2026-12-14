@@ -19,7 +19,7 @@ export function SectionHeading({
   return (
     <Reveal className={`max-w-2xl ${alignment}`}>
       {eyebrow && (
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-to">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-acc">
           {eyebrow}
         </p>
       )}

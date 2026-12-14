@@ -2,6 +2,7 @@ import type { ProductKind } from "./design-tokens";
 
 /**
  * Catálogo de la landing. Precios PROVISORIOS en CLP (enteros, sin decimales).
+ * Textos según CLAUDE.md §5.7: voz cercana, sin tecnicismos (glosario).
  * Más adelante este catálogo vendrá de la tabla `products` de Supabase.
  *
  * `image`: ruta en /public de la foto real. Mientras sea null se muestra
@@ -13,8 +14,8 @@ export type Product = {
   name: string;
   short: string;
   description: string;
-  /** Precio "desde" en CLP. null = por definir. */
-  priceFrom: number | null;
+  /** Precio en CLP. null = por definir. TODO: revisar precios y promociones. */
+  price: number | null;
   formats: string[];
   features: string[];
   image: string | null;
@@ -25,15 +26,15 @@ export const products: Product[] = [
     kind: "presentacion",
     slug: "tarjeta-presentacion",
     name: "Tarjeta de presentación digital",
-    short: "Tu contacto completo con un toque.",
+    short: "Que te encuentren y te recuerden.",
     description:
-      "Comparte tu teléfono, WhatsApp, redes y sitio web al acercar la tarjeta a un celular. La otra persona guarda tu contacto en un clic.",
-    priceFrom: 24990,
-    formats: ["Tarjeta PVC", "Sticker", "Llavero"],
+      "Que te encuentren y te recuerden. Acercan su celular a tu tarjeta y ven tu nombre, tu WhatsApp y tus redes. Si cambias de número, lo actualizas tú y tu tarjeta sigue sirviendo.",
+    price: 24990,
+    formats: ["Tarjeta", "Sticker", "Llavero"],
     features: [
-      "Botón para guardar contacto",
-      "WhatsApp, redes y web",
-      "Cambia tus datos cuando quieras",
+      "Te guardan en su celular con un toque",
+      "Tu WhatsApp, tus redes y tu sitio web",
+      "Cambias tus datos cuando quieras",
     ],
     image: null,
   },
@@ -41,15 +42,15 @@ export const products: Product[] = [
     kind: "sos",
     slug: "pulsera-sos",
     name: "Pulsera SOS",
-    short: "Datos médicos y contactos de emergencia a mano.",
+    short: "Habla por ti cuando tú no puedes.",
     description:
-      "Quien te ayude puede ver tus datos médicos y llamar a tus contactos de emergencia escaneando la pulsera. Tú decides qué se muestra.",
-    priceFrom: 18990,
+      "Si alguna vez no puedes explicar lo que te pasa, tu pulsera lo hace por ti: quién eres, qué necesitan saber y a quién llamar. Tú eliges qué información se muestra.",
+    price: 18990,
     formats: ["Pulsera de silicona", "Llavero", "Sticker"],
     features: [
-      "Contactos de emergencia con un toque",
-      "Tú eliges qué datos se ven",
-      "Ideal para niños y adultos mayores",
+      "A quién llamar, a un toque",
+      "Tú eliges qué se muestra y qué no",
+      "Para niños, adultos mayores y para ti",
     ],
     image: null,
   },
@@ -57,15 +58,15 @@ export const products: Product[] = [
     kind: "conductor",
     slug: "pack-driver",
     name: "Tarjeta de conductor",
-    short: "Los documentos de tu vehículo, ordenados y con PIN.",
+    short: "Los papeles del auto, siempre a mano.",
     description:
-      "Guarda una copia digital del padrón, permiso de circulación, revisión técnica, seguro y licencia. Solo se abren con tu PIN.",
-    priceFrom: 20990,
+      "Ten a mano los datos y documentos de tu vehículo, sin revolver la guantera. Se abren con tu clave. Recuerda que los documentos oficiales siguen siendo los que exige la ley.",
+    price: 20990,
     formats: ["Tarjeta PVC", "Sticker para parabrisas"],
     features: [
-      "Protegida con PIN",
-      "Aviso de vencimientos",
-      "Todo en un solo lugar",
+      "Se abre solo con tu clave",
+      "Fechas de vencimiento a la vista",
+      "Padrón, permiso, revisión técnica, seguro y licencia",
     ],
     image: null,
   },
@@ -73,15 +74,15 @@ export const products: Product[] = [
     kind: "recuerdo",
     slug: "recuerdos",
     name: "Recuerdos",
-    short: "Audios, fotos y mensajes que quieres conservar.",
+    short: "Lo que no quieres olvidar, cerca de los tuyos.",
     description:
-      "Reúne audios, imágenes y chats importantes en un solo lugar. Elige si son privados, con PIN o públicos.",
-    priceFrom: null,
+      "Una voz que no quieres olvidar, una foto, una conversación. Guárdalas en un lugar cuidado y compártelas con quienes tú quieras, con solo acercar el celular.",
+    price: null,
     formats: ["Llavero", "Tarjeta", "Sticker"],
     features: [
-      "Privado, con PIN o público",
-      "Audios, fotos y chats",
-      "Un regalo con significado",
+      "Solo para ti, con clave o para todos",
+      "Audios, fotos y conversaciones",
+      "Un regalo que se queda",
     ],
     image: null,
   },

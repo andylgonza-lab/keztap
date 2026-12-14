@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/landing/Hero";
 import { Products } from "@/components/landing/Products";
 import {
+  Circle,
   Faq,
   FinalCta,
   HowItWorks,
@@ -31,6 +32,7 @@ export default function Home() {
       <Products />
       <LiveDemoSection />
       <HowItWorks />
+      <Circle />
       <UseCases />
       <Privacy />
       <Pricing />

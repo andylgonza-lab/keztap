@@ -25,12 +25,12 @@ export function HeroPhone({ idle, profile }: { idle: ReactNode; profile: ReactNo
     >
       {/* Brillo de fondo */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-10 mx-auto h-72 w-72 rounded-full bg-gradient-brand opacity-25 blur-3xl"
+        className="pointer-events-none absolute inset-x-0 top-10 mx-auto h-72 w-72 rounded-full bg-hd opacity-[var(--bo)] blur-3xl"
         aria-hidden="true"
       />
 
       <m.div style={reduce ? undefined : { y: parallax }} className="relative w-[16rem] sm:w-[17rem]">
-        <PhoneFrame label="Ilustración: un celular abre un perfil al acercarle una tarjeta con chip NFC.">
+        <PhoneFrame className="animate-bob" label="Ilustración: al acercar una tarjeta a un celular, se abre la página de su dueña.">
           {/* Pantalla en reposo */}
           <div className="absolute inset-0">{idle}</div>
           {/* Perfil que aparece tras el toque */}
@@ -49,7 +49,7 @@ export function HeroPhone({ idle, profile }: { idle: ReactNode; profile: ReactNo
           {[0, 1, 2].map((i) => (
             <m.span
               key={i}
-              className="absolute -left-8 -top-8 h-16 w-16 rounded-full border-2 border-brand-to"
+              className="absolute -left-8 -top-8 h-16 w-16 rounded-full border-2 border-[rgb(var(--pc2))]"
               initial={{ opacity: 0, scale: 0.4 }}
               animate={
                 reduce

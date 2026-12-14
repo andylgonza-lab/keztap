@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es-CL" data-pal="a" data-mode="l">
+<head>
+<meta charset="utf-8">
+<title>Keztap · Menta, negro y azul</title>
+<meta name="claude:search" content="Vista previa interactiva de la portada de una marca de tarjetas y pulseras NFC con dos combinaciones de color: menta, negro y blanco, o azul, negro y menta, cada una en modo claro u oscuro. Incluye un fondo de partículas conectadas que reaccionan al cursor y emiten ondas NFC al hacer clic o tocar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#FFFFFF;--bg2:#E6FFF5;--fg:#0A0A0A;--mut:#4B5563;--card:rgba(255,255,255,.88);--line:rgba(10,10,10,.13);
+--pc1:10,10,10;--pc2:16,185,140;--cta:#2FE0A8;--ctafg:#0A0A0A;
+--emfill:linear-gradient(transparent 62%,#2FE0A8 62%);--emclip:border-box;--emcol:#0A0A0A;
+--hd:linear-gradient(135deg,#2FE0A8,#0A0A0A);--nfcfg:#fff;--b1:#2FE0A8;--b2:#9BF5D6;--bo:.35}
+:root[data-pal="a"][data-mode="d"]{color-scheme:dark;--bg:#0A0A0A;--bg2:#0E211B;--fg:#fff;--mut:#A9B4B0;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.15);
+--pc1:255,255,255;--pc2:47,224,168;--emfill:none;--emclip:text;--emcol:#2FE0A8;--bo:.28}
+:root[data-pal="b"][data-mode="l"]{--bg2:#E8F0FF;--pc1:37,99,235;--pc2:16,185,140;--cta:#2563EB;--ctafg:#fff;
+--emfill:linear-gradient(100deg,#1D4ED8,#0D9488);--emclip:text;--emcol:transparent;--hd:linear-gradient(135deg,#2563EB,#2FE0A8);--nfcfg:#0A0A0A;--b1:#2563EB;--b2:#2FE0A8}
+:root[data-pal="b"][data-mode="d"]{color-scheme:dark;--bg:#05070D;--bg2:#0B1A3D;--fg:#fff;--mut:#A9B6D6;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.15);
+--pc1:96,165,250;--pc2:47,224,168;--cta:#2FE0A8;--ctafg:#0A0A0A;--emfill:linear-gradient(100deg,#60A5FA,#2FE0A8);--emclip:text;--emcol:transparent;
+--hd:linear-gradient(135deg,#2563EB,#2FE0A8);--nfcfg:#0A0A0A;--b1:#2563EB;--b2:#2FE0A8;--bo:.3}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:linear-gradient(135deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--fg);font-family:Sora,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .4s,color .4s;overflow-x:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.page{position:relative;z-index:1;pointer-events:none}
+.page button,.pc,.phone{pointer-events:auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,48px)}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl button{font:600 13px Sora,system-ui,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px)}
+.ctl button[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 1.5px var(--fg)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--d);border:1px solid var(--line)}
+.hero{position:relative;min-height:600px;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:24px clamp(16px,4vw,48px) 48px}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:var(--bo);animation:fl 12s ease-in-out infinite alternate;z-index:-1}
+.k1{width:320px;height:320px;background:var(--b1);top:-40px;left:-60px}
+.k2{width:300px;height:300px;background:var(--b2);right:-40px;bottom:-20px;animation-delay:-5s}
+@keyframes fl{to{transform:translate(36px,26px) scale(1.12)}}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(36px,6vw,62px);line-height:1.06;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
+h1 em{font-style:normal;padding:0 .08em;color:var(--emcol);background:var(--emfill);-webkit-background-clip:var(--emclip);background-clip:var(--emclip)}
+.sub{font-size:clamp(15px,2vw,18px);line-height:1.6;color:var(--mut);max-width:520px;margin:0 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.cta{font:800 16px Sora,system-ui,sans-serif;background:var(--cta);color:var(--ctafg);border:0;border-radius:14px;padding:16px 28px;cursor:pointer;box-shadow:0 10px 30px -10px var(--cta);animation:pulse 2.6s infinite;transition:transform .2s}
+.cta:hover{transform:translateY(-2px) scale(1.03)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px transparent,0 14px 38px -8px var(--cta)}}
+.ghost{font:600 16px Sora,system-ui,sans-serif;background:var(--card);color:var(--fg);border:1.5px solid var(--line);border-radius:14px;padding:16px 24px;cursor:pointer}
+.vis{display:flex;justify-content:center;align-items:center;min-height:430px;position:relative}
+.phone{width:220px;height:420px;border-radius:38px;background:#0A0A0A;padding:8px;box-shadow:0 30px 60px -22px rgba(0,0,0,.55);animation:bob 5s ease-in-out infinite;position:relative}
+@keyframes bob{50%{transform:translateY(-12px) rotate(1deg)}}
+.scr{height:100%;border-radius:31px;background:var(--bg);overflow:hidden;color:var(--fg);text-align:center}
+.hd{height:110px;background:var(--hd)}
+.av{width:72px;height:72px;border-radius:50%;background:var(--bg);border:4px solid var(--bg);margin:-36px auto 8px;display:grid;place-items:center;font-weight:800;font-size:22px;box-shadow:0 0 0 1px var(--line)}
+.nm{font-weight:800;font-size:17px}.rl{font-size:12px;color:var(--mut);margin-bottom:14px}
+.pl{margin:7px 18px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.pl.main{background:var(--cta);color:var(--ctafg);border-color:transparent}
+.nfc{position:absolute;left:-60px;bottom:50px;width:170px;height:106px;border-radius:16px;background:var(--hd);transform:rotate(-14deg);box-shadow:0 18px 40px -12px rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:flex-end;padding:12px;font-weight:800;font-size:15px;color:var(--nfcfg);animation:bob 5s ease-in-out infinite reverse}
+.rg{position:absolute;right:-6px;top:-6px;width:30px;height:30px}
+.rg i{position:absolute;inset:0;border:2px solid #2FE0A8;border-radius:50%;opacity:0;animation:rg 2.4s infinite}
+.rg i:nth-child(2){animation-delay:.8s}.rg i:nth-child(3){animation-delay:1.6s}
+@keyframes rg{0%{transform:scale(.3);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:8px clamp(16px,4vw,48px) 32px}
+.pc{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.pc::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.pc:hover{transform:translateY(-6px);box-shadow:0 0 0 1.5px var(--c),0 16px 36px -14px var(--c)}
+.pc b{display:block;font-size:17px;margin:14px 0 6px}.pc p{margin:0;font-size:13.5px;line-height:1.55;color:var(--mut)}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--c)}
+.foot{text-align:center;font-size:12.5px;color:var(--mut);padding:0 16px 28px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;min-height:0}.vis{min-height:460px}.nfc{left:-24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="page">
+  <div class="bar">
+    <div class="logo">Keztap</div>
+    <div class="ctl" role="group" aria-label="Opciones de vista previa">
+      <button data-pal="a" aria-pressed="true"><i class="dot" style="--d:linear-gradient(135deg,#2FE0A8,#0A0A0A)"></i>Menta, negro y blanco</button>
+      <button data-pal="b" aria-pressed="false"><i class="dot" style="--d:linear-gradient(135deg,#2563EB,#2FE0A8)"></i>Azul, negro y menta</button>
+      <button data-mode="l" aria-pressed="true">Fondo claro</button>
+      <button data-mode="d" aria-pressed="false">Fondo oscuro</button>
+      <button id="tg" aria-pressed="true">Partículas</button>
+    </div>
+  </div>
+  <section class="hero">
+    <i class="blob k1"></i><i class="blob k2"></i>
+    <div>
+      <span class="tag">NFC + QR · Envíos a todo Chile</span>
+      <h1>Tu información, <em>a un toque.</em></h1>
+      <p class="sub">Tarjetas y pulseras NFC que comparten tu perfil, protegen a los tuyos y guardan lo que más importa. Sin apps ni batería.</p>
+      <div class="btns"><button class="cta">Ver productos</button><button class="ghost">Cómo funciona</button></div>
+    </div>
+    <div class="vis">
+      <div class="phone"><div class="scr">
+        <div class="hd"></div><div class="av">CR</div>
+        <div class="nm">Camila Rojas</div><div class="rl">Arquitecta · Concepción</div>
+        <div class="pl main">Guardar contacto</div><div class="pl">WhatsApp</div><div class="pl">Portafolio</div>
+      </div></div>
+      <div class="nfc">KEZTAP<span class="rg"><i></i><i></i><i></i></span></div>
+    </div>
+  </section>
+  <section class="prods">
+    <div class="pc" style="--c:#2FE0A8"><div class="ic"></div><b>Tarjeta digital</b><p>Tu contacto, redes y WhatsApp en un toque.</p></div>
+    <div class="pc" style="--c:#EF4444"><div class="ic"></div><b>Pulsera SOS</b><p>Datos de emergencia al escanear.</p></div>
+    <div class="pc" style="--c:#F59E0B"><div class="ic"></div><b>Driver</b><p>Documentos del vehículo, con PIN.</p></div>
+    <div class="pc" style="--c:#3B82F6"><div class="ic"></div><b>Recuerdos</b><p>Audios, fotos y chats, siempre a mano.</p></div>
+  </section>
+  <p class="foot">Toca o haz clic en cualquier parte del fondo para emitir una onda NFC, y mueve el cursor para conectar los nodos.</p>
+</div>
+<script>
+(function(){
+var root=document.documentElement,cv=document.getElementById('fx'),ctx=cv.getContext('2d');
+var W=0,H=0,P=[],Wv=[],ptr={x:null,y:null},on=true,raf=0,c1='10,10,10',c2='16,185,140';
+var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cfg={link:110,pr:140,speed:.45};
+function colors(){var s=getComputedStyle(root);c1=s.getPropertyValue('--pc1').trim();c2=s.getPropertyValue('--pc2').trim();}
+function init(){var d=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+P=[];var n=Math.min(Math.floor(W*H/18000),65);
+for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*cfg.speed,vy:(Math.random()-.5)*cfg.speed,r:Math.random()*2+1.5,k:i%3===0?2:1});}
+function wave(x,y,m){Wv.push({x:x,y:y,r:10,m:m||220,a:.45});}
+function draw(){
+ctx.clearRect(0,0,W,H);
+for(var i=Wv.length-1;i>=0;i--){var w=Wv[i];w.r+=1.6;w.a=.5*(1-w.r/w.m);
+if(w.a<=0){Wv.splice(i,1);continue;}
+ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,6.2832);ctx.strokeStyle='rgba('+c2+','+w.a+')';ctx.lineWidth=1.8;ctx.stroke();}
+for(var a=0;a<P.length;a++){var p=P[a];
+if(on&&!rm){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
+ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);ctx.fillStyle='rgba('+(p.k===2?c2:c1)+','+(p.k===2?.8:.55)+')';ctx.fill();
+for(var b=a+1;b<P.length;b++){var q=P[b],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);
+if(d<cfg.link){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba('+c1+','+((1-d/cfg.link)*.3)+')';ctx.lineWidth=1;ctx.stroke();}}
+if(ptr.x!==null){var ex=p.x-ptr.x,ey=p.y-ptr.y,e=Math.sqrt(ex*ex+ey*ey);
+if(e<cfg.pr){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ptr.x,ptr.y);ctx.strokeStyle='rgba('+c2+','+((1-e/cfg.pr)*.7)+')';ctx.lineWidth=1.4;ctx.stroke();}}}
+if(on&&!rm)raf=requestAnimationFrame(draw);}
+function start(){cancelAnimationFrame(raf);if(on){draw();}else{ctx.clearRect(0,0,W,H);}}
+setInterval(function(){if(on&&!rm&&!document.hidden)wave(W/2,H/2,Math.min(W,H)*.42);},3200);
+window.addEventListener('mousemove',function(e){ptr.x=e.clientX;ptr.y=e.clientY;});
+document.documentElement.addEventListener('mouseleave',function(){ptr.x=null;ptr.y=null;});
+window.addEventListener('click',function(e){if(on&&!rm)wave(e.clientX,e.clientY,240);});
+window.addEventListener('touchstart',function(e){var t=e.touches[0];ptr.x=t.clientX;ptr.y=t.clientY;if(on&&!rm)wave(t.clientX,t.clientY,200);},{passive:true});
+window.addEventListener('touchend',function(){ptr.x=null;ptr.y=null;});
+window.addEventListener('resize',function(){init();start();});
+function sync(attr,val){document.querySelectorAll('.ctl button[data-'+attr+']').forEach(function(b){b.setAttribute('aria-pressed',b.dataset[attr]===val?'true':'false');});}
+document.querySelectorAll('.ctl button[data-pal]').forEach(function(b){b.addEventListener('click',function(){root.setAttribute('data-pal',b.dataset.pal);sync('pal',b.dataset.pal);colors();start();});});
+document.querySelectorAll('.ctl button[data-mode]').forEach(function(b){b.addEventListener('click',function(){root.setAttribute('data-mode',b.dataset.mode);sync('mode',b.dataset.mode);colors();start();});});
+var tg=document.getElementById('tg');
+tg.addEventListener('click',function(){on=!on;tg.setAttribute('aria-pressed',on?'true':'false');start();});
+colors();init();start();
+})();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ export function SosProfileView({ compact = false }: { compact?: boolean }) {
   const text = compact ? "text-[11px]" : "text-sm";
   return (
     <div className={compact ? "px-4 pt-8 pb-4" : "px-6 pt-10 pb-8"}>
-      <div className={`rounded-2xl bg-danger text-bg ${compact ? "p-3" : "p-5"}`}>
+      <div className={`rounded-2xl bg-danger text-ink ${compact ? "p-3" : "p-5"}`}>
         <p className={`flex items-center gap-2 font-bold uppercase tracking-wide ${compact ? "text-[10px]" : "text-xs"}`}>
           <HeartPulse className="h-4 w-4" aria-hidden="true" /> Información de emergencia
         </p>
@@ -35,7 +35,7 @@ export function SosProfileView({ compact = false }: { compact?: boolean }) {
               <span className="font-semibold">{c.nombre}</span>{" "}
               <span className="text-text-muted">· {c.relacion}</span>
             </span>
-            <span className="flex items-center gap-1 font-semibold text-danger" aria-disabled="true">
+            <span className="flex items-center gap-1 rounded-full bg-danger px-2.5 py-1 font-semibold text-ink" aria-disabled="true">
               <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" /> Llamar
             </span>
           </li>

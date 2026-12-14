@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Check } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ProductArt } from "@/components/mockups/ProductArt";
@@ -15,8 +16,8 @@ export function Products() {
         <SectionHeading
           id="productos-title"
           eyebrow="Productos"
-          title="Cuatro productos, una sola plataforma"
-          description="Todos funcionan igual: un chip NFC y un código QR que abren una página que tú controlas. Cambias la información cuando quieras, sin cambiar el producto."
+          title="Elige cómo llevar lo importante"
+          description="Todas funcionan igual: la acercas a un celular y se abre tu página. También traen un código para pasar la cámara. Si algo cambia, lo actualizas tú y sigues usando la misma."
         />
 
         <ul className="mt-14 grid gap-6 md:grid-cols-2">
@@ -27,12 +28,15 @@ export function Products() {
                 <article
                   id={`producto-${p.slug}`}
                   aria-labelledby={`producto-${p.slug}-title`}
-                  className="group flex h-full flex-col rounded-[var(--radius-card)] border border-border bg-surface p-5 transition-[transform,border-color] duration-300 hover:-translate-y-1 sm:p-6"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface p-5 backdrop-blur-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_0_1.5px_var(--c),0_16px_36px_-14px_var(--c)] sm:p-6"
+                  style={{ "--c": color } as CSSProperties}
                 >
+                  {/* Franja con el color del producto */}
+                  <span className="absolute inset-x-0 top-0 h-1 bg-[var(--c)]" aria-hidden="true" />
                   <ProductArt product={p} />
                   <div className="mt-6 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden="true" />
-                    <p className="text-sm font-medium" style={{ color }}>
+                    <p className="text-sm font-medium text-text-muted">
                       {p.formats.join(" · ")}
                     </p>
                   </div>
@@ -43,17 +47,19 @@ export function Products() {
                   <ul className="mt-5 space-y-2 text-sm">
                     {p.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color }} aria-hidden="true" />
+                        <span className="mt-0.5 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-[var(--c)]" aria-hidden="true">
+                          <Check className="h-3 w-3 text-ink" strokeWidth={3} />
+                        </span>
                         {f}
                       </li>
                     ))}
                   </ul>
                   <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-7">
                     <p>
-                      {p.priceFrom !== null ? (
+                      {p.price !== null ? (
                         <>
-                          <span className="block text-xs text-text-muted">Desde</span>
-                          <span className="font-display text-2xl font-bold">{formatCLP(p.priceFrom)}</span>
+                          <span className="block text-xs text-text-muted">Precio</span>
+                          <span className="font-display text-2xl font-bold">{formatCLP(p.price)}</span>
                         </>
                       ) : (
                         <>
@@ -62,17 +68,17 @@ export function Products() {
                         </>
                       )}
                     </p>
-                    {p.priceFrom !== null ? (
+                    {p.price !== null ? (
                       <ButtonLink
-                        href={whatsappLink(`Hola, quiero comprar: ${p.name}`)}
+                        href={whatsappLink(`Hola, me interesa: ${p.name}`)}
                         external
-                        aria-label={`Comprar ${p.name} (abre WhatsApp)`}
+                        aria-label={`Quiero ${p.name} (abre WhatsApp)`}
                       >
-                        Comprar
+                        La quiero
                       </ButtonLink>
                     ) : (
                       <ButtonLink
-                        href={whatsappLink(`Hola, quiero saber cuándo estará disponible: ${p.name}`)}
+                        href={whatsappLink(`Hola, avísenme cuando esté disponible: ${p.name}`)}
                         external
                         variant="secondary"
                         aria-label={`Avísame cuando ${p.name} esté disponible (abre WhatsApp)`}
@@ -87,7 +93,7 @@ export function Products() {
           })}
         </ul>
         <p className="mt-6 text-center text-sm text-text-muted">
-          Por ahora coordinamos las compras por WhatsApp. Muy pronto podrás pagar directo en el sitio.
+          Por ahora te atendemos por WhatsApp para coordinar tu compra. Pronto también podrás pagar aquí mismo.
         </p>
       </div>
     </section>

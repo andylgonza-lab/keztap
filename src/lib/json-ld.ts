@@ -36,10 +36,10 @@ export function productsJsonLd() {
         description: p.description,
         brand: { "@type": "Brand", name: brand.name },
         url: `${siteUrl}/#producto-${p.slug}`,
-        ...(p.priceFrom !== null && {
+        ...(p.price !== null && {
           offers: {
             "@type": "Offer",
-            price: p.priceFrom,
+            price: p.price,
             priceCurrency: "CLP",
             url: `${siteUrl}/#producto-${p.slug}`,
             areaServed: "CL",

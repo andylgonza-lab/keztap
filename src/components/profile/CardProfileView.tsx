@@ -15,7 +15,7 @@ export function CardProfileView({ compact = false }: Props) {
     <div className={compact ? "px-4 pt-8 pb-4 text-[11px]" : "px-6 pt-10 pb-8"}>
       <div className="flex flex-col items-center text-center">
         <div
-          className={`grid place-items-center rounded-full bg-gradient-to-br from-presentacion to-brand-from font-display font-bold text-bg ${
+          className={`grid place-items-center rounded-full border-4 border-bg bg-hd font-display font-bold text-hd-text shadow-[0_0_0_1px_var(--line)] ${
             compact ? "h-14 w-14 text-lg" : "h-24 w-24 text-3xl"
           }`}
           aria-hidden="true"
@@ -37,7 +37,7 @@ export function CardProfileView({ compact = false }: Props) {
       </div>
 
       {compact ? (
-        <div className="mt-2 rounded-xl bg-presentacion py-2 text-center font-semibold text-bg">
+        <div className="mt-2 rounded-xl bg-presentacion py-2 text-center font-semibold text-ink">
           Guardar contacto
         </div>
       ) : (
@@ -69,7 +69,7 @@ function Action({ icon, label, compact }: { icon: ReactNode; label: string; comp
       }`}
       aria-disabled="true"
     >
-      <span className="text-presentacion">{icon}</span>
+      <span className="text-acc">{icon}</span>
       {label}
     </span>
   );
@@ -82,7 +82,7 @@ function Row({ icon, text, compact }: { icon: ReactNode; text: string; compact: 
         compact ? "px-3 py-1.5" : "px-4 py-3 text-sm"
       }`}
     >
-      <span className="text-presentacion" aria-hidden="true">
+      <span className="text-acc" aria-hidden="true">
         {icon}
       </span>
       <span className="truncate">{text}</span>

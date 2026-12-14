@@ -16,8 +16,12 @@ export const brand = {
   tagline: "Tu información, a un toque.",
   /** Descripción para buscadores y redes sociales. */
   description:
-    "Tarjetas de presentación digitales, pulseras SOS, tarjetas para conductores y recuerdos con chip NFC y código QR. Sin apps, sin batería. Envío a todo Chile.",
-  /** Número de WhatsApp en formato internacional, solo dígitos. TODO: reemplazar por el real. */
+    "Tarjetas y pulseras que llevan lo importante por ti: tu contacto, tus datos de emergencia, los papeles del auto o tus recuerdos. Acércalas a un celular y listo. Despachamos a todo Chile.",
+  /**
+   * Número de WhatsApp en formato internacional, SOLO dígitos (sin +, espacios
+   * ni guiones). Ejemplo: "569XXXXXXXX". Si queda vacío, el botón flotante de
+   * WhatsApp no se muestra.
+   */
   whatsapp: "56900000000",
   /** Correo de contacto. */
   email: "contacto@keztap.cl",
@@ -33,9 +37,15 @@ export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || `https://${brand.domain}`
 ).replace(/\/$/, "");
 
+/** ¿Hay un número de WhatsApp válido configurado? */
+export const hasWhatsapp = /^\d{8,15}$/.test(brand.whatsapp);
+
+/** Mensaje precargado del botón flotante de WhatsApp. */
+export const whatsappDefaultMessage = `Hola, quiero información sobre los productos de ${brand.name}`;
+
 /** Enlace a WhatsApp con un mensaje opcional prellenado. */
 export function whatsappLink(message?: string): string {
-  const base = `https://wa.me/${brand.whatsapp}`;
+  const base = `https://wa.me/${brand.whatsapp.replace(/\D/g, "")}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 

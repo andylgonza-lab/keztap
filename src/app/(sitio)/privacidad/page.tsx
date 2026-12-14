@@ -16,7 +16,7 @@ export default function PrivacidadPage() {
         <p>
           {brand.name} {/* TODO: razón social, RUT y domicilio */}[razón social, RUT y domicilio
           por completar]. Contacto para temas de datos personales:{" "}
-          <a className="text-brand-to underline" href={`mailto:${brand.email}`}>{brand.email}</a>.
+          <a className="text-acc underline" href={`mailto:${brand.email}`}>{brand.email}</a>.
         </p>
       </section>
       <section>

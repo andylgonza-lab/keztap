@@ -3,7 +3,8 @@ import type { ComponentProps, ReactNode } from "react";
 
 /**
  * Variantes:
- *  - cta:       naranja. SOLO para comprar o la acción principal de la pantalla.
+ *  - cta:       color --cta del tema, con pulso suave. SOLO para comprar o la
+ *               acción principal de la pantalla (ese color no se usa en otra cosa).
  *  - secondary: borde sutil, para acciones secundarias.
  *  - ghost:     solo texto.
  */
@@ -14,9 +15,9 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[transform,background-color,border-color,box-shadow] duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none";
 
 const variants: Record<Variant, string> = {
-  cta: "bg-cta text-cta-text shadow-[0_8px_30px_-8px_rgba(255,122,69,0.55)] hover:bg-cta-hover hover:-translate-y-0.5",
+  cta: "bg-cta text-cta-text animate-cta-pulse hover:-translate-y-0.5 hover:scale-[1.03] hover:brightness-105",
   secondary:
-    "border border-border bg-surface/60 text-text hover:border-brand-to/60 hover:bg-surface hover:-translate-y-0.5",
+    "border-[1.5px] border-border bg-surface text-text backdrop-blur hover:border-text/40 hover:-translate-y-0.5",
   ghost: "text-text-muted hover:text-text",
 };
 

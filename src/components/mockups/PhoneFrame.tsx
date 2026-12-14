@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-/** Marco de celular genérico (ilustración, no representa un modelo real). */
+/**
+ * Marco de celular genérico (ilustración, no representa un modelo real).
+ * El cuerpo es siempre negro (#0A0A0A); la pantalla toma los colores del tema.
+ */
 export function PhoneFrame({
   children,
   className = "",
@@ -13,7 +16,7 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`relative aspect-[9/19] w-full max-w-[17rem] rounded-[2.6rem] border border-border bg-[#060a15] p-2.5 shadow-[0_40px_120px_-30px_rgba(99,102,241,0.45)] ${className}`}
+      className={`relative aspect-[9/19] w-full max-w-[17rem] rounded-[2.6rem] bg-ink p-2.5 shadow-[0_30px_60px_-22px_rgb(0_0_0/0.55)] ring-1 ring-white/20 ${className}`}
       role={label ? "img" : undefined}
       aria-label={label}
     >

@@ -1,42 +1,52 @@
 /**
- * Preguntas frecuentes. Regla: no prometer nada que no podamos cumplir
+ * Preguntas frecuentes, con las palabras que usaría la gente (CLAUDE.md §5.7).
+ * Regla: no prometer nada que no podamos cumplir
  * (sin GPS, sin validez legal garantizada, sin almacenamiento "eterno").
+ * Aquí sí se puede nombrar "NFC", siempre explicado.
  */
 export const faqs: { q: string; a: string }[] = [
   {
-    q: "¿Necesito descargar una aplicación?",
-    a: "No. Ni tú ni la persona que escanea necesitan instalar nada. Tu perfil se abre en el navegador del celular.",
+    q: "¿Tengo que instalar algo?",
+    a: "No. Quien recibe tu tarjeta solo acerca el celular. Funciona con la mayoría de los celulares actuales, iPhone y Android.",
   },
   {
-    q: "¿Funciona con cualquier celular?",
-    a: "La mayoría de los celulares modernos, Android y iPhone, leen NFC con solo acercarlos. Si algún equipo no tiene NFC o lo tiene desactivado, se puede escanear el código QR con la cámara.",
+    q: "¿Y si un celular no la lee al acercarlo?",
+    a: "Cada tarjeta y pulsera trae también un código para escanear con la cámara. Lo de acercar el celular se llama NFC: es lo mismo que usas cuando pagas acercando el teléfono. Algunos celulares lo traen apagado o no lo tienen, y para eso está el código.",
   },
   {
-    q: "¿Tiene batería o GPS?",
-    a: "No tiene batería: el chip funciona con la energía del celular que lo lee, así que no se carga nunca. Tampoco tiene GPS, por lo que no sirve para ubicar a una persona en un mapa.",
-  },
-  {
-    q: "¿Puedo cambiar mis datos después?",
-    a: "Sí, todas las veces que quieras, desde tu panel. El chip no se vuelve a grabar: lo que cambia es la información a la que apunta.",
+    q: "¿Y si cambio de número o de trabajo?",
+    a: "Cambias tus datos en tu espacio y tu tarjeta se actualiza sola. No necesitas comprar otra.",
   },
   {
     q: "¿Qué pasa si pierdo mi tarjeta o pulsera?",
-    a: "Desde tu panel puedes marcarla como perdida y deja de mostrar tus datos de inmediato. Después puedes pedir un reemplazo.",
+    a: "Nos escribes y la desactivamos para que nadie la use. Después, si quieres, te enviamos otra.",
   },
   {
-    q: "¿La tarjeta de conductor reemplaza mis documentos?",
-    a: "No. Es una copia digital de respaldo para tener tus documentos ordenados y a mano. No garantizamos que sea aceptada en una fiscalización: lleva siempre los documentos originales que exige la ley.",
+    q: "¿Necesita pilas o cargarse?",
+    a: "No, nunca. Funciona con la energía del celular que se acerca.",
   },
   {
-    q: "¿Cuánto tiempo se guardan los recuerdos?",
-    a: "Mientras tu plan esté activo. Antes del lanzamiento publicaremos las condiciones exactas de almacenamiento y cómo descargar una copia de tus archivos en cualquier momento.",
+    q: "¿La pulsera muestra dónde estoy?",
+    a: "No. No tiene GPS. Solo permite que quien te encuentre sepa a quién llamar.",
+  },
+  {
+    q: "¿Mis datos están seguros?",
+    a: "Tú eliges qué se ve y los datos delicados van protegidos. El detalle está en nuestra política de privacidad, explicada en palabras simples.",
   },
   {
     q: "¿Quién puede ver mis datos de salud?",
-    a: "Solo los datos que tú marques como visibles, y solo quien escanee tu pulsera. Para guardarlos te pediremos tu consentimiento expreso, y puedes retirarlo cuando quieras.",
+    a: "Solo quien acerque su celular a tu pulsera, y solo los datos que tú marques. Antes de guardarlos te pedimos tu permiso, y puedes retirarlo cuando quieras.",
   },
   {
-    q: "¿Hacen envíos a regiones?",
-    a: "Sí, enviamos a todo Chile. El costo y el plazo de despacho se informan antes de confirmar la compra.",
+    q: "¿La tarjeta de conductor reemplaza mis documentos?",
+    a: "No. Es una copia para tenerlos ordenados y a mano. No podemos asegurar que te la acepten en un control: lleva siempre los documentos originales que exige la ley.",
+  },
+  {
+    q: "¿Por cuánto tiempo se guardan mis recuerdos?",
+    a: "Mientras tu plan esté activo. Antes de lanzar Recuerdos publicaremos las condiciones exactas y cómo descargar una copia de tus archivos cuando quieras.",
+  },
+  {
+    q: "¿Despachan a regiones?",
+    a: "Sí, despachamos a todo Chile. Antes de pagar te decimos cuánto cuesta el envío y cuánto demora.",
   },
 ];

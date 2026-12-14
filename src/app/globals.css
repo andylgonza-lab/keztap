@@ -1,42 +1,217 @@
 @import "tailwindcss";
 
 /*
- * Tokens de diseño (Tailwind CSS v4).
- * En Tailwind 4 la configuración vive aquí, en @theme, en lugar de
- * tailwind.config. Cada --color-X genera clases como bg-X, text-X, border-X.
- * Fuente de verdad equivalente en TypeScript: src/config/design-tokens.ts
+ * ─────────────────────────────────────────────────────────────────────────
+ *  TEMAS: 2 paletas × 2 fondos = 4 combinaciones
+ * ─────────────────────────────────────────────────────────────────────────
+ *  <html data-pal="a|b" data-mode="l|d">
+ *    Paleta A: menta, negro y blanco.   Paleta B: azul, negro y menta.
+ *    Fondo l = claro, d = oscuro.
+ *
+ *  Todos los colores del sitio salen de estas variables. Los componentes
+ *  usan clases de Tailwind (bg-surface, text-text, border-border…) que, vía
+ *  @theme inline, apuntan a estas variables y cambian solas con el tema.
+ *  NO escribir colores fijos en componentes (excepción: colores por producto
+ *  y el verde de WhatsApp).
+ *
+ *  --bg / --bg2   fondo y final del degradado de fondo
+ *  --fg / --mut   texto principal / secundario
+ *  --card / --card2 / --line   superficies y bordes
+ *  --acc          acento para textos pequeños e íconos (AA sobre --bg y --card;
+ *                 distinto del color del botón de compra)
+ *  --cta / --ctafg   SOLO botón de compra o acción principal
+ *  --pc1 / --pc2  tríos RGB para las partículas
+ *  --hd / --hdfg  degradado de cabeceras y tarjeta NFC / texto encima
+ *  --em*          acento del titular (marcador o degradado)
+ *  --lg1 / --lg2  colores del logotipo; --b1 / --b2 / --bo brillos del hero
+ *
+ *  Por defecto (sin atributos o sin JavaScript): paleta B y fondo según el
+ *  dispositivo. El script inline del layout fija los atributos antes de pintar.
  */
-@theme {
-  --color-bg: #0a0f1e;
-  --color-surface: #121a2e;
-  --color-surface-2: #182340;
-  --color-border: #1f2a44;
-  --color-text: #f5f7fb;
-  --color-text-muted: #9aa7c0;
-  --color-brand-from: #6366f1;
-  --color-brand-to: #22d3ee;
+
+/* Variables registradas: así el cambio de tema se anima suavemente (≈350 ms). */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --bg2 { syntax: "<color>"; inherits: true; initial-value: #e8f0ff; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
+@property --mut { syntax: "<color>"; inherits: true; initial-value: #4b5563; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #ffffffe0; }
+@property --card2 { syntax: "<color>"; inherits: true; initial-value: #0a0a0a0d; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #0a0a0a21; }
+@property --acc { syntax: "<color>"; inherits: true; initial-value: #0f766e; }
+@property --cta { syntax: "<color>"; inherits: true; initial-value: #2563eb; }
+@property --ctafg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+
+/* ── B claro (también el valor base) ── */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg2: #e8f0ff;
+  --fg: #0a0a0a;
+  --mut: #4b5563;
+  --card: rgb(255 255 255 / 0.88);
+  --card2: rgb(10 10 10 / 0.05);
+  --line: rgb(10 10 10 / 0.13);
+  --acc: #0f766e;
+  --cta: #2563eb;
+  --ctafg: #ffffff;
+  --pc1: 37, 99, 235;
+  --pc2: 16, 185, 140;
+  --hd: linear-gradient(135deg, #2563eb, #2fe0a8);
+  --hdfg: #0a0a0a;
+  --em-fill: linear-gradient(100deg, #1d4ed8, #0d9488);
+  --em-clip: text;
+  --em-color: transparent;
+  --lg1: #2563eb;
+  --lg2: #2fe0a8;
+  --b1: #2563eb;
+  --b2: #2fe0a8;
+  --bo: 0.3;
+}
+
+/* ── B oscuro ── (bloque repetido para el caso sin JavaScript, ver más abajo) */
+:root[data-mode="d"] {
+  color-scheme: dark;
+  --bg: #05070d;
+  --bg2: #0b1a3d;
+  --fg: #ffffff;
+  --mut: #a9b6d6;
+  --card: rgb(255 255 255 / 0.07);
+  --card2: rgb(255 255 255 / 0.09);
+  --line: rgb(255 255 255 / 0.15);
+  --acc: #60a5fa;
+  --cta: #2fe0a8;
+  --ctafg: #0a0a0a;
+  --pc1: 96, 165, 250;
+  --pc2: 47, 224, 168;
+  --em-fill: linear-gradient(100deg, #60a5fa, #2fe0a8);
+  --bo: 0.3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --bg: #05070d;
+    --bg2: #0b1a3d;
+    --fg: #ffffff;
+    --mut: #a9b6d6;
+    --card: rgb(255 255 255 / 0.07);
+    --card2: rgb(255 255 255 / 0.09);
+    --line: rgb(255 255 255 / 0.15);
+    --acc: #60a5fa;
+    --cta: #2fe0a8;
+    --ctafg: #0a0a0a;
+    --pc1: 96, 165, 250;
+    --pc2: 47, 224, 168;
+    --em-fill: linear-gradient(100deg, #60a5fa, #2fe0a8);
+  }
+}
+
+/* ── A claro ── la menta nunca va como texto: se usa como marcador detrás del texto negro */
+:root[data-pal="a"] {
+  --bg2: #e6fff5;
+  --acc: #047857;
+  --cta: #2fe0a8;
+  --ctafg: #0a0a0a;
+  --pc1: 10, 10, 10;
+  --pc2: 16, 185, 140;
+  --hd: linear-gradient(135deg, #2fe0a8, #0a0a0a);
+  --hdfg: #ffffff;
+  --em-fill: linear-gradient(transparent 62%, #2fe0a8 62%);
+  --em-clip: border-box;
+  --em-color: #0a0a0a;
+  --lg1: #2fe0a8;
+  --lg2: #9bf5d6;
+  --b1: #2fe0a8;
+  --b2: #9bf5d6;
+  --bo: 0.35;
+}
+
+/* ── A oscuro ── */
+:root[data-pal="a"][data-mode="d"] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --bg2: #0e211b;
+  --fg: #ffffff;
+  --mut: #a9b4b0;
+  --card: rgb(255 255 255 / 0.07);
+  --card2: rgb(255 255 255 / 0.09);
+  --line: rgb(255 255 255 / 0.15);
+  --acc: #9bf5d6;
+  --pc1: 255, 255, 255;
+  --pc2: 47, 224, 168;
+  --em-fill: none;
+  --em-clip: text;
+  --em-color: #2fe0a8;
+  --bo: 0.28;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-pal="a"]:not([data-mode]) {
+    color-scheme: dark;
+    --bg: #0a0a0a;
+    --bg2: #0e211b;
+    --fg: #ffffff;
+    --mut: #a9b4b0;
+    --card: rgb(255 255 255 / 0.07);
+    --card2: rgb(255 255 255 / 0.09);
+    --line: rgb(255 255 255 / 0.15);
+    --acc: #9bf5d6;
+    --pc1: 255, 255, 255;
+    --pc2: 47, 224, 168;
+    --em-fill: none;
+    --em-clip: text;
+    --em-color: #2fe0a8;
+  }
+}
+
+/* Transición suave al cambiar de tema (las partículas leen el color nuevo al instante). */
+:root {
+  transition:
+    --bg 0.35s ease,
+    --bg2 0.35s ease,
+    --fg 0.35s ease,
+    --mut 0.35s ease,
+    --card 0.35s ease,
+    --card2 0.35s ease,
+    --line 0.35s ease,
+    --acc 0.35s ease,
+    --cta 0.35s ease,
+    --ctafg 0.35s ease;
+}
+
+/*
+ * Tokens para Tailwind CSS v4 (reemplaza a tailwind.config).
+ * "inline" hace que las clases usen var(--x) directamente, así cambian con el tema.
+ * Fuente equivalente en TypeScript: src/config/design-tokens.ts
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--card);
+  --color-surface-2: var(--card2);
+  --color-border: var(--line);
+  --color-text: var(--fg);
+  --color-text-muted: var(--mut);
+  --color-acc: var(--acc);
   /* Solo botones de compra y acción principal */
-  --color-cta: #ff7a45;
-  --color-cta-hover: #ff8f63;
-  --color-cta-text: #0a0f1e;
-  --color-success: #22c55e;
+  --color-cta: var(--cta);
+  --color-cta-text: var(--ctafg);
+  --color-hd-text: var(--hdfg);
+  /* Tinta fija para texto sobre los colores de producto (siempre AA) */
+  --color-ink: #0a0a0a;
   /* Solo contexto de emergencia / SOS */
   --color-danger: #ef4444;
 
-  /* Color por producto */
-  --color-presentacion: #22d3ee;
+  /* Color por producto: fijo en las 4 combinaciones */
+  --color-presentacion: #2fe0a8;
   --color-sos: #ef4444;
   --color-conductor: #f59e0b;
-  --color-recuerdo: #a78bfa;
+  --color-recuerdo: #3b82f6;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sora), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Única excepción a los colores del tema: reconocimiento de marca */
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 1.75rem;
-}
-
-:root {
-  color-scheme: dark;
 }
 
 html {
@@ -45,8 +220,8 @@ html {
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -54,7 +229,7 @@ body {
 
 /* Foco visible y consistente para navegación con teclado */
 :focus-visible {
-  outline: 2px solid var(--color-brand-to);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
   border-radius: 0.5rem;
 }
@@ -64,15 +239,20 @@ body {
   scroll-margin-top: 5.5rem;
 }
 
-@utility text-gradient {
-  background-image: linear-gradient(100deg, var(--color-brand-from), var(--color-brand-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Acento del titular: marcador menta (A claro), texto menta (A oscuro) o degradado (B). */
+@utility text-accent {
+  padding-inline: 0.06em;
+  color: var(--em-color);
+  background-image: var(--em-fill);
+  -webkit-background-clip: var(--em-clip);
+  background-clip: var(--em-clip);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-@utility bg-gradient-brand {
-  background-image: linear-gradient(120deg, var(--color-brand-from), var(--color-brand-to));
+/* Degradado de cabeceras, tarjeta NFC e íconos destacados */
+@utility bg-hd {
+  background-image: var(--hd);
 }
 
 @utility container-page {
@@ -83,6 +263,86 @@ body {
   @media (width >= 40rem) {
     padding-inline: 2rem;
   }
+}
+
+/* Botón de compra: pulso suave */
+@keyframes cta-pulse {
+  50% {
+    box-shadow:
+      0 0 0 6px transparent,
+      0 14px 38px -8px var(--cta);
+  }
+}
+@utility animate-cta-pulse {
+  box-shadow: 0 10px 30px -10px var(--cta);
+  animation: cta-pulse 2.6s ease-in-out infinite;
+}
+
+/* Hero: flotación leve del celular y anillos de la tarjeta NFC */
+@keyframes bob {
+  50% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+}
+@utility animate-bob {
+  animation: bob 5s ease-in-out infinite;
+}
+@keyframes nfc-ring {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+@utility animate-nfc-ring {
+  animation: nfc-ring 2.4s ease-out infinite;
+}
+
+/* Brillos difusos del hero */
+@keyframes blob-float {
+  to {
+    transform: translate(36px, 26px) scale(1.12);
+  }
+}
+@utility animate-blob {
+  animation: blob-float 12s ease-in-out infinite alternate;
+}
+
+/* WhatsApp: pulso discreto cada pocos segundos */
+@keyframes wa-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  30%,
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@utility animate-wa-pulse {
+  animation: wa-pulse 4s ease-out infinite;
+}
+
+/* Tu círculo: líneas luminosas que fluyen y nodos que flotan */
+@keyframes circle-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@utility animate-circle-flow {
+  animation: circle-flow 1.6s linear infinite;
+}
+@keyframes circle-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@utility animate-circle-float {
+  animation: circle-float 4.5s ease-in-out infinite;
 }
 
 /* Acordeón FAQ: animación nativa de <details> donde el navegador la soporte */

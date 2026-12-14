@@ -6,10 +6,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { HeroPhone } from "./HeroPhone";
 
 const stats = [
-  { value: 4, label: "productos en una sola plataforma" },
-  { value: 0, label: "apps que descargar" },
-  { value: 0, label: "baterías que cargar" },
-  { value: 16, label: "regiones con envío" },
+  { value: 4, label: "formas de llevar lo importante" },
+  { value: 0, label: "apps que instalar" },
+  { value: 0, label: "pilas que cambiar" },
+  { value: 16, label: "regiones con despacho" },
 ];
 
 export function Hero() {
@@ -17,33 +17,34 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-32">
       {/* Fondo decorativo */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute -top-40 left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 rounded-full bg-brand-from/20 blur-[120px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f2a4420_1px,transparent_1px),linear-gradient(to_bottom,#1f2a4420_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
+        {/* Brillos difusos con los colores del tema */}
+        <div className="absolute -left-16 top-10 h-80 w-80 rounded-full bg-[var(--b1)] opacity-[var(--bo)] blur-[80px] animate-blob" />
+        <div className="absolute -right-10 bottom-24 h-72 w-72 rounded-full bg-[var(--b2)] opacity-[var(--bo)] blur-[80px] animate-blob [animation-delay:-5s]" />
       </div>
 
       <div className="container-page grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="text-center lg:text-left">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-3.5 py-1.5 text-xs font-medium text-text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-            Chip NFC + código QR · Envío a todo Chile
+          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--pc2))]" aria-hidden="true" />
+            Para ti y para los tuyos
           </p>
           <h1
             id="hero-title"
-            className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl"
+            className="mt-6 font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-balance sm:text-5xl lg:text-6xl"
           >
-            Tu información, <span className="text-gradient">a un toque.</span>
+            Tu información, <span className="text-accent">a un toque.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-text-muted text-pretty lg:mx-0">
-            Tarjetas, pulseras, llaveros y stickers con chip. Los acercas a un celular y se abre
-            tu perfil: tu contacto, tus datos de emergencia, los documentos de tu auto o tus
-            recuerdos. Sin apps y sin batería.
+            Una tarjeta o una pulsera que lleva lo importante por ti: tu contacto, tus datos de
+            emergencia, los papeles del auto o tus recuerdos. Acércala a un celular y listo. No hay
+            que instalar nada.
           </p>
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <ButtonLink href="#productos" size="lg" className="w-full sm:w-auto">
-              Ver productos <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Quiero la mía <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
             <ButtonLink href="#como-funciona" variant="secondary" size="lg" className="w-full sm:w-auto">
-              Cómo funciona
+              Ver cómo funciona
             </ButtonLink>
           </div>
         </div>
@@ -52,7 +53,7 @@ export function Hero() {
           idle={
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
               <LogoMark className="h-12 w-12" gradientId="logo-grad-phone" />
-              <p className="px-8 text-xs text-text-muted">Acerca una tarjeta para abrir el perfil</p>
+              <p className="px-8 text-xs text-text-muted">Acerca una tarjeta y se abre su página</p>
             </div>
           }
           profile={<CardProfileView compact />}
@@ -63,11 +64,13 @@ export function Hero() {
       <div className="container-page pb-6">
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.label} className="bg-surface/80 px-5 py-6 text-center">
+            <div key={s.label} className="bg-bg/85 px-5 py-6 text-center backdrop-blur">
               <dt className="sr-only">{s.label}</dt>
               <dd>
-                <span className="block font-display text-3xl font-bold text-gradient sm:text-4xl">
-                  <Counter to={s.value} />
+                <span className="block font-display text-3xl font-extrabold sm:text-4xl">
+                  <span className="text-accent">
+                    <Counter to={s.value} />
+                  </span>
                 </span>
                 <span className="mt-1 block text-sm text-text-muted" aria-hidden="true">
                   {s.label}

@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Sora } from "next/font/google";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
+import { Sora } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { ParticlesBackground } from "@/components/theme/ParticlesBackground";
+import { ThemeSync } from "@/components/theme/ThemeSync";
 import { brand, siteUrl } from "@/config/brand";
-import { colors } from "@/config/design-tokens";
+import { themes } from "@/config/design-tokens";
 import { organizationJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
-
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const sora = Sora({
   variable: "--font-sora",
@@ -48,25 +43,43 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: colors.bg,
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: themes.bLight.bg },
+    { media: "(prefers-color-scheme: dark)", color: themes.bDark.bg },
+  ],
+  colorScheme: "light dark",
+  // Permite usar env(safe-area-inset-*) para no quedar bajo el notch del iPhone.
+  viewportFit: "cover",
 };
 
+/**
+ * Layout raíz: común a TODAS las páginas (incluidas, a futuro, /c/[slug]).
+ * - Script inline en <head>: aplica paleta y fondo guardados antes de pintar.
+ * - Fondo degradado del tema + partículas NFC detrás del contenido.
+ * Header, footer y botones flotantes viven en app/(sitio)/layout.tsx.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={`${jakarta.variable} ${sora.variable}`}>
-      <body className="flex min-h-dvh flex-col">
+    // suppressHydrationWarning: el script cambia data-pal/data-mode antes de que React hidrate.
+    <html lang="es-CL" className={sora.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd()) }}
         />
-        <MotionProvider>
-          <Header />
-          <main id="contenido" className="flex-1 overflow-x-clip">
-            {children}
-          </main>
-          <Footer />
-        </MotionProvider>
+        {/* Degradado de fondo del tema (fijo, detrás de todo) */}
+        <div
+          className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(135deg,var(--bg),var(--bg2))]"
+          aria-hidden="true"
+        />
+        <ParticlesBackground />
+        <ThemeSync />
+        <div className="relative z-[1] flex min-h-dvh flex-col">
+          <MotionProvider>{children}</MotionProvider>
+        </div>
       </body>
     </html>
   );

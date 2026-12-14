@@ -16,8 +16,8 @@ export function DemoShell({ children }: { children: ReactNode }) {
           role="note"
           className="mt-4 flex items-start gap-2 rounded-2xl border border-dashed border-border bg-surface px-4 py-3 text-sm text-text-muted"
         >
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-to" aria-hidden="true" />
-          Esta es una demo con datos ficticios. Los botones de llamada no marcan a nadie.
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-acc" aria-hidden="true" />
+          Esta es una página de ejemplo con datos inventados. Los botones de llamar no marcan a nadie.
         </p>
         <div className="mt-6 overflow-hidden rounded-[2rem] border border-border bg-surface/50">{children}</div>
       </div>

@@ -53,9 +53,10 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
 
 ```
 src/
-  app/            Rutas (landing, demos, páginas legales, sitemap, robots, imagen OG)
-  components/     Componentes (landing, layout, mockups, perfiles, UI)
-  config/         brand.ts (marca), design-tokens.ts (colores), products.ts (catálogo y precios)
+  app/            Rutas. app/(sitio)/ = páginas públicas del negocio (landing, demos, legales),
+                  con header, footer y botones flotantes. La carpeta entre paréntesis no cambia la URL.
+  components/     Componentes (landing, layout, mockups, perfiles, theme, UI)
+  config/         brand.ts (marca y WhatsApp), design-tokens.ts (colores), products.ts (catálogo y precios)
   content/        Textos: FAQ y datos ficticios de las demos
   lib/            Utilidades: slugs seguros, formato CLP, JSON-LD, clientes de Supabase
 supabase/
@@ -63,12 +64,21 @@ supabase/
   seed.sql        Productos y versiones legales iniciales
 ```
 
+## Colores y temas
+
+El visitante elige entre 2 paletas (A: menta, negro y blanco · B: azul, negro y menta) y fondo claro u oscuro, desde el header o el footer. La elección se guarda en su navegador.
+
+- **Colores:** variables CSS en `src/app/globals.css` (una sección por combinación). Los componentes no llevan colores fijos.
+- **Selector:** `src/components/theme/ThemeControls.tsx`. **Partículas:** `src/components/theme/ParticlesBackground.tsx`.
+- **Sin parpadeo:** un script mínimo en `src/app/layout.tsx` (definido en `src/lib/theme.ts`) aplica la elección antes de pintar.
+- **Botones flotantes:** `src/components/layout/WhatsAppButton.tsx` y `BackToTop.tsx`. Si `whatsapp` queda vacío en `brand.ts`, el botón de WhatsApp no aparece.
+
 ## Reemplazar placeholders
 
 - **Fotos de productos:** deja la imagen en `public/productos/` y pon la ruta en `image` dentro de `src/config/products.ts`.
 - **WhatsApp e Instagram reales:** `src/config/brand.ts`.
 - **Testimonios:** `src/components/landing/Sections.tsx` (hoy son ficticios y están marcados).
-- **Textos legales:** `src/app/privacidad`, `src/app/terminos`, `src/app/consentimiento` (borradores; requieren revisión de un abogado).
+- **Textos legales:** `src/app/(sitio)/privacidad`, `src/app/(sitio)/terminos`, `src/app/(sitio)/consentimiento` (borradores; requieren revisión de un abogado).
 
 ## Seguridad (resumen)
 
