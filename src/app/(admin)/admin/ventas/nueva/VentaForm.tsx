@@ -26,7 +26,8 @@ export function VentaForm({ productos }: { productos: ProductoVenta[] }) {
       <div className="space-y-6">
         {state.error && <Notice tone="error">{state.error}</Notice>}
 
-        <fieldset className="space-y-4 rounded-3xl border border-border bg-surface p-5 sm:p-6">
+        <div className="grid items-start gap-6 2xl:grid-cols-2">
+        <fieldset className="min-w-0 space-y-4 rounded-3xl border border-border bg-surface p-5 sm:p-6">
           <legend className="px-1 font-display text-lg font-bold">Quién compra</legend>
           <Field id="nombre" name="nombre" label="Nombre" defaultValue={v.nombre} error={e.nombre} autoComplete="off" required maxLength={120} />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -43,15 +44,16 @@ export function VentaForm({ productos }: { productos: ProductoVenta[] }) {
           </Field>
         </fieldset>
 
+        <div className="min-w-0 space-y-6">
         <fieldset
-          className="rounded-3xl border border-border bg-surface p-5 sm:p-6"
+          className="min-w-0 rounded-3xl border border-border bg-surface p-5 sm:p-6"
           aria-describedby={e.productos ? "productos-error" : undefined}
         >
           <legend className="px-1 font-display text-lg font-bold">Qué compró</legend>
           <ul className="mt-2 divide-y divide-border">
             {productos.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-4 py-3">
-                <label htmlFor={`cantidad_${p.id}`} className="text-sm">
+                <label htmlFor={`cantidad_${p.id}`} className="min-w-0 flex-1 text-sm">
                   <span className="font-semibold">{p.nombre}</span>
                   <span className="block text-text-muted">{p.precio_clp === null ? "Precio por definir" : formatCLP(p.precio_clp)}</span>
                 </label>
@@ -65,7 +67,7 @@ export function VentaForm({ productos }: { productos: ProductoVenta[] }) {
                   disabled={p.precio_clp === null}
                   value={cantidades[p.id] ?? 0}
                   onChange={(ev) => setCantidades((c) => ({ ...c, [p.id]: Math.max(0, Number.parseInt(ev.target.value, 10) || 0) }))}
-                  className={`${inputClasses} h-11 w-24 text-right`}
+                  className={`${inputClasses} h-11 max-w-24 shrink-0 text-right`}
                 />
               </li>
             ))}
@@ -98,6 +100,8 @@ export function VentaForm({ productos }: { productos: ProductoVenta[] }) {
             />
           </Field>
         </fieldset>
+        </div>
+        </div>
       </div>
 
       <aside className="h-fit space-y-4 rounded-3xl border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-24">
