@@ -43,7 +43,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "¿La tarjeta de conductor reemplaza mis documentos?",
-    a: "No. Es una copia para tenerlos ordenados y a mano. No podemos asegurar que te la acepten en un control: lleva siempre los documentos originales que exige la ley.",
+    a: "No. Guarda una copia de tus documentos para tenerlos ordenados y a mano. El permiso de circulación, el SOAP y la revisión técnica traen un código QR que quien fiscaliza puede revisar, pero no podemos asegurar que te acepten la copia en un control: lleva siempre los originales que exige la ley. La licencia digital solo vale desde la app oficial Licencia Digital.",
   },
   {
     q: "¿Por cuánto tiempo se guardan mis recuerdos?",

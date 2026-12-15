@@ -2,12 +2,14 @@ import { ExternalLink, LayoutDashboard, LogOut, Pencil, Sparkles } from "lucide-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { EstadoChip } from "@/components/profile/VehicleDocsView";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Field";
 import { brand } from "@/config/brand";
 import { productColors, type ProductKind } from "@/config/design-tokens";
 import { requireUser } from "@/lib/auth";
 import { hasAccountConsents } from "@/lib/consents";
+import { docInfo, estadoVencimiento, formatearPatente, textoVencimiento, type DocTipo, type EstadoVencimiento } from "@/lib/conductor";
 import { hasSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { parseSlugInput, tagEstadoLabel, tagTipoLabel, type TagEstado } from "@/lib/tags";
@@ -41,7 +43,8 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 
   if (!(await hasAccountConsents(supabase, user.id))) return <AcceptTerms />;
 
-  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: mascotas }, { data: esAdmin }] = await Promise.all([
+  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: mascotas }, { data: vehiculos }, { data: docs }, { data: esAdmin }] =
+    await Promise.all([
     supabase
       .from("tags")
       .select("id, slug, tipo, estado, activada_at")
@@ -51,6 +54,8 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
     supabase.from("card_profiles").select("tag_id, nombre, publicado").eq("owner_id", user.id),
     supabase.from("sos_profiles").select("tag_id, nombre, publicado, buscando_desde").eq("owner_id", user.id),
     supabase.from("pet_profiles").select("tag_id, nombre, publicado, buscando_desde").eq("owner_id", user.id),
+    supabase.from("vehicles").select("id, tag_id, patente, tiene_pin").eq("owner_id", user.id),
+    supabase.from("vehicle_documents").select("vehicle_id, tipo, fecha_vencimiento").eq("owner_id", user.id),
     supabase.rpc("soy_admin"),
   ]);
 
@@ -60,7 +65,9 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
   }
 
   const visits = await countRecentVisits(supabase, (tags ?? []).map((t) => t.id));
-  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? []), ...(mascotas ?? [])].map((c) => [c.tag_id as string, c]));
+  const autos = (vehiculos ?? []).map((v) => ({ tag_id: v.tag_id as string, nombre: formatearPatente(v.patente), publicado: v.tiene_pin }));
+  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? []), ...(mascotas ?? []), ...autos].map((c) => [c.tag_id as string, c]));
+  const avisosPorTag = avisosDeVencimiento(vehiculos ?? [], docs ?? []);
   const firstName =
     (cards ?? []).map((c) => String(c.nombre).split(/\s+/)[0]).find(Boolean) ?? user.name?.split(/\s+/)[0];
   const hasTags = (tags ?? []).length > 0;
@@ -104,7 +111,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
           </h2>
           <ul className="mt-4 space-y-4">
             {tags!.map((t) => (
-              <TagCard key={t.id} tag={t} visits={visits.get(t.id) ?? 0} card={cardByTag.get(t.id)} />
+              <TagCard key={t.id} tag={t} visits={visits.get(t.id) ?? 0} card={cardByTag.get(t.id)} avisos={avisosPorTag.get(t.id)} />
             ))}
           </ul>
         </section>
@@ -130,6 +137,26 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
   );
 }
 
+type Aviso = { label: string; v: EstadoVencimiento };
+
+/** Semáforo de vencimientos por tarjeta de conductor: primero lo más urgente. */
+function avisosDeVencimiento(
+  vehiculos: { id: string; tag_id: string }[],
+  docs: { vehicle_id: string; tipo: string; fecha_vencimiento: string | null }[],
+) {
+  const tagPorVehiculo = new Map(vehiculos.map((v) => [v.id, v.tag_id]));
+  const avisos = new Map<string, Aviso[]>();
+  for (const d of docs) {
+    const tagId = tagPorVehiculo.get(d.vehicle_id);
+    const info = docInfo[d.tipo as DocTipo];
+    const v = estadoVencimiento(d.fecha_vencimiento);
+    if (!tagId || !info || !v) continue;
+    avisos.set(tagId, [...(avisos.get(tagId) ?? []), { label: info.label, v }]);
+  }
+  for (const lista of avisos.values()) lista.sort((a, b) => a.v.dias - b.v.dias);
+  return avisos;
+}
+
 /** Visitas de los últimos 30 días por tarjeta (RLS: solo de sus propias tarjetas). */
 async function countRecentVisits(supabase: Awaited<ReturnType<typeof createClient>>, tagIds: string[]) {
   const desde = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -150,10 +177,12 @@ function TagCard({
   tag,
   visits,
   card,
+  avisos,
 }: {
   tag: TagRow;
   visits: number;
   card?: { nombre: unknown; publicado: unknown; buscando_desde?: unknown };
+  avisos?: Aviso[];
 }) {
   const color = productColors[tag.tipo];
   const lost = tag.estado === "perdida";
@@ -164,7 +193,9 @@ function TagCard({
         ? `/mi-espacio/sos/${tag.id}`
         : tag.tipo === "mascota"
           ? `/mi-espacio/mascota/${tag.id}`
-          : null;
+          : tag.tipo === "conductor"
+            ? `/mi-espacio/conductor/${tag.id}`
+            : null;
   const editable = editHref !== null && tag.estado !== "suspendida";
 
   return (
@@ -176,7 +207,7 @@ function TagCard({
             <p className="font-semibold">{tagTipoLabel[tag.tipo]}</p>
             <p className="text-sm text-text-muted">
               {card?.nombre ? String(card.nombre) : "Sin datos todavía"}
-              {card && card.publicado === false ? " · oculta" : ""}
+              {card && card.publicado === false ? (tag.tipo === "conductor" ? " · falta tu clave" : " · oculta") : ""}
             </p>
           </div>
         </div>
@@ -197,6 +228,17 @@ function TagCard({
           publicado={card.publicado === true}
           buscandoDesde={typeof card.buscando_desde === "string" ? fechaHora.format(new Date(card.buscando_desde)) : null}
         />
+      )}
+
+      {avisos && avisos.length > 0 && (
+        <ul className="mt-4 divide-y divide-border rounded-xl border border-border" aria-label="Vencimiento de tus documentos">
+          {avisos.map((a) => (
+            <li key={a.label} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
+              <span className="font-medium">{a.label}</span>
+              <EstadoChip estado={a.v.estado}>{textoVencimiento(a.v)}</EstadoChip>
+            </li>
+          ))}
+        </ul>
       )}
 
       <p className="mt-4 text-sm text-text-muted">

@@ -6,14 +6,18 @@ import { after } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CardProfileView } from "@/components/profile/CardProfileView";
+import { ClaveGate } from "@/components/profile/ClaveGate";
 import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
+import { VehicleDocsView } from "@/components/profile/VehicleDocsView";
 import { ThemeMenu } from "@/components/theme/ThemeControls";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Field";
 import { brand } from "@/config/brand";
 import type { ProductKind } from "@/config/design-tokens";
+import { getCurrentUser } from "@/lib/auth";
 import type { CardData } from "@/lib/card";
+import { leerVehiculoAbierto, MINUTOS_ENLACE } from "@/lib/conductor-server";
 import { avatarPublicUrl, hasSupabaseEnv } from "@/lib/env";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { parseOrigen, recordScan } from "@/lib/scans";
@@ -22,6 +26,8 @@ import { getNetwork, type SocialLink } from "@/lib/social";
 import { especies, sexos, type PetData } from "@/lib/mascota";
 import { limpiarComoAyudar, type SosData } from "@/lib/sos";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createClient } from "@/lib/supabase/server";
+import { abrirDocumentos } from "./actions";
 
 /**
  * Página pública de cada tarjeta: https://keztap.cl/c/[slug]
@@ -132,6 +138,7 @@ async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
 
   if (tipo === "sos") return <SosContent slug={slug} />;
   if (tipo === "mascota") return <MascotaContent slug={slug} />;
+  if (tipo === "conductor") return <ConductorContent slug={slug} comoVisita={sp.visita === "1"} />;
 
   if (tipo !== "presentacion") {
     return (
@@ -263,6 +270,60 @@ async function MascotaContent({ slug }: { slug: string }) {
         <PetProfileView data={pet} live />
       </div>
     </>
+  );
+}
+
+/**
+ * Tarjeta de conductor. Sin la clave no se muestra nada del vehículo (ni la patente).
+ * Excepción: si quien mira inició sesión y es la dueña, se abre directo en su celular
+ * (útil en un control: no tiene que escribir la clave delante de nadie).
+ * Con ?visita=1 la dueña ve lo mismo que cualquier otra persona.
+ */
+async function ConductorContent({ slug, comoVisita }: { slug: string; comoVisita: boolean }) {
+  const conClave = (
+    <div className="overflow-hidden rounded-[2rem] border border-border bg-surface/80 backdrop-blur">
+      <ClaveGate slug={slug} action={abrirDocumentos} minutos={MINUTOS_ENLACE} />
+    </div>
+  );
+  if (comoVisita) return conClave;
+
+  const user = await getCurrentUser();
+  if (!user) return conClave;
+
+  // RLS: solo encuentra la tarjeta y el vehículo si son de esta persona.
+  const supabase = await createClient();
+  const { data: tag } = await supabase.from("tags").select("id").eq("slug", slug).eq("owner_id", user.id).maybeSingle();
+  if (!tag) return conClave;
+  const { data: veh } = await supabase.from("vehicles").select("id").eq("tag_id", tag.id).maybeSingle();
+  if (!veh) {
+    return (
+      <Message icon={<Sparkles className="h-6 w-6" />} title="Tu tarjeta todavía no tiene datos">
+        <p>Completa los datos de tu vehículo, tu clave y tus documentos. Son tres pasos cortos.</p>
+        <Link href={`/mi-espacio/conductor/${tag.id}`} className={buttonClasses("cta", "md", "mt-6")}>
+          Completar mis datos
+        </Link>
+      </Message>
+    );
+  }
+  const vehiculo = await leerVehiculoAbierto(supabase, veh.id);
+  if (!vehiculo) return <Unavailable />;
+
+  return (
+    <div className="overflow-hidden rounded-[2rem] border border-border bg-surface/80 backdrop-blur">
+      <div className="px-5 pt-6 sm:px-6">
+        <Notice tone="ok">
+          Se abrió sin clave porque es tu tarjeta y entraste a tu espacio en este celular. Cualquier otra persona tiene que
+          escribir la clave.{" "}
+          <Link href={`/c/${slug}?visita=1`} className="font-semibold underline underline-offset-4">
+            Ver como otra persona
+          </Link>
+        </Notice>
+      </div>
+      <VehicleDocsView data={vehiculo} />
+      <p className="px-5 pb-8 text-center text-xs text-text-muted sm:px-6">
+        Por seguridad, los enlaces duran {MINUTOS_ENLACE} minutos. Si uno ya no abre, recarga la página.
+      </p>
+    </div>
   );
 }
 

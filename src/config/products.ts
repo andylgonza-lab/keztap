@@ -92,7 +92,7 @@ export const products: Product[] = [
     features: [
       "Se abre solo con tu clave",
       "Fechas de vencimiento a la vista",
-      "Padrón, permiso, revisión técnica, seguro y licencia",
+      "Permiso de circulación, SOAP, revisión técnica y padrón",
     ],
     image: null,
   },

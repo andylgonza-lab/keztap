@@ -46,7 +46,7 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0013), y luego `supabase/seed.sql`.
+     `supabase/migrations/` **en orden** (0001 → 0014), y luego `supabase/seed.sql`.
      Ojo: el 0012 (agrega el tipo "mascota") se ejecuta **solo**, y recién después el 0013.
 4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
    ```bash
@@ -137,6 +137,25 @@ especie, raza, señas, comuna o sector (nunca la dirección), cuidados, salud, s
 personales de salud. La página pública habla en primera persona ("¡Hola! Me llamo Toby"), en violeta,
 y tiene el mismo **modo búsqueda** que la pulsera SOS. La placa entra al catálogo sin precio
 ("Próximamente"): ponle precio en Supabase (Table Editor → products → `placa-mascota`).
+
+## Tarjeta de conductor
+
+Al dejarla lista, la persona llega a `/mi-espacio/conductor/[id]`, en tres pasos: datos del vehículo,
+clave (6 a 8 números, guardada como hash) y documentos. Solo se aceptan **permiso de circulación,
+SOAP, revisión técnica y padrón** (PDF o foto, hasta 10 MB). La licencia y el carnet no se guardan:
+una copia no vale en un control (la licencia digital solo vale en la app oficial de Conaset) y
+facilitaría suplantar a la persona; la página enlaza a Licencia Digital.
+
+- **Sin la clave no se ve nada**, ni la patente. La clave se revisa en el servidor
+  (`verificar_pin_vehiculo`, solo service role), con límite de intentos por conexión y por tarjeta;
+  tras 5 claves incorrectas la tarjeta se bloquea 15 minutos.
+- Los archivos viven en el bucket **privado** `vehicle-documents` (`<dueño>/<vehículo>/...`). El
+  navegador los sube directo a su carpeta; el servidor revisa que sean de verdad un PDF o una foto
+  antes de registrarlos. Al abrirlos con la clave se entregan con **enlaces que expiran en 5 minutos**.
+- Tu espacio avisa cuando un documento vence en 30 días o menos, o ya venció.
+- Necesita `SUPABASE_SECRET_KEY` en el servidor (para revisar la clave y firmar los enlaces).
+- Demo con la clave `123456` en `/demo/conductor`. El producto (`pack-driver`) sigue sin precio
+  hasta que se lo pongas en Supabase.
 
 ## Estructura
 

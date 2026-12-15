@@ -7,7 +7,9 @@ import { PhoneFrame } from "@/components/mockups/PhoneFrame";
 import { CardProfileView } from "@/components/profile/CardProfileView";
 import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
+import { VehicleDocsView } from "@/components/profile/VehicleDocsView";
 import { ButtonLink } from "@/components/ui/Button";
+import { demoVehiculo } from "@/lib/conductor";
 
 const tabs = [
   {
@@ -27,6 +29,12 @@ const tabs = [
     label: "Mascota",
     href: "/demo/mascota",
     text: "Esto ve quien encuentra a tu mascota. Sabe cómo se llama, cómo tratarla y puede escribirte por WhatsApp con su ubicación.",
+  },
+  {
+    key: "conductor",
+    label: "Conductor",
+    href: "/demo/conductor",
+    text: "Esto ves tú al abrir los papeles de tu auto con tu clave. Sin la clave, quien acerque el celular no ve nada.",
   },
 ] as const;
 
@@ -50,7 +58,7 @@ export function LiveDemo() {
   return (
     <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
       <div>
-        <div role="tablist" aria-label="Elige un ejemplo" className="inline-flex rounded-full border border-border bg-surface p-1">
+        <div role="tablist" aria-label="Elige un ejemplo" className="grid grid-cols-2 gap-1 rounded-3xl border border-border bg-surface p-1 sm:inline-flex sm:rounded-full">
           {tabs.map((t) => {
             const selected = t.key === active;
             return (
@@ -104,8 +112,10 @@ export function LiveDemo() {
                 <CardProfileView compact />
               ) : active === "sos" ? (
                 <SosProfileView compact />
-              ) : (
+              ) : active === "mascota" ? (
                 <PetProfileView compact />
+              ) : (
+                <VehicleDocsView data={demoVehiculo()} demo compact />
               )}
             </m.div>
           </AnimatePresence>

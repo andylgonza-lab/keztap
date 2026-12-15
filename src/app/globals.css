@@ -248,6 +248,11 @@
   --color-danger: #ef4444;
   /* Pulsera SOS en calma (nadie la está buscando): verde azulado, con texto ink (AA) */
   --color-calma: #14b8a6;
+  /* Semáforo de vencimientos (conductor): verde al día, ámbar por vencer, rojo vencido.
+     Se usan como punto y borde; el texto va siempre en el color del tema (AA). */
+  --color-semaforo-verde: #22c55e;
+  --color-semaforo-amarillo: #f59e0b;
+  --color-semaforo-rojo: #ef4444;
   /* Texto de error legible sobre el fondo del tema */
   --color-danger-text: var(--err);
 
