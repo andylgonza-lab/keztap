@@ -46,7 +46,7 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0015), y luego `supabase/seed.sql`.
+     `supabase/migrations/` **en orden** (0001 → 0016), y luego `supabase/seed.sql`.
      Ojo: el 0012 (agrega el tipo "mascota") se ejecuta **solo**, y recién después el 0013.
 4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
    ```bash
@@ -182,6 +182,12 @@ textos y chats de WhatsApp exportados ("Exportar chat" → "Sin archivos", un .t
   vencimiento. Para ver cuáles ya pasaron ese plazo, en el SQL Editor:
   `select tag_id, titulo, vence_at from memories where vence_at < now() - interval '90 days';`
   Bórralos desde Storage (carpeta del recuerdo) y luego la fila en `memories`.
+- **Chat de WhatsApp completo**: se sube el .zip de "Exportar chat → Incluir archivos" (o el .txt de
+  "Sin archivos"). El navegador lo abre, sube solo las fotos (achicadas a WebP), stickers y audios que el
+  chat menciona, y la persona elige cuáles incluir. Los videos no se guardan. Esos archivos cuelgan de su
+  chat (`memory_items.chat_id`, migración 0016): se ven solo dentro de la conversación, cuentan para los
+  100 MB y se borran con el chat. Las notas de voz (Opus) suenan en iPhone desde iOS 18.4; en equipos más
+  antiguos se ofrece descargarlas.
 - "Descargar todo" arma un .zip en el navegador de la persona, con carpetas Fotos, Audios, Chats y Textos.
 - Demo con la clave `123456` en `/demo/recuerdo`. El producto sigue sin precio hasta que se lo
   pongas en Supabase.

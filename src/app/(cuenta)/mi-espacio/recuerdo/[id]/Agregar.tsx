@@ -7,17 +7,16 @@ import { Field, inputClasses, Notice } from "@/components/ui/Field";
 import { achicarFoto } from "@/lib/achicar-foto";
 import {
   ARCHIVO_MAX_BYTES,
-  CHAT_MAX_BYTES,
   detectarAudio,
   detectarImagen,
   ESPACIO_BYTES,
   EXT,
   formatearBytes,
-  leerChatWhatsApp,
   TEXTO_MAX,
 } from "@/lib/recuerdos";
 import { createClient } from "@/lib/supabase/client";
 import { agregarTexto, registrarElemento, type Resultado } from "./actions";
+import { ImportarChat } from "./ImportarChat";
 
 type Props = { tagId: string; userId: string; memoryId: string; usado: number };
 type Pestana = "fotos" | "audio" | "chat" | "texto";
@@ -42,11 +41,13 @@ export function Agregar({ tagId, userId, memoryId, usado }: Props) {
   const ocupado = pending || progreso !== null;
   const libre = ESPACIO_BYTES - usado;
 
-  async function subir(tipo: "imagen" | "audio" | "chat", archivo: File, mime: keyof typeof EXT, tituloEl: string | null) {
+  async function subir(tipo: "imagen" | "audio", archivo: File, mime: keyof typeof EXT, tituloEl: string | null) {
     const path = `${userId}/${memoryId}/${tipo}-${crypto.randomUUID()}.${EXT[mime]}`;
+    // Algunos archivos (como .opus en Windows) llegan sin tipo y Supabase los rechazaría.
+    const cuerpo = archivo.type === mime ? archivo : new Blob([archivo], { type: mime });
     const { error } = await createClient()
       .storage.from("memories")
-      .upload(path, archivo, { contentType: mime, upsert: false, cacheControl: "3600" });
+      .upload(path, cuerpo, { contentType: mime, upsert: false, cacheControl: "3600" });
     if (error) return { ok: false, message: "No pudimos subir el archivo. Revisa tu conexión y vuelve a intentar." };
     return registrarElemento({ tagId, tipo, path, titulo: tituloEl });
   }
@@ -125,36 +126,18 @@ export function Agregar({ tagId, userId, memoryId, usado }: Props) {
       return;
     }
 
-    if (pestana === "audio") {
-      const mime = detectarAudio(await primerosBytes(archivo));
-      if (!mime) {
-        setResultado({ ok: false, message: "Usa un audio en MP3, M4A, OGG (notas de voz de WhatsApp), WAV o WebM." });
-        return;
-      }
-      setProgreso("Subiendo el audio…");
-      const r = await subir("audio", archivo, mime, titulo || null);
-      setProgreso(null);
-      setResultado(r);
-      if (r.ok) limpiarCampos();
+    // Audio (el chat tiene su propio formulario: ImportarChat).
+    const mime = detectarAudio(await primerosBytes(archivo));
+    if (!mime) {
+      setResultado({ ok: false, message: "Usa un audio en MP3, M4A, OGG (notas de voz de WhatsApp), WAV o WebM." });
       return;
     }
-
-    // Chat: se revisa aquí mismo que sea un chat exportado antes de subirlo.
-    if (archivo.size > CHAT_MAX_BYTES || !leerChatWhatsApp(await archivo.text(), 50)) {
-      setResultado({
-        ok: false,
-        message:
-          archivo.size > CHAT_MAX_BYTES
-            ? "Ese chat es muy largo (más de 2 MB). Exporta uno más corto."
-            : "Ese archivo no parece un chat exportado de WhatsApp. Sigue los pasos de arriba y sube el .txt.",
-      });
-      return;
-    }
-    setProgreso("Subiendo el chat…");
-    const r = await subir("chat", archivo, "text/plain", titulo || null);
+    setProgreso("Subiendo el audio…");
+    const r = await subir("audio", archivo, mime, titulo || null);
     setProgreso(null);
     setResultado(r);
     if (r.ok) limpiarCampos();
+
   }
 
   return (
@@ -180,82 +163,75 @@ export function Agregar({ tagId, userId, memoryId, usado }: Props) {
         ))}
       </div>
 
-      <form onSubmit={enviar} role="tabpanel" className="mt-4 space-y-4" noValidate>
-        {pestana === "fotos" && (
-          <p className="text-sm text-text-muted">Puedes elegir varias a la vez. Las achicamos solas para que ocupen poco.</p>
-        )}
-        {pestana === "audio" && (
-          <p className="text-sm text-text-muted">
-            Una nota de voz, una canción o un saludo. Sirven las notas de voz de WhatsApp (guárdalas desde el chat) y las
-            grabaciones del celular. Hasta 50 MB.
+      {pestana === "chat" ? (
+        <div role="tabpanel" className="mt-4">
+          <ImportarChat tagId={tagId} userId={userId} memoryId={memoryId} usado={usado} />
+        </div>
+      ) : (
+        <form onSubmit={enviar} role="tabpanel" className="mt-4 space-y-4" noValidate>
+          {pestana === "fotos" && (
+            <p className="text-sm text-text-muted">Puedes elegir varias a la vez. Las achicamos solas para que ocupen poco.</p>
+          )}
+          {pestana === "audio" && (
+            <p className="text-sm text-text-muted">
+              Una nota de voz, una canción o un saludo. Sirven las notas de voz de WhatsApp (guárdalas desde el chat) y las
+              grabaciones del celular. Hasta 50 MB.
+            </p>
+          )}
+
+          {pestana !== "fotos" && (
+            <Field
+              id={`${uid}-titulo`}
+              label="Nombre (opcional)"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              maxLength={120}
+              placeholder={pestana === "audio" ? "La abuela cantando" : "Su receta"}
+            />
+          )}
+
+          {pestana === "texto" ? (
+            <Field id={`${uid}-texto`} label="Texto">
+              <textarea
+                id={`${uid}-texto`}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                maxLength={TEXTO_MAX}
+                rows={5}
+                className={`${inputClasses} py-3`}
+              />
+            </Field>
+          ) : (
+            <div>
+              <label htmlFor={`${uid}-archivo`} className="block text-sm font-semibold">
+                {pestana === "fotos" ? "Fotos" : "Archivo"}
+              </label>
+              <input
+                key={pestana}
+                ref={fileRef}
+                id={`${uid}-archivo`}
+                type="file"
+                multiple={pestana === "fotos"}
+                accept={
+                  pestana === "fotos"
+                    ? "image/*"
+                    : "audio/*,.opus,.m4a,.ogg"
+                }
+                className="mt-2 block w-full text-sm text-text-muted file:mr-3 file:rounded-full file:border-0 file:bg-surface-2 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-text"
+              />
+            </div>
+          )}
+
+          <button type="submit" disabled={ocupado} className={buttonClasses("cta", "md")}>
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            {progreso ?? (pending ? "Guardando…" : "Agregar")}
+          </button>
+          <p aria-live="polite" className="sr-only">
+            {progreso ?? ""}
           </p>
-        )}
-        {pestana === "chat" && (
-          <div className="rounded-2xl border border-border bg-surface p-4 text-sm">
-            <p className="font-semibold">Cómo sacar el chat de WhatsApp</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-text-muted">
-              <li>Abre el chat en WhatsApp y toca el nombre de la persona arriba.</li>
-              <li>Baja y toca “Exportar chat”. Elige “Sin archivos”.</li>
-              <li>Guárdalo en tu celular y súbelo aquí (es un archivo .txt).</li>
-            </ol>
-            <p className="mt-2 text-text-muted">Sube solo conversaciones que quieras y puedas compartir: también hablan otras personas.</p>
-          </div>
-        )}
-
-        {pestana !== "fotos" && (
-          <Field
-            id={`${uid}-titulo`}
-            label="Nombre (opcional)"
-            value={titulo}
-            onChange={(e) => setTitulo(e.target.value)}
-            maxLength={120}
-            placeholder={pestana === "audio" ? "La abuela cantando" : pestana === "chat" ? "Chat con la abuela" : "Su receta"}
-          />
-        )}
-
-        {pestana === "texto" ? (
-          <Field id={`${uid}-texto`} label="Texto">
-            <textarea
-              id={`${uid}-texto`}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              maxLength={TEXTO_MAX}
-              rows={5}
-              className={`${inputClasses} py-3`}
-            />
-          </Field>
-        ) : (
-          <div>
-            <label htmlFor={`${uid}-archivo`} className="block text-sm font-semibold">
-              {pestana === "fotos" ? "Fotos" : "Archivo"}
-            </label>
-            <input
-              key={pestana}
-              ref={fileRef}
-              id={`${uid}-archivo`}
-              type="file"
-              multiple={pestana === "fotos"}
-              accept={
-                pestana === "fotos"
-                  ? "image/*"
-                  : pestana === "audio"
-                    ? "audio/*,.opus,.m4a,.ogg"
-                    : "text/plain,.txt"
-              }
-              className="mt-2 block w-full text-sm text-text-muted file:mr-3 file:rounded-full file:border-0 file:bg-surface-2 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-text"
-            />
-          </div>
-        )}
-
-        <button type="submit" disabled={ocupado} className={buttonClasses("cta", "md")}>
-          <Upload className="h-4 w-4" aria-hidden="true" />
-          {progreso ?? (pending ? "Guardando…" : "Agregar")}
-        </button>
-        <p aria-live="polite" className="sr-only">
-          {progreso ?? ""}
-        </p>
-        {resultado && resultado.message && <Notice tone={resultado.ok ? "ok" : "error"}>{resultado.message}</Notice>}
-      </form>
+          {resultado && resultado.message && <Notice tone={resultado.ok ? "ok" : "error"}>{resultado.message}</Notice>}
+        </form>
+      )}
     </div>
   );
 }

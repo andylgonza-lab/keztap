@@ -11,13 +11,14 @@
 
 export const ESPACIO_BYTES = 100 * 1024 * 1024;
 export const ARCHIVO_MAX_BYTES = 50 * 1024 * 1024;
-export const CHAT_MAX_BYTES = 2 * 1024 * 1024;
+/** El .txt del chat (sin sus archivos). */
+export const CHAT_MAX_BYTES = 5 * 1024 * 1024;
 export const TEXTO_MAX = 5000;
 export const TITULO_MAX = 120;
 export const DIAS_AVISO_PLAZO = 60;
 export const DIAS_GRACIA = 90;
 /** Mensajes de un chat que se muestran como máximo. */
-export const CHAT_MAX_MENSAJES = 3000;
+export const CHAT_MAX_MENSAJES = 10000;
 
 export const visibilidades = ["privada", "pin", "publica"] as const;
 export type Visibilidad = (typeof visibilidades)[number];
@@ -107,7 +108,8 @@ export function formatearBytes(n: number): string {
 // Chats de WhatsApp ("Exportar chat" → "Sin archivos": un .txt)
 // ---------------------------------------------------------------------
 
-export type MensajeChat = { autor: string | null; fecha: string; hora: string; texto: string };
+/** adjunto: nombre del archivo que WhatsApp menciona en el mensaje (foto, audio, sticker, video…). */
+export type MensajeChat = { autor: string | null; fecha: string; hora: string; texto: string; adjunto?: string };
 export type Chat = { participantes: string[]; mensajes: MensajeChat[]; recortado: boolean };
 
 // Android: "10/12/23, 14:05 - Ana: Hola"   iPhone: "[10/12/23, 14:05:33] Ana: Hola"
@@ -118,22 +120,20 @@ const INVISIBLES = /[‎‏‪-‮⁦-⁩]/g;
 
 /** Convierte el .txt exportado de WhatsApp en mensajes. Devuelve null si no parece un chat. */
 export function leerChatWhatsApp(texto: string, max = CHAT_MAX_MENSAJES): Chat | null {
-  const mensajes: MensajeChat[] = [];
+  let mensajes: MensajeChat[] = [];
   let recortado = false;
   for (const linea of texto.replace(/\r\n?/g, "\n").split("\n")) {
     const m = LINEA.exec(linea);
     if (m) {
-      if (mensajes.length >= max) {
-        recortado = true;
-        break;
-      }
       const resto = m[3]!.replace(INVISIBLES, "");
       const a = AUTOR.exec(resto);
+      const { adjunto, texto: cuerpo } = a ? separarAdjunto(a[2]!) : { adjunto: undefined, texto: resto };
       mensajes.push({
         autor: a ? a[1]!.trim() : null,
         fecha: m[1]!,
         hora: m[2]!.replace(/^(\d{1,2}:\d{2}):\d{2}/, "$1"),
-        texto: limpiarMensaje(a ? a[2]! : resto),
+        texto: adjunto ? cuerpo.slice(0, 4000) : limpiarMensaje(cuerpo),
+        ...(adjunto ? { adjunto } : {}),
       });
     } else if (mensajes.length > 0 && linea.trim() !== "") {
       // Continuación de un mensaje de varias líneas.
@@ -141,10 +141,46 @@ export function leerChatWhatsApp(texto: string, max = CHAT_MAX_MENSAJES): Chat |
       ultimo.texto = `${ultimo.texto}\n${linea.replace(INVISIBLES, "")}`.slice(0, 4000);
     }
   }
+  // Si es muy largo, se guardan los más recientes (el chat se abre por el final, como WhatsApp).
+  if (mensajes.length > max) {
+    mensajes = mensajes.slice(-max);
+    recortado = true;
+  }
   const conAutor = mensajes.filter((x) => x.autor);
   if (conAutor.length === 0) return null;
   const participantes = [...new Set(conAutor.map((x) => x.autor!))].slice(0, 50);
   return { participantes, mensajes, recortado };
+}
+
+// Android: "IMG-20240312-WA0003.jpg (archivo adjunto)"   iPhone: "<adjunto: 00000012-PHOTO-2024-03-12-09-15-33.jpg>"
+const ADJUNTO_ANDROID = /^([^\n/\\]{1,120}?\.[A-Za-z0-9]{2,5})\s+\((?:archivo adjunto|file attached|arquivo anexado|fichier joint)\)\s*/i;
+const ADJUNTO_IPHONE = /<(?:adjunto|attached|anexo|anexado|pi[eè]ce jointe):\s*([^>\n/\\]{1,120})>\s*/i;
+
+/** Separa el nombre del archivo adjunto del texto que lo acompaña (si lo hay). */
+function separarAdjunto(t: string): { adjunto?: string; texto: string } {
+  const s = t.replace(INVISIBLES, "");
+  const android = ADJUNTO_ANDROID.exec(s);
+  if (android) return { adjunto: android[1]!.trim(), texto: s.slice(android[0].length).trim() };
+  const iphone = ADJUNTO_IPHONE.exec(s);
+  if (iphone) return { adjunto: iphone[1]!.trim(), texto: s.replace(iphone[0], "").trim() };
+  return { texto: s };
+}
+
+export type TipoAdjunto = "foto" | "sticker" | "audio" | "video" | "otro";
+
+/** Qué es un archivo del chat, por su nombre (así lo nombra WhatsApp). */
+export function tipoAdjunto(nombre: string): TipoAdjunto {
+  const ext = nombre.split(".").pop()?.toLowerCase() ?? "";
+  if (ext === "webp" && /(^STK-|-STICKER-)/i.test(nombre)) return "sticker";
+  if (["jpg", "jpeg", "png", "webp"].includes(ext)) return "foto";
+  if (["opus", "ogg", "m4a", "mp3", "aac", "wav"].includes(ext)) return "audio";
+  if (["mp4", "3gp", "mov", "m4v", "avi", "mkv"].includes(ext)) return "video";
+  return "otro";
+}
+
+/** Nombres de los archivos que menciona el chat, en orden y sin repetir. */
+export function adjuntosDelChat(chat: Chat): string[] {
+  return [...new Set(chat.mensajes.flatMap((m) => (m.adjunto ? [m.adjunto] : [])))];
 }
 
 function limpiarMensaje(t: string): string {
@@ -162,8 +198,11 @@ function limpiarMensaje(t: string): string {
 export type ElementoAbierto =
   | { id: string; tipo: "imagen"; titulo: string | null; url: string }
   | { id: string; tipo: "audio"; titulo: string | null; url: string; mime: string }
-  | { id: string; tipo: "chat"; titulo: string | null; chat: Chat }
+  | { id: string; tipo: "chat"; titulo: string | null; chat: Chat; adjuntos: Record<string, AdjuntoAbierto> }
   | { id: string; tipo: "texto"; titulo: string | null; texto: string };
+
+/** Un archivo guardado de un chat, por su nombre original. url vacía = marcador del ejemplo. */
+export type AdjuntoAbierto = { tipo: "imagen" | "audio"; url: string; mime: string };
 
 export type RecuerdoAbierto = {
   titulo: string;
@@ -207,7 +246,16 @@ export const demoRecuerdo: RecuerdoAbierto = {
           { autor: "Abuela Rosa", fecha: "12/03/24", hora: "09:15", texto: "Buenos días mi niña ☀️ ¿Vienes el domingo?" },
           { autor: "Camila", fecha: "12/03/24", hora: "09:20", texto: "¡Sí abuela! Llevo el pan 🥖" },
           { autor: "Abuela Rosa", fecha: "12/03/24", hora: "09:21", texto: "Te espero con sopaipillas. Te quiero mucho." },
+          { autor: "Abuela Rosa", fecha: "12/03/24", hora: "09:22", texto: "Mira cómo quedaron", adjunto: "IMG-20240312-WA0001.jpg" },
+          { autor: "Camila", fecha: "12/03/24", hora: "09:25", texto: "", adjunto: "STK-20240312-WA0002.webp" },
+          { autor: "Abuela Rosa", fecha: "12/03/24", hora: "09:30", texto: "", adjunto: "PTT-20240312-WA0003.opus" },
+          { autor: "Camila", fecha: "12/03/24", hora: "09:31", texto: "", adjunto: "VID-20240312-WA0004.mp4" },
         ],
+      },
+      adjuntos: {
+        "IMG-20240312-WA0001.jpg": { tipo: "imagen", url: "", mime: "image/jpeg" },
+        "STK-20240312-WA0002.webp": { tipo: "imagen", url: "", mime: "image/webp" },
+        "PTT-20240312-WA0003.opus": { tipo: "audio", url: "", mime: "audio/ogg" },
       },
     },
   ],

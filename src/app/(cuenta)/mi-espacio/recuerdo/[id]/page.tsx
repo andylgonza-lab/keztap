@@ -51,6 +51,7 @@ type Fila = {
   storage_path: string | null;
   contenido_texto: string | null;
   tamano_bytes: number;
+  chat_id: string | null;
 };
 
 async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/[id]">) {
@@ -80,13 +81,16 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
   const { data: filas } = mem
     ? await supabase
         .from("memory_items")
-        .select("id, tipo, titulo, storage_path, contenido_texto, tamano_bytes")
+        .select("id, tipo, titulo, storage_path, contenido_texto, tamano_bytes, chat_id")
         .eq("memory_id", mem.id)
         .order("orden")
         .order("created_at")
         .returns<Fila[]>()
     : { data: [] as Fila[] };
-  const items = filas ?? [];
+  const todas = filas ?? [];
+  // Los archivos de un chat se cuentan dentro de su chat, no como elementos sueltos.
+  const items = todas.filter((f) => !f.chat_id);
+  const hijosDe = (id: string) => todas.filter((f) => f.chat_id === id);
 
   // Miniaturas y audios: enlaces que expiran en 1 hora.
   const rutas = items.filter((f) => (f.tipo === "imagen" || f.tipo === "audio") && f.storage_path).map((f) => f.storage_path!);
@@ -95,14 +99,26 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
     : { data: [] };
   const urlPorRuta = new Map((firmadas ?? []).filter((f) => !f.error && f.signedUrl).map((f) => [f.path, f.signedUrl]));
 
-  const lista: ItemLista[] = items.map((f) => ({
-    id: f.id,
-    tipo: f.tipo,
-    titulo: f.titulo,
-    tamano: f.tamano_bytes + (f.contenido_texto?.length ?? 0),
-    url: f.storage_path ? (urlPorRuta.get(f.storage_path) ?? null) : null,
-    resumen: f.tipo === "texto" && f.contenido_texto ? f.contenido_texto.slice(0, 80) : null,
-  }));
+  const lista: ItemLista[] = items.map((f) => {
+    const hijos = f.tipo === "chat" ? hijosDe(f.id) : [];
+    const fotos = hijos.filter((h) => h.tipo === "imagen").length;
+    const audios = hijos.filter((h) => h.tipo === "audio").length;
+    return {
+      id: f.id,
+      tipo: f.tipo,
+      titulo: f.titulo,
+      tamano: f.tamano_bytes + (f.contenido_texto?.length ?? 0) + hijos.reduce((s, h) => s + h.tamano_bytes, 0),
+      url: f.storage_path ? (urlPorRuta.get(f.storage_path) ?? null) : null,
+      resumen:
+        f.tipo === "texto" && f.contenido_texto
+          ? f.contenido_texto.slice(0, 80)
+          : hijos.length > 0
+            ? `Chat con ${[fotos && `${fotos} ${fotos === 1 ? "foto" : "fotos"}`, audios && `${audios} ${audios === 1 ? "audio" : "audios"}`]
+                .filter(Boolean)
+                .join(" y ")}`
+            : null,
+    };
+  });
   const usado = lista.reduce((s, i) => s + i.tamano, 0);
   const pct = Math.min(100, Math.round((usado / ESPACIO_BYTES) * 100));
   const plazo = estadoPlazo(mem?.vence_at);

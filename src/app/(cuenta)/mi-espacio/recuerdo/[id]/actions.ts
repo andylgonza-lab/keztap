@@ -143,7 +143,8 @@ export async function guardarRecuerdo(prev: RecuerdoFormState, formData: FormDat
 // Elementos
 // ---------------------------------------------------------------------
 
-export type Resultado = { ok: boolean; message: string };
+/** id: el elemento recién creado (el chat, para colgarle sus archivos). */
+export type Resultado = { ok: boolean; message: string; id?: string };
 
 async function siguienteOrden(supabase: Supabase, memoryId: string) {
   const { data } = await supabase
@@ -234,24 +235,28 @@ export async function registrarElemento(input: {
     };
   }
 
-  const { error } = await supabase.from("memory_items").insert({
-    memory_id: ctx.memoryId,
-    owner_id: user.id,
-    tipo: input.tipo,
-    titulo: limpiar(input.titulo, TITULO_MAX) || null,
-    storage_path: input.path,
-    mime_type: mime,
-    tamano_bytes: info.tamano,
-    orden: await siguienteOrden(supabase, ctx.memoryId),
-  });
-  if (error) {
-    console.error("[recuerdo] elemento", error.code, error.message);
+  const { data: nuevo, error } = await supabase
+    .from("memory_items")
+    .insert({
+      memory_id: ctx.memoryId,
+      owner_id: user.id,
+      tipo: input.tipo,
+      titulo: limpiar(input.titulo, TITULO_MAX) || null,
+      storage_path: input.path,
+      mime_type: mime,
+      tamano_bytes: info.tamano,
+      orden: await siguienteOrden(supabase, ctx.memoryId),
+    })
+    .select("id")
+    .single();
+  if (error || !nuevo) {
+    console.error("[recuerdo] elemento", error?.code, error?.message);
     await descartar();
     return { ok: false, message: mensajeError(error) };
   }
 
   refrescar(input.tagId);
-  return { ok: true, message: "Listo, ya quedó guardado." };
+  return { ok: true, message: "Listo, ya quedó guardado.", id: nuevo.id as string };
 }
 
 export async function agregarTexto(input: { tagId: string; titulo: string; texto: string }): Promise<Resultado> {
@@ -296,6 +301,7 @@ export async function moverElemento(input: { tagId: string; id: string; dir: "ar
     .from("memory_items")
     .select("id")
     .eq("memory_id", ctx.memoryId)
+    .is("chat_id", null)
     .order("orden")
     .order("created_at");
   const ids = (items ?? []).map((i) => i.id as string);
@@ -319,6 +325,8 @@ export async function borrarElemento(input: { tagId: string; id: string }): Prom
   const ctx = await cargar(supabase, user.id, input.tagId);
   if (!ctx?.memoryId) return { ok: false, message: GENERIC_ERROR };
 
+  // Si es un chat, sus archivos se borran con él (on delete cascade): se anotan antes.
+  const { data: hijos } = await supabase.from("memory_items").select("storage_path").eq("chat_id", input.id);
   const { data: borrado, error } = await supabase
     .from("memory_items")
     .delete()
@@ -330,8 +338,11 @@ export async function borrarElemento(input: { tagId: string; id: string }): Prom
     console.error("[recuerdo] borrar", error.code);
     return { ok: false, message: GENERIC_ERROR };
   }
-  if (borrado?.storage_path?.startsWith(`${user.id}/`)) {
-    await supabase.storage.from(BUCKET_RECUERDOS).remove([borrado.storage_path]);
+  const rutas = [borrado?.storage_path, ...(hijos ?? []).map((h) => h.storage_path)].filter(
+    (r): r is string => typeof r === "string" && r.startsWith(`${user.id}/`),
+  );
+  for (let n = 0; n < rutas.length; n += 500) {
+    await supabase.storage.from(BUCKET_RECUERDOS).remove(rutas.slice(n, n + 500));
   }
   refrescar(input.tagId);
   return { ok: true, message: "Listo, se borró." };
@@ -359,20 +370,22 @@ export async function prepararDescarga(input: { tagId: string }): Promise<Descar
     supabase.from("memories").select("titulo, descripcion").eq("id", ctx.memoryId).single(),
     supabase
       .from("memory_items")
-      .select("tipo, titulo, storage_path, contenido_texto")
+      .select("id, tipo, titulo, storage_path, contenido_texto, chat_id")
       .eq("memory_id", ctx.memoryId)
       .order("orden")
       .order("created_at"),
   ]);
-  const filas = items ?? [];
-  const conArchivo = filas.filter((f) => f.storage_path);
-  const { data: firmadas } = conArchivo.length
-    ? await supabase.storage.from(BUCKET_RECUERDOS).createSignedUrls(
-        conArchivo.map((f) => f.storage_path as string),
-        600,
-      )
-    : { data: [] };
-  const urlPorRuta = new Map((firmadas ?? []).filter((f) => !f.error && f.signedUrl).map((f) => [f.path, f.signedUrl]));
+  const todas = items ?? [];
+  const filas = todas.filter((f) => !f.chat_id);
+  const conArchivo = todas.filter((f) => f.storage_path);
+  const urlPorRuta = new Map<string | null, string>();
+  for (let n = 0; n < conArchivo.length; n += 300) {
+    const { data: firmadas } = await supabase.storage.from(BUCKET_RECUERDOS).createSignedUrls(
+      conArchivo.slice(n, n + 300).map((f) => f.storage_path as string),
+      600,
+    );
+    for (const f of firmadas ?? []) if (!f.error && f.signedUrl) urlPorRuta.set(f.path, f.signedUrl);
+  }
 
   const seguro = (s: string) => s.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "").trim().slice(0, 60);
   const carpeta = { imagen: "Fotos", audio: "Audios", chat: "Chats", texto: "Textos" } as Record<string, string>;
@@ -381,7 +394,17 @@ export async function prepararDescarga(input: { tagId: string }): Promise<Descar
   filas.forEach((f, n) => {
     const num = String(n + 1).padStart(3, "0");
     const base = `${carpeta[f.tipo] ?? "Otros"}/${num}${f.titulo ? ` ${seguro(f.titulo)}` : ""}`;
-    if (f.storage_path) {
+    const hijos = f.tipo === "chat" ? todas.filter((h) => h.chat_id === f.id) : [];
+    if (f.storage_path && hijos.length > 0) {
+      // Chat con archivos: una carpeta con el chat y sus archivos con su nombre original, como lo exporta WhatsApp.
+      const url = urlPorRuta.get(f.storage_path);
+      if (url) archivos.push({ nombre: `${base}/chat.txt`, url });
+      for (const h of hijos) {
+        const u = h.storage_path ? urlPorRuta.get(h.storage_path) : undefined;
+        const nombre = nombreArchivo(h.titulo) || h.storage_path?.split("/").pop();
+        if (u && nombre) archivos.push({ nombre: `${base}/${nombre}`, url: u });
+      }
+    } else if (f.storage_path) {
       const url = urlPorRuta.get(f.storage_path);
       const ext = f.storage_path.split(".").pop();
       if (url) archivos.push({ nombre: `${base}.${ext}`, url });
@@ -423,4 +446,125 @@ export async function elegirFoto(input: { tagId: string; itemId: string | null; 
   refrescar(input.tagId);
   const nombre = input.campo === "portada" ? "la portada" : "la foto principal";
   return { ok: true, message: input.itemId ? `Listo, quedó como ${nombre}.` : `Listo, se quitó ${nombre}.` };
+}
+
+// ---------------------------------------------------------------------
+// Archivos de un chat de WhatsApp (exportado "con archivos")
+// ---------------------------------------------------------------------
+
+/** Nombre original del archivo, sin carpetas ni caracteres raros (así lo menciona el chat). */
+function nombreArchivo(s: unknown): string {
+  return String(s ?? "")
+    .split(/[\\/]/)
+    .pop()!
+    .replace(/[:*?"<>|\u0000-\u001f]/g, "")
+    .trim()
+    .slice(0, 120);
+}
+
+/** guardadosNombres: los que quedaron guardados (nombre original), para reintentar el resto. */
+export type ResultadoAdjuntos = {
+  guardados: number;
+  guardadosNombres: string[];
+  fallidos: number;
+  sinEspacio: boolean;
+  error?: string;
+};
+
+/**
+ * Registra una tanda (hasta 25) de fotos, stickers y audios de un chat que el
+ * navegador ya subió a la carpeta del chat. Cada uno se revisa igual que un
+ * archivo suelto; los que no pasan se borran.
+ */
+export async function registrarAdjuntos(input: {
+  tagId: string;
+  chatId: string;
+  archivos: { path: string; nombre: string; tipo: string }[];
+}): Promise<ResultadoAdjuntos> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const storage = supabase.storage.from(BUCKET_RECUERDOS);
+  const lista = Array.isArray(input.archivos) ? input.archivos.slice(0, 25) : [];
+  const propias = lista.map((a) => a?.path).filter((r): r is string => typeof r === "string" && r.startsWith(`${user.id}/`));
+  const fallar = async (error: string): Promise<ResultadoAdjuntos> => {
+    if (propias.length) await storage.remove(propias);
+    return { guardados: 0, guardadosNombres: [], fallidos: lista.length, sinEspacio: false, error };
+  };
+
+  if (!UUID_PATTERN.test(input.tagId) || !UUID_PATTERN.test(input.chatId) || lista.length === 0) return fallar(GENERIC_ERROR);
+  if (!rateLimit(`recuerdo-adjuntos:${user.id}`, 300, 10 * 60 * 1000)) return fallar(MUCHOS);
+
+  const ctx = await cargar(supabase, user.id, input.tagId);
+  if (!ctx?.memoryId) return fallar(GENERIC_ERROR);
+  const { data: chat } = await supabase
+    .from("memory_items")
+    .select("id")
+    .eq("id", input.chatId)
+    .eq("memory_id", ctx.memoryId)
+    .eq("tipo", "chat")
+    .is("chat_id", null)
+    .maybeSingle();
+  if (!chat) return fallar(GENERIC_ERROR);
+
+  const ruta = new RegExp(
+    `^${user.id}/${ctx.memoryId}/chat-${input.chatId}/(imagen|audio)-[0-9a-f-]{36}\\.(jpg|png|webp|mp3|m4a|aac|ogg|webm|wav)$`,
+  );
+
+  // Revisión en paralelo (solo los primeros bytes de cada archivo).
+  const revisados = await Promise.all(
+    lista.map(async (a) => {
+      const m = typeof a?.path === "string" ? ruta.exec(a.path) : null;
+      const nombre = nombreArchivo(a?.nombre);
+      if (!m || m[1] !== a.tipo || !nombre) {
+        console.error("[recuerdo] adjunto: ruta no válida");
+        return null;
+      }
+      const info = await revisarArchivo(supabase, a.path);
+      if (!info || info.tamano > ARCHIVO_MAX_BYTES) {
+        console.error("[recuerdo] adjunto: no se pudo revisar", Boolean(info));
+        return null;
+      }
+      const mime = a.tipo === "imagen" ? detectarImagen(info.inicio) : detectarAudio(info.inicio);
+      if (!mime || EXT[mime] !== m[2]) {
+        console.error("[recuerdo] adjunto: tipo no coincide", mime, m[2]);
+        return null;
+      }
+      return { path: a.path, nombre, tipo: a.tipo, mime, tamano: info.tamano };
+    }),
+  );
+
+  let guardados = 0;
+  const guardadosNombres: string[] = [];
+  let sinEspacio = false;
+  const descartar: string[] = [];
+  for (const [n, r] of revisados.entries()) {
+    const original = lista[n]!.path;
+    if (!r || sinEspacio) {
+      if (typeof original === "string" && original.startsWith(`${user.id}/`)) descartar.push(original);
+      continue;
+    }
+    // Uno a uno: si se llena el espacio, se guarda todo lo que alcanzó a caber.
+    const { error } = await supabase.from("memory_items").insert({
+      memory_id: ctx.memoryId,
+      owner_id: user.id,
+      chat_id: input.chatId,
+      tipo: r.tipo,
+      titulo: r.nombre,
+      storage_path: r.path,
+      mime_type: r.mime,
+      tamano_bytes: r.tamano,
+      orden: 0,
+    });
+    if (error) {
+      if (error.message?.includes("sin_espacio")) sinEspacio = true;
+      else console.error("[recuerdo] adjunto", error.code);
+      descartar.push(r.path);
+    } else {
+      guardados++;
+      guardadosNombres.push(r.nombre);
+    }
+  }
+  if (descartar.length) await storage.remove(descartar);
+  refrescar(input.tagId);
+  return { guardados, guardadosNombres, fallidos: lista.length - guardados, sinEspacio };
 }

@@ -1,7 +1,13 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CHAT_MAX_BYTES, leerChatWhatsApp, type ElementoAbierto, type RecuerdoAbierto } from "@/lib/recuerdos";
+import {
+  CHAT_MAX_BYTES,
+  leerChatWhatsApp,
+  type AdjuntoAbierto,
+  type ElementoAbierto,
+  type RecuerdoAbierto,
+} from "@/lib/recuerdos";
 
 export const BUCKET_RECUERDOS = "memories";
 /** Minutos que duran los enlaces a fotos y audios (alcanza para escuchar un audio largo). */
@@ -15,6 +21,7 @@ type Fila = {
   contenido_texto: string | null;
   mime_type: string | null;
   tamano_bytes: number;
+  chat_id: string | null;
 };
 
 /**
@@ -27,7 +34,7 @@ export async function leerRecuerdoAbierto(client: SupabaseClient, memoryId: stri
     client.from("memories").select("titulo, descripcion, portada_item_id, foto_item_id").eq("id", memoryId).maybeSingle(),
     client
       .from("memory_items")
-      .select("id, tipo, titulo, storage_path, contenido_texto, mime_type, tamano_bytes")
+      .select("id, tipo, titulo, storage_path, contenido_texto, mime_type, tamano_bytes, chat_id")
       .eq("memory_id", memoryId)
       .order("orden")
       .order("created_at")
@@ -35,14 +42,18 @@ export async function leerRecuerdoAbierto(client: SupabaseClient, memoryId: stri
   ]);
   if (memErr || filasErr || !mem) return null;
 
-  const items = filas ?? [];
+  const todas = filas ?? [];
+  // Los archivos de un chat solo se muestran dentro de su conversación.
+  const items = todas.filter((i) => !i.chat_id);
+  const deChats = todas.filter((i) => i.chat_id && i.storage_path && i.titulo);
   const storage = client.storage.from(BUCKET_RECUERDOS);
 
-  const conArchivo = items.filter((i) => (i.tipo === "imagen" || i.tipo === "audio") && i.storage_path);
+  const conArchivo = [...items.filter((i) => (i.tipo === "imagen" || i.tipo === "audio") && i.storage_path), ...deChats];
   const urlPorRuta = new Map<string, string>();
-  if (conArchivo.length > 0) {
+  // En tandas: un chat puede traer cientos de archivos.
+  for (let n = 0; n < conArchivo.length; n += 300) {
     const { data, error } = await storage.createSignedUrls(
-      conArchivo.map((i) => i.storage_path!),
+      conArchivo.slice(n, n + 300).map((i) => i.storage_path!),
       MINUTOS_ENLACE_RECUERDO * 60,
     );
     if (error || !data) return null;
@@ -58,7 +69,15 @@ export async function leerRecuerdoAbierto(client: SupabaseClient, memoryId: stri
         const { data: blob } = await storage.download(i.storage_path!);
         if (!blob) return;
         const chat = leerChatWhatsApp(await blob.text());
-        if (chat) chats.set(i.id, { id: i.id, tipo: "chat", titulo: i.titulo, chat });
+        if (!chat) return;
+        const adjuntos: Record<string, AdjuntoAbierto> = {};
+        for (const a of deChats) {
+          const url = a.chat_id === i.id ? urlPorRuta.get(a.storage_path!) : undefined;
+          if (url && (a.tipo === "imagen" || a.tipo === "audio")) {
+            adjuntos[a.titulo!] = { tipo: a.tipo, url, mime: a.mime_type ?? "" };
+          }
+        }
+        chats.set(i.id, { id: i.id, tipo: "chat", titulo: i.titulo, chat, adjuntos });
       }),
   );
 
