@@ -193,7 +193,7 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <TagActions id={r.id} estado={r.estado} conDueno={Boolean(r.dueno_email)} />
+                    <TagActions id={r.id} estado={r.estado} conDueno={Boolean(r.dueno_email)} tipo={r.tipo} />
                   </td>
                 </tr>
               ))}

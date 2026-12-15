@@ -9,7 +9,7 @@ async function abrirEjemplo(_prev: ClaveState, formData: FormData): Promise<Clav
   if (String(formData.get("clave") ?? "").trim() !== DEMO_CLAVE) {
     return { error: `Esa clave no es correcta. En este ejemplo, la clave es ${DEMO_CLAVE}.` };
   }
-  return { vehiculo: demoVehiculo() };
+  return { datos: demoVehiculo() };
 }
 
 export function DemoConductor() {

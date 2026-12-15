@@ -46,7 +46,7 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0014), y luego `supabase/seed.sql`.
+     `supabase/migrations/` **en orden** (0001 → 0015), y luego `supabase/seed.sql`.
      Ojo: el 0012 (agrega el tipo "mascota") se ejecuta **solo**, y recién después el 0013.
 4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
    ```bash
@@ -156,6 +156,35 @@ facilitaría suplantar a la persona; la página enlaza a Licencia Digital.
 - Necesita `SUPABASE_SECRET_KEY` en el servidor (para revisar la clave y firmar los enlaces).
 - Demo con la clave `123456` en `/demo/conductor`. El producto (`pack-driver`) sigue sin precio
   hasta que se lo pongas en Supabase.
+
+## Recuerdos
+
+Al dejarlo listo, la persona llega a `/mi-espacio/recuerdo/[id]`: le pone nombre, elige quién lo ve
+(**solo yo**, **con clave** de 6 a 8 números o **cualquiera con la tarjeta**) y agrega fotos, audios,
+textos y chats de WhatsApp exportados ("Exportar chat" → "Sin archivos", un .txt). Sin video por ahora.
+
+- **100 MB por recuerdo**, controlado en la base de datos (`controlar_espacio_recuerdo`), y hasta
+  50 MB por archivo. Las fotos se achican en el navegador (1.600 px por lado) y se guardan en **WebP**;
+  si el navegador no sabe crear WebP (algunos iPhone antiguos), quedan en JPG.
+- La página se ve como un **mini perfil**: portada, foto principal en círculo y pestañas Fotos, Audios,
+  Chats y Textos (solo las que tienen algo). La portada y la foto principal se eligen en tu espacio; la
+  base revisa que sean fotos del mismo recuerdo (`validar_fotos_recuerdo`).
+- Los archivos viven en el bucket **privado** `memories` (`<dueño>/<recuerdo>/...`). El navegador los
+  sube directo a su carpeta; el servidor revisa que sean de verdad una foto, un audio o un chat antes
+  de registrarlos. Al abrirlos se entregan con **enlaces que expiran en 60 minutos**.
+- La clave se revisa en el servidor (`verificar_pin_recuerdo`, solo service role), con los mismos
+  límites de intentos que la tarjeta de conductor.
+- **Plazo: 3 años** desde que se deja lista la tarjeta (`memories.vence_at`, que el dueño puede leer
+  pero no cambiar). Tu espacio avisa desde 60 días antes. Al vencer, la página deja de mostrarse.
+- **Renovar**: en `/admin/tarjetas`, botón "Renovar 3 años" en la fila del recuerdo (función
+  `renovar_recuerdo`, solo administración). Suma desde el vencimiento, o desde hoy si ya venció.
+- **Borrado tras el plazo (manual por ahora)**: los archivos se conservan 90 días después del
+  vencimiento. Para ver cuáles ya pasaron ese plazo, en el SQL Editor:
+  `select tag_id, titulo, vence_at from memories where vence_at < now() - interval '90 days';`
+  Bórralos desde Storage (carpeta del recuerdo) y luego la fila en `memories`.
+- "Descargar todo" arma un .zip en el navegador de la persona, con carpetas Fotos, Audios, Chats y Textos.
+- Demo con la clave `123456` en `/demo/recuerdo`. El producto sigue sin precio hasta que se lo
+  pongas en Supabase.
 
 ## Estructura
 

@@ -47,7 +47,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "¿Por cuánto tiempo se guardan mis recuerdos?",
-    a: "Mientras tu plan esté activo. Antes de lanzar Recuerdos publicaremos las condiciones exactas y cómo descargar una copia de tus archivos cuando quieras.",
+    a: "Tu recuerdo se muestra durante 3 años desde que dejas lista tu tarjeta, y se puede renovar. Te avisamos en tu espacio 2 meses antes. Si no se renueva, deja de mostrarse, pero guardamos tus archivos 90 días más para que los descargues. Y cuando quieras, puedes bajar una copia de todo con un botón.",
   },
   {
     q: "¿Despachan a regiones?",

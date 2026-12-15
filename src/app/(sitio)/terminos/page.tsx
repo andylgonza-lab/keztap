@@ -53,9 +53,14 @@ export default function TerminosPage() {
       <section>
         <h2>5. Recuerdos y almacenamiento</h2>
         <p>
-          Los archivos se guardan mientras el plan esté vigente, según las condiciones del plan
-          contratado. [Condiciones de almacenamiento, límites, descarga de copias y aviso en caso de
-          cierre del servicio por definir.]
+          Cada recuerdo tiene un espacio de 100 MB para fotos, audios, textos y conversaciones de
+          WhatsApp exportadas. Se muestra durante 3 años contados desde que se deja lista la tarjeta, y
+          ese plazo se puede renovar. Avisamos en tu espacio desde 60 días antes del vencimiento. Si no
+          se renueva, el recuerdo deja de mostrarse y los archivos se conservan 90 días más para que
+          puedas renovarlo o descargar una copia; después se eliminan. En cualquier momento puedes
+          descargar una copia de todo desde tu espacio. Solo debes subir contenido sobre el que tengas
+          derecho, y es tu responsabilidad contar con el permiso de las personas que aparecen en él.
+          [Precio de renovación y aviso en caso de cierre del servicio por definir.]
         </p>
       </section>
       <section>

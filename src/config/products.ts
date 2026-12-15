@@ -106,9 +106,9 @@ export const products: Product[] = [
     price: null,
     formats: ["Llavero", "Tarjeta", "Sticker"],
     features: [
+      "Fotos, audios y chats de WhatsApp",
       "Solo para ti, con clave o para todos",
-      "Audios, fotos y conversaciones",
-      "Un regalo que se queda",
+      "3 años incluidos, renovables",
     ],
     image: null,
   },

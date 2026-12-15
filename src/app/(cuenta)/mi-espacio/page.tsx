@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { hasAccountConsents } from "@/lib/consents";
 import { docInfo, estadoVencimiento, formatearPatente, textoVencimiento, type DocTipo, type EstadoVencimiento } from "@/lib/conductor";
 import { hasSupabaseEnv } from "@/lib/env";
+import { estadoPlazo, formatearFechaHora, type EstadoPlazo } from "@/lib/recuerdos";
 import { createClient } from "@/lib/supabase/server";
 import { parseSlugInput, tagEstadoLabel, tagTipoLabel, type TagEstado } from "@/lib/tags";
 import { aceptarTerminos, cambiarEstadoTarjeta, salir } from "./actions";
@@ -43,7 +44,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 
   if (!(await hasAccountConsents(supabase, user.id))) return <AcceptTerms />;
 
-  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: mascotas }, { data: vehiculos }, { data: docs }, { data: esAdmin }] =
+  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: mascotas }, { data: vehiculos }, { data: docs }, { data: recuerdos }, { data: esAdmin }] =
     await Promise.all([
     supabase
       .from("tags")
@@ -56,6 +57,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
     supabase.from("pet_profiles").select("tag_id, nombre, publicado, buscando_desde").eq("owner_id", user.id),
     supabase.from("vehicles").select("id, tag_id, patente, tiene_pin").eq("owner_id", user.id),
     supabase.from("vehicle_documents").select("vehicle_id, tipo, fecha_vencimiento").eq("owner_id", user.id),
+    supabase.from("memories").select("tag_id, titulo, visibilidad, vence_at").eq("owner_id", user.id),
     supabase.rpc("soy_admin"),
   ]);
 
@@ -66,7 +68,9 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 
   const visits = await countRecentVisits(supabase, (tags ?? []).map((t) => t.id));
   const autos = (vehiculos ?? []).map((v) => ({ tag_id: v.tag_id as string, nombre: formatearPatente(v.patente), publicado: v.tiene_pin }));
-  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? []), ...(mascotas ?? []), ...autos].map((c) => [c.tag_id as string, c]));
+  const memorias = (recuerdos ?? []).map((m) => ({ tag_id: m.tag_id as string, nombre: m.titulo, publicado: m.visibilidad !== "privada" }));
+  const plazoPorTag = new Map((recuerdos ?? []).map((m) => [m.tag_id as string, { vence: m.vence_at as string | null, p: estadoPlazo(m.vence_at) }]));
+  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? []), ...(mascotas ?? []), ...autos, ...memorias].map((c) => [c.tag_id as string, c]));
   const avisosPorTag = avisosDeVencimiento(vehiculos ?? [], docs ?? []);
   const firstName =
     (cards ?? []).map((c) => String(c.nombre).split(/\s+/)[0]).find(Boolean) ?? user.name?.split(/\s+/)[0];
@@ -111,7 +115,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
           </h2>
           <ul className="mt-4 space-y-4">
             {tags!.map((t) => (
-              <TagCard key={t.id} tag={t} visits={visits.get(t.id) ?? 0} card={cardByTag.get(t.id)} avisos={avisosPorTag.get(t.id)} />
+              <TagCard key={t.id} tag={t} visits={visits.get(t.id) ?? 0} card={cardByTag.get(t.id)} avisos={avisosPorTag.get(t.id)} plazo={plazoPorTag.get(t.id)} />
             ))}
           </ul>
         </section>
@@ -178,11 +182,13 @@ function TagCard({
   visits,
   card,
   avisos,
+  plazo,
 }: {
   tag: TagRow;
   visits: number;
   card?: { nombre: unknown; publicado: unknown; buscando_desde?: unknown };
   avisos?: Aviso[];
+  plazo?: { vence: string | null; p: EstadoPlazo | null };
 }) {
   const color = productColors[tag.tipo];
   const lost = tag.estado === "perdida";
@@ -195,7 +201,9 @@ function TagCard({
           ? `/mi-espacio/mascota/${tag.id}`
           : tag.tipo === "conductor"
             ? `/mi-espacio/conductor/${tag.id}`
-            : null;
+            : tag.tipo === "recuerdo"
+              ? `/mi-espacio/recuerdo/${tag.id}`
+              : null;
   const editable = editHref !== null && tag.estado !== "suspendida";
 
   return (
@@ -207,7 +215,7 @@ function TagCard({
             <p className="font-semibold">{tagTipoLabel[tag.tipo]}</p>
             <p className="text-sm text-text-muted">
               {card?.nombre ? String(card.nombre) : "Sin datos todavía"}
-              {card && card.publicado === false ? (tag.tipo === "conductor" ? " · falta tu clave" : " · oculta") : ""}
+              {card && card.publicado === false ? (tag.tipo === "conductor" ? " · falta tu clave" : tag.tipo === "recuerdo" ? " · solo tú lo ves" : " · oculta") : ""}
             </p>
           </div>
         </div>
@@ -239,6 +247,16 @@ function TagCard({
             </li>
           ))}
         </ul>
+      )}
+
+      {plazo?.p && plazo.vence && plazo.p.estado !== "vigente" && (
+        <div className="mt-4">
+          <Notice tone={plazo.p.estado === "vencido" ? "error" : "info"}>
+            {plazo.p.estado === "vencido"
+              ? `El plazo de este recuerdo venció. Tienes ${plazo.p.diasGracia} días para descargarlo o renovarlo.`
+              : `Este recuerdo se muestra hasta el ${formatearFechaHora(plazo.vence)}. Escríbenos para renovarlo.`}
+          </Notice>
+        </div>
       )}
 
       <p className="mt-4 text-sm text-text-muted">

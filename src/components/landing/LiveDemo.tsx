@@ -7,9 +7,11 @@ import { PhoneFrame } from "@/components/mockups/PhoneFrame";
 import { CardProfileView } from "@/components/profile/CardProfileView";
 import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
+import { MemoryView } from "@/components/profile/MemoryView";
 import { VehicleDocsView } from "@/components/profile/VehicleDocsView";
 import { ButtonLink } from "@/components/ui/Button";
 import { demoVehiculo } from "@/lib/conductor";
+import { demoRecuerdo } from "@/lib/recuerdos";
 
 const tabs = [
   {
@@ -35,6 +37,12 @@ const tabs = [
     label: "Conductor",
     href: "/demo/conductor",
     text: "Esto ves tú al abrir los papeles de tu auto con tu clave. Sin la clave, quien acerque el celular no ve nada.",
+  },
+  {
+    key: "recuerdo",
+    label: "Recuerdos",
+    href: "/demo/recuerdo",
+    text: "Esto ve tu familia al acercar el celular: fotos, audios y conversaciones que no quieres olvidar. Tú eliges si se abre con clave.",
   },
 ] as const;
 
@@ -73,6 +81,8 @@ export function LiveDemo() {
                 onClick={() => setActive(t.key)}
                 onKeyDown={onKeyDown}
                 className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
+                  tabs.length % 2 === 1 && t.key === tabs[tabs.length - 1].key ? "col-span-2 sm:col-span-auto " : ""
+                }${
                   selected ? "bg-surface-2 text-text" : "text-text-muted hover:text-text"
                 }`}
               >
@@ -114,8 +124,10 @@ export function LiveDemo() {
                 <SosProfileView compact />
               ) : active === "mascota" ? (
                 <PetProfileView compact />
-              ) : (
+              ) : active === "conductor" ? (
                 <VehicleDocsView data={demoVehiculo()} demo compact />
+              ) : (
+                <MemoryView data={demoRecuerdo} demo compact />
               )}
             </m.div>
           </AnimatePresence>

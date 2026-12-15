@@ -285,7 +285,7 @@ const planIncludes: Record<ProductKind, string[]> = {
   sos: ["Tu pulsera de silicona", "Tú eliges qué datos se ven", "Tus contactos de emergencia"],
   mascota: ["La placa para su collar", "Su foto, su nombre y a quién llamar", "Modo búsqueda si se pierde"],
   conductor: ["Tu tarjeta para el auto", "Documentos protegidos con tu clave", "Fechas de vencimiento a la vista"],
-  recuerdo: ["Llavero, tarjeta o sticker", "Solo para ti, con clave o para todos", "Plan mensual por definir"],
+  recuerdo: ["Llavero, tarjeta o sticker", "Solo para ti, con clave o para todos", "3 años incluidos, renovables"],
 };
 
 /** products: catálogo con precios de Supabase (ver lib/catalog.ts). */

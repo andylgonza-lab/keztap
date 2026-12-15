@@ -1,4 +1,4 @@
-import { Clock, EyeOff, Sparkles } from "lucide-react";
+import { Clock, EyeOff, Lock, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +6,8 @@ import { after } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CardProfileView } from "@/components/profile/CardProfileView";
+import { MemoryView } from "@/components/profile/MemoryView";
+import { RecuerdoGate } from "@/components/profile/RecuerdoGate";
 import { ClaveGate } from "@/components/profile/ClaveGate";
 import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
@@ -24,10 +26,13 @@ import { parseOrigen, recordScan } from "@/lib/scans";
 import { SLUG_PATTERN } from "@/lib/slug";
 import { getNetwork, type SocialLink } from "@/lib/social";
 import { especies, sexos, type PetData } from "@/lib/mascota";
+import { estadoPlazo, type RecuerdoAbierto } from "@/lib/recuerdos";
+import { leerRecuerdoAbierto, MINUTOS_ENLACE_RECUERDO } from "@/lib/recuerdos-server";
 import { limpiarComoAyudar, type SosData } from "@/lib/sos";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
-import { abrirDocumentos } from "./actions";
+import { abrirDocumentos, abrirRecuerdo } from "./actions";
 
 /**
  * Página pública de cada tarjeta: https://keztap.cl/c/[slug]
@@ -139,6 +144,7 @@ async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
   if (tipo === "sos") return <SosContent slug={slug} />;
   if (tipo === "mascota") return <MascotaContent slug={slug} />;
   if (tipo === "conductor") return <ConductorContent slug={slug} comoVisita={sp.visita === "1"} />;
+  if (tipo === "recuerdo") return <RecuerdoContent slug={slug} comoVisita={sp.visita === "1"} />;
 
   if (tipo !== "presentacion") {
     return (
@@ -325,6 +331,111 @@ async function ConductorContent({ slug, comoVisita }: { slug: string; comoVisita
       </p>
     </div>
   );
+}
+
+/**
+ * Recuerdos. Según lo que eligió su dueña: solo ella, con clave o cualquiera con la tarjeta.
+ * Si vence su plazo, deja de verse. La dueña con sesión lo ve siempre (salvo ?visita=1).
+ */
+async function RecuerdoContent({ slug, comoVisita }: { slug: string; comoVisita: boolean }) {
+  // 1. ¿Es la dueña? (RLS: solo encuentra la tarjeta si es suya)
+  if (!comoVisita) {
+    const user = await getCurrentUser();
+    if (user) {
+      const supabase = await createClient();
+      const { data: tag } = await supabase.from("tags").select("id").eq("slug", slug).eq("owner_id", user.id).maybeSingle();
+      if (tag) {
+        const { data: mem } = await supabase.from("memories").select("id, vence_at").eq("tag_id", tag.id).maybeSingle();
+        if (!mem) {
+          return (
+            <Message icon={<Sparkles className="h-6 w-6" />} title="Tu recuerdo todavía está vacío">
+              <p>Ponle un nombre y sube tus fotos, audios o chats. Tú decides quién lo ve.</p>
+              <Link href={`/mi-espacio/recuerdo/${tag.id}`} className={buttonClasses("cta", "md", "mt-6")}>
+                Completar mi recuerdo
+              </Link>
+            </Message>
+          );
+        }
+        const recuerdo = await leerRecuerdoAbierto(supabase, mem.id);
+        if (!recuerdo) return <Unavailable />;
+        const plazo = estadoPlazo(mem.vence_at);
+        return (
+          <RecuerdoCaja>
+            <div className="px-5 pt-6 sm:px-6">
+              <Notice tone={plazo?.estado === "vencido" ? "error" : "ok"}>
+                {plazo?.estado === "vencido"
+                  ? "Su plazo venció: nadie más puede verlo. Renuévalo o descarga una copia desde tu espacio."
+                  : "Lo ves porque es tu recuerdo y entraste a tu espacio en este celular."}{" "}
+                <Link href={`/c/${slug}?visita=1`} className="font-semibold underline underline-offset-4">
+                  Ver como otra persona
+                </Link>
+              </Notice>
+            </div>
+            <MemoryView data={recuerdo} />
+          </RecuerdoCaja>
+        );
+      }
+    }
+  }
+
+  // 2. Cualquier otra persona: se lee con el cliente del servidor, solo lo justo.
+  let mem: { id: string; visibilidad: string; vence_at: string | null } | null = null;
+  let publico: RecuerdoAbierto | null = null;
+  let fallo = false;
+  try {
+    const admin = createAdminClient();
+    const { data: tag } = await admin.from("tags").select("id").eq("slug", slug).maybeSingle();
+    if (tag) {
+      const { data } = await admin.from("memories").select("id, visibilidad, vence_at").eq("tag_id", tag.id).maybeSingle();
+      mem = data;
+    }
+    if (mem && mem.visibilidad === "publica" && estadoPlazo(mem.vence_at)?.estado !== "vencido") {
+      publico = await leerRecuerdoAbierto(admin, mem.id);
+      if (!publico) fallo = true;
+    }
+  } catch (e) {
+    console.error("[c] recuerdo", e instanceof Error ? e.message : "error");
+    fallo = true;
+  }
+  if (fallo) return <Unavailable />;
+
+  if (!mem) {
+    return (
+      <Message icon={<Clock className="h-6 w-6" />} title="Aún no hay nada que mostrar">
+        Su dueño todavía está guardando sus recuerdos. Vuelve a intentarlo más tarde.
+      </Message>
+    );
+  }
+  if (estadoPlazo(mem.vence_at)?.estado === "vencido") {
+    return (
+      <Message icon={<EyeOff className="h-6 w-6" />} title="Este recuerdo ya no está disponible">
+        Terminó el plazo en que se mostraba. Si es tuyo, entra a tu espacio para renovarlo o descargar una copia.
+      </Message>
+    );
+  }
+  if (mem.visibilidad === "privada") {
+    return (
+      <Message icon={<Lock className="h-6 w-6" />} title="Este recuerdo es privado">
+        Su dueño eligió guardarlo solo para sí. Si es tuyo, entra a tu espacio para verlo.
+      </Message>
+    );
+  }
+  if (publico) {
+    return (
+      <RecuerdoCaja>
+        <MemoryView data={publico} />
+      </RecuerdoCaja>
+    );
+  }
+  return (
+    <RecuerdoCaja>
+      <RecuerdoGate slug={slug} action={abrirRecuerdo} minutos={MINUTOS_ENLACE_RECUERDO} />
+    </RecuerdoCaja>
+  );
+}
+
+function RecuerdoCaja({ children }: { children: ReactNode }) {
+  return <div className="overflow-hidden rounded-[2rem] border border-border bg-surface/80 backdrop-blur">{children}</div>;
 }
 
 /** Contactos con nombre y teléfono válidos (defensa extra). */

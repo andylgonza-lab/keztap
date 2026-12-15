@@ -10,7 +10,7 @@ export type TagActionState = { error?: string; ok?: string; codigo?: string };
 
 const schema = z.object({
   id: z.uuid(),
-  accion: z.enum(["vendido", "inventario", "suspendida", "activa", "codigo"]),
+  accion: z.enum(["vendido", "inventario", "suspendida", "activa", "codigo", "renovar"]),
 });
 
 const okMessages: Record<string, string> = {
@@ -27,6 +27,19 @@ export async function accionTarjeta(_prev: TagActionState, formData: FormData): 
   if (!parsed.success) return { error: adminErrorMessage(undefined) };
   const { id, accion } = parsed.data;
   const supabase = await createClient();
+
+  if (accion === "renovar") {
+    const { data, error } = await supabase.rpc("renovar_recuerdo", { p_tag_id: id, p_anios: 3 });
+    if (error) {
+      console.error("[admin] renovar recuerdo", error.code);
+      return {
+        error: error.code === "P0002" ? "Esta tarjeta todavía no tiene un recuerdo guardado." : adminErrorMessage(error.message),
+      };
+    }
+    revalidatePath("/admin/tarjetas");
+    const hasta = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", dateStyle: "long" }).format(new Date(String(data)));
+    return { ok: `Listo, el recuerdo se muestra hasta el ${hasta}.` };
+  }
 
   if (accion === "codigo") {
     const codigo = generateActivationCode();
