@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Registrar venta" };
 
 export default function NuevaVentaPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16">
+    <div className="mx-auto w-full max-w-[96rem] px-4 pt-8 pb-16">
       <Suspense fallback={<p className="text-text-muted">Cargando…</p>}>
         <NuevaVenta />
       </Suspense>

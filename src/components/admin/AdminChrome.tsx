@@ -19,7 +19,7 @@ export function AdminChrome({ children }: { children: ReactNode }) {
         >
           Saltar al contenido
         </a>
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-16 w-full max-w-[96rem] items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-3">
             <Link href="/" aria-label={`${brand.name}, ir al inicio del sitio`} className="rounded-lg">
               <Logo gradientId="logo-admin" />

@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Resumen" };
 
 export default function AdminHome() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16">
+    <div className="mx-auto w-full max-w-[96rem] px-4 pt-8 pb-16">
       <Suspense fallback={<p className="text-text-muted">Cargando…</p>}>
         <Resumen />
       </Suspense>
@@ -59,6 +59,7 @@ async function Resumen() {
       active="resumen"
       title="Resumen"
       description="Cómo van tus tarjetas y tus ventas."
+      aside={<UltimosLotes lotes={lotes ?? []} />}
       actions={
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/lotes/nuevo" className={buttonClasses("secondary", "md")}>
@@ -70,7 +71,7 @@ async function Resumen() {
         </div>
       }
     >
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         <Stat label="Ventas este mes" value={String(data.ventas_mes.cantidad)} />
         <Stat label="Vendido este mes" value={formatCLP(data.ventas_mes.total_clp)} />
         <Stat label="Por despachar" value={String(data.ventas_por_despachar)} />
@@ -91,9 +92,9 @@ async function Resumen() {
               <caption className="sr-only">Tarjetas por tipo y estado</caption>
               <thead>
                 <tr className="border-b border-border text-left text-text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">Tipo</th>
+                  <th scope="col" className="px-4 py-3 font-medium whitespace-nowrap">Tipo</th>
                   {estados.map((e) => (
-                    <th key={e} scope="col" className="px-4 py-3 text-right font-medium">
+                    <th key={e} scope="col" className="px-4 py-3 text-right font-medium whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5">
                         <EstadoDot estado={e} />
                         {adminEstadoLabel[e]}
@@ -105,7 +106,7 @@ async function Resumen() {
               <tbody>
                 {tipos.map((tipo) => (
                   <tr key={tipo} className="border-b border-border last:border-0">
-                    <th scope="row" className="px-4 py-3 text-left font-medium">
+                    <th scope="row" className="px-4 py-3 text-left font-medium whitespace-nowrap">
                       <span className="inline-flex items-center gap-2">
                         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: productColors[tipo] }} />
                         {tagTipoLabel[tipo]}
@@ -136,29 +137,6 @@ async function Resumen() {
         )}
       </section>
 
-      {(lotes ?? []).length > 0 && (
-        <section aria-labelledby="lotes" className="mt-10">
-          <h2 id="lotes" className="font-display text-xl font-bold">
-            Últimos lotes
-          </h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(lotes ?? []).slice(0, 6).map((l) => (
-              <li key={`${l.lote}-${l.tipo}`} className="rounded-2xl border border-border bg-surface p-4">
-                <p className="font-semibold">{l.lote ?? "Sin lote"}</p>
-                <p className="text-sm text-text-muted">
-                  {tagTipoLabel[l.tipo]} · {l.cantidad} en total · {l.funcionando} funcionando
-                </p>
-                <Link
-                  href={`/admin/tarjetas?lote=${encodeURIComponent(l.lote ?? "")}`}
-                  className="mt-2 inline-block text-sm font-semibold underline underline-offset-4"
-                >
-                  Ver tarjetas del lote
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </AdminPage>
   );
 }
@@ -169,5 +147,41 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="text-sm text-text-muted">{label}</dt>
       <dd className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+/** Columna derecha: los lotes, del más nuevo al más antiguo. */
+function UltimosLotes({ lotes }: { lotes: Lote[] }) {
+  return (
+    <section aria-labelledby="lotes">
+      <h2 id="lotes" className="font-display text-xl font-bold">
+        Últimos lotes
+      </h2>
+      {lotes.length === 0 ? (
+        <p className="mt-3 text-sm text-text-muted">Todavía no hay lotes.</p>
+      ) : (
+        <ol className="mt-4 space-y-3">
+          {lotes.slice(0, 8).map((l) => (
+            <li
+              key={`${l.lote}-${l.tipo}`}
+              className="rounded-2xl border border-l-4 border-border bg-surface p-4"
+              style={{ borderLeftColor: productColors[l.tipo] }}
+            >
+              <p className="font-semibold break-words">{l.lote ?? "Sin lote"}</p>
+              <p className="mt-0.5 text-sm text-text-muted">{tagTipoLabel[l.tipo]}</p>
+              <p className="mt-1 text-sm text-text-muted">
+                {l.cantidad} en total · {l.funcionando} funcionando
+              </p>
+              <Link
+                href={`/admin/tarjetas?lote=${encodeURIComponent(l.lote ?? "")}`}
+                className="mt-2 inline-block text-sm font-semibold underline underline-offset-4"
+              >
+                Ver tarjetas del lote
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

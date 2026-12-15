@@ -36,7 +36,7 @@ type Row = {
 
 export default function TarjetasPage({ searchParams }: PageProps<"/admin/tarjetas">) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16">
+    <div className="mx-auto w-full max-w-[96rem] px-4 pt-8 pb-16">
       <Suspense fallback={<p className="text-text-muted">Cargando…</p>}>
         <Tarjetas searchParams={searchParams} />
       </Suspense>
