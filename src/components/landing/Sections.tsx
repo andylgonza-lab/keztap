@@ -9,7 +9,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import Link from "next/link";
 import { brand, whatsappDefaultMessage, whatsappLink } from "@/config/brand";
 import { productColors, type ProductKind } from "@/config/design-tokens";
-import { products } from "@/config/products";
+import { getProduct, type Product } from "@/config/products";
 import { faqs } from "@/content/faq";
 import { formatCLP } from "@/lib/format";
 import { HowItWorksSteps } from "./HowItWorks";
@@ -126,7 +126,7 @@ export function UseCases() {
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {useCases.map((u, i) => {
             const color = productColors[u.kind];
-            const product = products.find((p) => p.kind === u.kind)!;
+            const product = getProduct(u.kind);
             return (
               <Reveal
                 as="li"
@@ -266,7 +266,8 @@ const planIncludes: Record<ProductKind, string[]> = {
   recuerdo: ["Llavero, tarjeta o sticker", "Solo para ti, con clave o para todos", "Plan mensual por definir"],
 };
 
-export function Pricing() {
+/** products: catálogo con precios de Supabase (ver lib/catalog.ts). */
+export function Pricing({ products }: { products: Product[] }) {
   return (
     <section id="precios" aria-labelledby="precios-title" className="border-y border-border bg-surface/40 py-20 sm:py-28">
       <div className="container-page">

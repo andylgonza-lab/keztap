@@ -6,10 +6,11 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { whatsappLink } from "@/config/brand";
 import { productColors } from "@/config/design-tokens";
-import { products } from "@/config/products";
+import type { Product } from "@/config/products";
 import { formatCLP } from "@/lib/format";
 
-export function Products() {
+/** products: catálogo con precios de Supabase (ver lib/catalog.ts). */
+export function Products({ products }: { products: Product[] }) {
   return (
     <section id="productos" aria-labelledby="productos-title" className="py-20 sm:py-28">
       <div className="container-page">

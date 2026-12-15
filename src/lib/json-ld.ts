@@ -1,5 +1,5 @@
 import { brand, instagramUrl, siteUrl } from "@/config/brand";
-import { products } from "@/config/products";
+import type { Product } from "@/config/products";
 
 /**
  * Serializa JSON-LD de forma segura para insertarlo en un <script>:
@@ -23,7 +23,7 @@ export function organizationJsonLd() {
   };
 }
 
-export function productsJsonLd() {
+export function productsJsonLd(products: Product[]) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",

@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
         basePath: basePath || undefined,
         trailingSlash: true,
         images: { unoptimized: true },
+        // lib/catalog.ts usa "use cache"; en la vitrina devuelve los precios del código.
+        experimental: { useCache: true },
       }
     : {
         experimental: {

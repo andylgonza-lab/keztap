@@ -140,7 +140,7 @@ src/
                   auth/     enlace del correo de ingreso
   proxy.ts        Renueva la sesión y protege /mi-espacio y /admin
   components/     Componentes (landing, layout, mockups, perfiles, theme, UI)
-  config/         brand.ts (marca y WhatsApp), design-tokens.ts (colores), products.ts (catálogo y precios)
+  config/         brand.ts (marca y WhatsApp), design-tokens.ts (colores), products.ts (catálogo; los precios se leen de la tabla products de Supabase)
   content/        Textos: FAQ y datos ficticios de las demos
   lib/            Utilidades: slugs seguros, formato CLP, JSON-LD, clientes de Supabase
 supabase/

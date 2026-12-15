@@ -13,6 +13,7 @@ import {
   UseCases,
 } from "@/components/landing/Sections";
 import { TrustBar } from "@/components/landing/TrustBar";
+import { getCatalog } from "@/lib/catalog";
 import { productsJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
@@ -20,22 +21,24 @@ export const metadata: Metadata = {
 };
 
 /** Landing. Orden de secciones según CLAUDE.md (el footer está en el layout). */
-export default function Home() {
+export default async function Home() {
+  // Precios desde Supabase (en caché unos minutos).
+  const catalogo = await getCatalog();
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productsJsonLd()) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productsJsonLd(catalogo)) }}
       />
       <Hero />
       <TrustBar />
-      <Products />
+      <Products products={catalogo} />
       <LiveDemoSection />
       <HowItWorks />
       <Circle />
       <UseCases />
       <Privacy />
-      <Pricing />
+      <Pricing products={catalogo} />
       <Testimonials />
       <Faq />
       <FinalCta />

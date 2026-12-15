@@ -1,9 +1,10 @@
 import type { ProductKind } from "./design-tokens";
 
 /**
- * Catálogo de la landing. Precios en CLP (enteros, sin decimales), revisados el
- * 2026-12-15 comparando con el mercado chileno (productos en blanco, sin diseño).
- * Deben coincidir con la tabla `products` (ver supabase/dev/actualizar_precios.sql).
+ * Catálogo de la landing: textos, fotos y formatos. Los PRECIOS que se ven en la
+ * página vienen de la tabla `products` de Supabase (ver lib/catalog.ts); los de
+ * aquí son el respaldo (si la BD no responde) y los de la vitrina de GitHub Pages.
+ * Mantenerlos iguales a Supabase. Precios en CLP, definidos el 2026-12-15.
  * Textos según CLAUDE.md §5.7: voz cercana, sin tecnicismos (glosario).
  * Más adelante este catálogo vendrá de la tabla `products` de Supabase.
  *
@@ -35,7 +36,7 @@ export const products: Product[] = [
     short: "Que te encuentren y te recuerden.",
     description:
       "Que te encuentren y te recuerden. Acercan su celular a tu tarjeta y ven tu nombre, tu WhatsApp y tus redes. Si cambias de número, lo actualizas tú y tu tarjeta sigue sirviendo.",
-    price: 16990,
+    price: 20990,
     formats: ["Tarjeta", "Sticker", "Llavero"],
     features: [
       "Te guardan en su celular con un toque",
@@ -52,7 +53,7 @@ export const products: Product[] = [
     short: "Habla por ti cuando tú no puedes.",
     description:
       "Si alguna vez no puedes explicar lo que te pasa, tu pulsera lo hace por ti: quién eres, qué necesitan saber y a quién llamar. Tú eliges qué información se muestra.",
-    price: 16990,
+    price: 29990,
     formats: ["Pulsera de silicona", "Llavero", "Sticker"],
     features: [
       "A quién llamar, a un toque",
