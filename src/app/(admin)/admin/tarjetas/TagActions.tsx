@@ -6,9 +6,20 @@ import type { ProductKind } from "@/config/design-tokens";
 import type { TagEstado } from "@/lib/tags";
 import { accionTarjeta, type TagActionState } from "./actions";
 
-type Accion = { value: "vendido" | "inventario" | "suspendida" | "activa" | "codigo" | "renovar"; label: string; confirm?: string };
+type Accion = { value: "vendido" | "inventario" | "suspendida" | "activa" | "codigo" | "renovar" | "premium" | "basico"; label: string; confirm?: string };
 
-function accionesPara(estado: TagEstado, conDueno: boolean, tipo: ProductKind): Accion[] {
+function accionesPara(estado: TagEstado, conDueno: boolean, tipo: ProductKind, plan?: "basico" | "premium"): Accion[] {
+  // El plan de Recuerdos se puede cambiar antes o después de que la persona la deje lista.
+  const cambioPlan: Accion[] =
+    tipo === "recuerdo"
+      ? plan === "premium"
+        ? [{ value: "basico", label: "Pasar a Básico", confirm: "Quedará con 100 MB y chats solo texto. ¿Pasar a Básico?" }]
+        : [{ value: "premium", label: "Pasar a Premium", confirm: "Quedará con 250 MB y chats completos. Hazlo solo si ya pagó el Premium. ¿Pasar a Premium?" }]
+      : [];
+  return [...accionesBase(estado, conDueno, tipo), ...cambioPlan];
+}
+
+function accionesBase(estado: TagEstado, conDueno: boolean, tipo: ProductKind): Accion[] {
   if (!conDueno) {
     const codigo: Accion = {
       value: "codigo",
@@ -30,8 +41,8 @@ function accionesPara(estado: TagEstado, conDueno: boolean, tipo: ProductKind): 
   if (tipo === "recuerdo")
     out.push({
       value: "renovar",
-      label: "Renovar 3 años",
-      confirm: "Se suman 3 años al plazo de este recuerdo. Hazlo solo si la persona ya pagó la renovación. ¿Renovar?",
+      label: "Renovar 1 año",
+      confirm: "Se suma 1 año al plazo de este recuerdo. Hazlo solo si la persona ya pagó la renovación anual. ¿Renovar?",
     });
   return out;
 }
@@ -42,17 +53,25 @@ export function TagActions({
   estado,
   conDueno,
   tipo,
+  plan,
 }: {
   id: string;
   estado: TagEstado;
   conDueno: boolean;
   tipo: ProductKind;
+  /** Solo en Recuerdos. */
+  plan?: "basico" | "premium";
 }) {
   const [state, action, pending] = useActionState<TagActionState, FormData>(accionTarjeta, {});
-  const acciones = accionesPara(estado, conDueno, tipo);
+  const acciones = accionesPara(estado, conDueno, tipo, plan);
 
   return (
     <div className="space-y-1.5">
+      {plan && (
+        <p className="text-xs font-semibold">
+          Plan {plan === "premium" ? "Premium · 250 MB" : "Básico · 100 MB"}
+        </p>
+      )}
       <form
         action={action}
         className="flex flex-wrap gap-1.5"

@@ -2,6 +2,8 @@ import { legalVersions } from "@/config/legal";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { brand } from "@/config/brand";
+import { formatCLP } from "@/lib/format";
+import { RENOVACION_ANUAL } from "@/lib/recuerdos";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
@@ -53,14 +55,17 @@ export default function TerminosPage() {
       <section>
         <h2>5. Recuerdos y almacenamiento</h2>
         <p>
-          Cada recuerdo tiene un espacio de 100 MB para fotos, audios, textos y conversaciones de
-          WhatsApp exportadas. Se muestra durante 3 años contados desde que se deja lista la tarjeta, y
-          ese plazo se puede renovar. Avisamos en tu espacio desde 60 días antes del vencimiento. Si no
+          Cada recuerdo tiene un espacio de 100 MB en el plan Básico o de 250 MB en el plan Premium,
+          para fotos, audios, textos y conversaciones de WhatsApp exportadas. En el plan Básico las
+          conversaciones se guardan solo con su texto; en el Premium, también con sus fotos, stickers y
+          audios. Los videos no se guardan. La compra incluye 3 años de alojamiento, contados desde que se deja lista la
+          tarjeta. Después se puede renovar año a año por {formatCLP(RENOVACION_ANUAL)}, en ambos planes, un monto simbólico que cubre
+          los costos de servidor y almacenamiento. Avisamos en tu espacio desde 60 días antes del vencimiento. Si no
           se renueva, el recuerdo deja de mostrarse y los archivos se conservan 90 días más para que
           puedas renovarlo o descargar una copia; después se eliminan. En cualquier momento puedes
           descargar una copia de todo desde tu espacio. Solo debes subir contenido sobre el que tengas
           derecho, y es tu responsabilidad contar con el permiso de las personas que aparecen en él.
-          [Precio de renovación y aviso en caso de cierre del servicio por definir.]
+          [Aviso en caso de cierre del servicio por definir.]
         </p>
       </section>
       <section>

@@ -27,6 +27,7 @@ import { productColors, type ProductKind } from "@/config/design-tokens";
 import { getProduct, type Product } from "@/config/products";
 import { faqs } from "@/content/faq";
 import { formatCLP } from "@/lib/format";
+import { RENOVACION_ANUAL } from "@/lib/recuerdos";
 import { HowItWorksSteps } from "./HowItWorks";
 import { LiveDemo } from "./LiveDemo";
 import { YourCircle } from "./YourCircle";
@@ -285,7 +286,12 @@ const planIncludes: Record<ProductKind, string[]> = {
   sos: ["Tu pulsera de silicona", "Tú eliges qué datos se ven", "Tus contactos de emergencia"],
   mascota: ["La placa para su collar", "Su foto, su nombre y a quién llamar", "Modo búsqueda si se pierde"],
   conductor: ["Tu tarjeta para el auto", "Documentos protegidos con tu clave", "Fechas de vencimiento a la vista"],
-  recuerdo: ["Llavero, tarjeta o sticker", "Solo para ti, con clave o para todos", "3 años incluidos, renovables"],
+  recuerdo: [
+    "Llavero, tarjeta o sticker",
+    "Básico: 100 MB, chats solo con su texto",
+    "Premium: 250 MB, chats completos con fotos y audios",
+    `3 años incluidos; después, ${formatCLP(RENOVACION_ANUAL)} al año`,
+  ],
 };
 
 /** products: catálogo con precios de Supabase (ver lib/catalog.ts). */
@@ -314,7 +320,13 @@ export function Pricing({ products }: { products: Product[] }) {
                 <p className="mt-4">
                   {p.price !== null ? (
                     <>
+                      {p.premiumPrice != null && <span className="block text-xs text-text-muted">Plan Básico</span>}
                       <span className="font-display text-3xl font-bold">{formatCLP(p.price)}</span>
+                      {p.premiumPrice != null && (
+                        <span className="mt-1 block text-sm text-text-muted">
+                          Premium: <strong className="text-text">{formatCLP(p.premiumPrice)}</strong>
+                        </span>
+                      )}
                     </>
                   ) : (
                     <span className="font-display text-2xl font-bold">Próximamente</span>

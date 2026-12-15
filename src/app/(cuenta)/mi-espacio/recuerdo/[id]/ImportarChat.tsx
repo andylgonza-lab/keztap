@@ -12,17 +12,18 @@ import {
   CHAT_MAX_BYTES,
   detectarAudio,
   detectarImagen,
-  ESPACIO_BYTES,
   EXT,
   formatearBytes,
   leerChatWhatsApp,
+  planInfo,
   tipoAdjunto,
   type Chat,
+  type PlanRecuerdo,
 } from "@/lib/recuerdos";
 import { createClient } from "@/lib/supabase/client";
 import { registrarAdjuntos, registrarElemento, type Resultado } from "./actions";
 
-type Props = { tagId: string; userId: string; memoryId: string; usado: number };
+type Props = { tagId: string; userId: string; memoryId: string; usado: number; plan: PlanRecuerdo };
 
 /** Un archivo del .zip que el chat menciona. */
 type Entrada = { ruta: string; nombre: string; tamano: number; cat: "foto" | "sticker" | "audio" };
@@ -85,7 +86,7 @@ function nombreSugerido(archivo: string) {
  * fotos, stickers y audios ("Incluir archivos"). Todo se lee en el celular de
  * la persona; solo se suben los archivos que el chat menciona. Los videos no.
  */
-export function ImportarChat({ tagId, userId, memoryId, usado }: Props) {
+export function ImportarChat({ tagId, userId, memoryId, usado, plan: planRecuerdo }: Props) {
   const uid = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -98,7 +99,9 @@ export function ImportarChat({ tagId, userId, memoryId, usado }: Props) {
   const [detalle, setDetalle] = useState<string | null>(null);
   /** Archivos que fallaron, para reintentarlos en el mismo chat. */
   const [reintento, setReintento] = useState<{ chatId: string; entradas: Entrada[]; total: number; previos: number } | null>(null);
-  const libre = Math.max(0, ESPACIO_BYTES - usado);
+  const libre = Math.max(0, planInfo[planRecuerdo].espacio - usado);
+  /** Plan Básico: solo el texto del chat. */
+  const completo = planInfo[planRecuerdo].chatCompleto;
 
   // Aviso si se intenta cerrar la página a mitad de la subida.
   useEffect(() => {
@@ -337,7 +340,7 @@ export function ImportarChat({ tagId, userId, memoryId, usado }: Props) {
     }
 
     // 2. Sus archivos.
-    const elegidos = plan.entradas.filter((e) => incluir[e.cat]);
+    const elegidos = completo ? plan.entradas.filter((e) => incluir[e.cat]) : [];
     const res = await subirArchivos(chat.id, elegidos, libre - plan.txtBytes);
     setProgreso(null);
     setReintento(res.fallidas.length > 0 ? { chatId: chat.id, entradas: res.fallidas, total: elegidos.length, previos: res.guardados.length } : null);
@@ -368,7 +371,7 @@ export function ImportarChat({ tagId, userId, memoryId, usado }: Props) {
   const estimado = plan
     ? plan.txtBytes +
       (["foto", "sticker", "audio"] as const).reduce(
-        (s, cat) => s + (incluir[cat] ? cuenta(cat).bytes * (cat === "foto" ? 0.35 : 1) : 0),
+        (s, cat) => s + (completo && incluir[cat] ? cuenta(cat).bytes * (cat === "foto" ? 0.35 : 1) : 0),
         0,
       )
     : 0;
@@ -387,7 +390,10 @@ export function ImportarChat({ tagId, userId, memoryId, usado }: Props) {
           <li>Guarda el archivo en tu celular (en iPhone: “Guardar en Archivos”) y súbelo aquí. Es un .zip, o un .txt.</li>
         </ol>
         <p className="mt-2 text-text-muted">
-          Los videos no se guardan. Sube solo conversaciones que quieras y puedas compartir: también hablan otras personas.
+          {completo
+            ? "Los videos no se guardan."
+            : "Con tu plan Básico se guarda el texto del chat; con el Premium, también fotos, stickers y notas de voz."}{" "}
+          Sube solo conversaciones que quieras y puedas compartir: también hablan otras personas.
         </p>
       </div>
 
@@ -421,7 +427,15 @@ export function ImportarChat({ tagId, userId, memoryId, usado }: Props) {
             </span>
           </p>
 
-          {plan.entradas.length > 0 && (
+          {plan.entradas.length > 0 && !completo && (
+            <Notice tone="info">
+              El chat trae {plan.entradas.length.toLocaleString("es-CL")} fotos, stickers y audios. Con tu plan Básico se
+              guarda el texto de la conversación; los archivos se muestran como “no incluido”. El plan Premium (250 MB)
+              guarda el chat completo: escríbenos si quieres cambiarte.
+            </Notice>
+          )}
+
+          {plan.entradas.length > 0 && completo && (
             <fieldset>
               <legend className="text-sm font-semibold">¿Qué quieres guardar con el chat?</legend>
               <div className="mt-2 space-y-2">

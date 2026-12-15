@@ -11,6 +11,8 @@ import {
   detectarImagen,
   EXT,
   leerChatWhatsApp,
+  leerPlan,
+  planInfo,
   TEXTO_MAX,
   TITULO_MAX,
   visibilidades,
@@ -22,16 +24,22 @@ import { UUID_PATTERN } from "@/lib/tags";
 
 const GENERIC_ERROR = "Algo no salió bien de nuestro lado. Inténtalo de nuevo en un momento.";
 const MUCHOS = "Hiciste muchos cambios seguidos. Espera unos minutos y vuelve a intentar.";
-const SIN_ESPACIO = "Ya no queda espacio en este recuerdo (100 MB). Borra algo o elige archivos más livianos.";
+const SIN_ESPACIO = "Ya no queda espacio en este recuerdo. Borra algo o elige archivos más livianos.";
+const SOLO_PREMIUM =
+  "Tu plan Básico guarda el texto de los chats. Las fotos, stickers y notas de voz del chat son del plan Premium.";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** La tarjeta de recuerdo del usuario y su recuerdo (si ya existe). RLS: solo lo suyo. */
 async function cargar(supabase: Supabase, userId: string, tagId: string) {
-  const { data: tag } = await supabase.from("tags").select("id, tipo").eq("id", tagId).eq("owner_id", userId).maybeSingle();
+  const { data: tag } = await supabase.from("tags").select("id, tipo, plan").eq("id", tagId).eq("owner_id", userId).maybeSingle();
   if (!tag || tag.tipo !== "recuerdo") return null;
   const { data: mem } = await supabase.from("memories").select("id, tiene_pin").eq("tag_id", tagId).maybeSingle();
-  return { memoryId: (mem?.id as string | undefined) ?? null, tienePin: mem?.tiene_pin === true };
+  return {
+    memoryId: (mem?.id as string | undefined) ?? null,
+    tienePin: mem?.tiene_pin === true,
+    plan: leerPlan(tag.plan),
+  };
 }
 
 function refrescar(tagId: string) {
@@ -496,6 +504,7 @@ export async function registrarAdjuntos(input: {
 
   const ctx = await cargar(supabase, user.id, input.tagId);
   if (!ctx?.memoryId) return fallar(GENERIC_ERROR);
+  if (!planInfo[ctx.plan].chatCompleto) return fallar(SOLO_PREMIUM);
   const { data: chat } = await supabase
     .from("memory_items")
     .select("id")
@@ -557,6 +566,7 @@ export async function registrarAdjuntos(input: {
     });
     if (error) {
       if (error.message?.includes("sin_espacio")) sinEspacio = true;
+      else if (error.message?.includes("requiere_premium")) console.error("[recuerdo] adjunto sin plan premium");
       else console.error("[recuerdo] adjunto", error.code);
       descartar.push(r.path);
     } else {

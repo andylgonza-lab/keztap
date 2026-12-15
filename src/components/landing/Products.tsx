@@ -59,8 +59,13 @@ export function Products({ products }: { products: Product[] }) {
                     <p>
                       {p.price !== null ? (
                         <>
-                          <span className="block text-xs text-text-muted">Precio</span>
+                          <span className="block text-xs text-text-muted">{p.premiumPrice != null ? "Plan Básico" : "Precio"}</span>
                           <span className="font-display text-2xl font-bold">{formatCLP(p.price)}</span>
+                          {p.premiumPrice != null && (
+                            <span className="mt-1 block text-sm text-text-muted">
+                              Premium: <strong className="text-text">{formatCLP(p.premiumPrice)}</strong>
+                            </span>
+                          )}
                         </>
                       ) : (
                         <>

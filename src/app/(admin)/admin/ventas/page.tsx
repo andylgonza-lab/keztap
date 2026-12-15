@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminPage } from "@/components/admin/AdminNav";
+import { FiltrosAuto } from "@/components/admin/FiltrosAuto";
 import { buttonClasses } from "@/components/ui/Button";
 import { inputClasses, Notice } from "@/components/ui/Field";
 import { canalLabel, orderEstadoLabel, orderEstados, requireAdmin, type OrderEstado } from "@/lib/admin";
@@ -95,7 +96,7 @@ async function Ventas({ searchParams }: Pick<PageProps<"/admin/ventas">, "search
         </div>
       )}
 
-      <form method="get" className="mb-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-[1fr_1fr_auto]">
+      <FiltrosAuto className="mb-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-[1fr_1fr_auto]">
         <div>
           <label htmlFor="estado" className="block text-sm font-semibold">
             Estado
@@ -113,17 +114,9 @@ async function Ventas({ searchParams }: Pick<PageProps<"/admin/ventas">, "search
           <label htmlFor="q" className="block text-sm font-semibold">
             Buscar
           </label>
-          <input id="q" name="q" defaultValue={q} placeholder="N° de venta, nombre, correo o celular" maxLength={80} className={`${inputClasses} mt-1.5 h-11`} />
+          <input id="q" name="q" type="search" defaultValue={q} placeholder="N° de venta, nombre, correo o celular" maxLength={80} className={`${inputClasses} mt-1.5 h-11`} />
         </div>
-        <div className="flex items-end gap-2">
-          <button type="submit" className={buttonClasses("secondary", "md")}>
-            Filtrar
-          </button>
-          <Link href="/admin/ventas" className={buttonClasses("ghost", "md", "px-3")}>
-            Limpiar
-          </Link>
-        </div>
-      </form>
+      </FiltrosAuto>
 
       <p className="mb-3 text-sm text-text-muted">
         {total === 0 ? "Todavía no hay ventas con esos filtros." : `${total} ${total === 1 ? "venta" : "ventas"}`}

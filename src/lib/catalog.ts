@@ -23,17 +23,24 @@ export async function getCatalog(): Promise<Product[]> {
 
   try {
     // RLS: el rol anónimo solo ve los productos activos.
-    const { data, error } = await createPublicClient().from("products").select("tipo, precio_clp");
+    const { data, error } = await createPublicClient().from("products").select("sku, tipo, precio_clp");
     if (error || !data) {
       console.error("[catalogo]", error?.code);
       return products;
     }
     const precios = new Map<ProductKind, number | null>();
-    for (const row of data as { tipo: ProductKind; precio_clp: number | null }[]) {
+    let premium: number | null = null;
+    for (const row of data as { sku: string; tipo: ProductKind; precio_clp: number | null }[]) {
       const precio = Number.isInteger(row.precio_clp) && row.precio_clp! >= 0 ? row.precio_clp : null;
-      precios.set(row.tipo, precio);
+      // Recuerdos Premium es un segundo producto del mismo tipo: va aparte.
+      if (row.sku === "recuerdos-premium") premium = precio;
+      else precios.set(row.tipo, precio);
     }
-    return products.map((p) => ({ ...p, price: precios.get(p.kind) ?? null }));
+    return products.map((p) => ({
+      ...p,
+      price: precios.get(p.kind) ?? null,
+      ...(p.kind === "recuerdo" ? { premiumPrice: premium } : {}),
+    }));
   } catch {
     return products;
   }

@@ -9,14 +9,17 @@ import { requireUser } from "@/lib/auth";
 import { hasSupabaseEnv } from "@/lib/env";
 import {
   DIAS_GRACIA,
-  ESPACIO_BYTES,
   estadoPlazo,
   formatearBytes,
   formatearFechaHora,
+  leerPlan,
+  planInfo,
   visibilidades,
   type TipoElemento,
   type Visibilidad,
 } from "@/lib/recuerdos";
+import { RENOVACION_ANUAL } from "@/lib/recuerdos";
+import { formatCLP } from "@/lib/format";
 import { BUCKET_RECUERDOS } from "@/lib/recuerdos-server";
 import { createClient } from "@/lib/supabase/server";
 import { UUID_PATTERN } from "@/lib/tags";
@@ -68,7 +71,7 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
   const user = await requireUser(`/mi-espacio/recuerdo/${id}`);
   const supabase = await createClient();
 
-  const { data: tag } = await supabase.from("tags").select("id, slug, tipo, estado").eq("id", id).eq("owner_id", user.id).maybeSingle();
+  const { data: tag } = await supabase.from("tags").select("id, slug, tipo, estado, plan").eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!tag || tag.tipo !== "recuerdo") notFound();
 
   // Columnas explícitas: pin_hash nunca es legible (ver 0007).
@@ -120,7 +123,9 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
     };
   });
   const usado = lista.reduce((s, i) => s + i.tamano, 0);
-  const pct = Math.min(100, Math.round((usado / ESPACIO_BYTES) * 100));
+  const plan = leerPlan(tag.plan);
+  const espacio = planInfo[plan].espacio;
+  const pct = Math.min(100, Math.round((usado / espacio) * 100));
   const plazo = estadoPlazo(mem?.vence_at);
   const contacto = hasWhatsapp
     ? { href: whatsappLink(`Hola, quiero renovar mi recuerdo en ${brand.name}`), label: "Escríbenos por WhatsApp" }
@@ -144,7 +149,7 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
             <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {plazo.estado === "por_vencer"
-                ? `Tu recuerdo se muestra hasta el ${formatearFechaHora(mem.vence_at!)} (quedan ${plazo.dias} días). Para renovarlo, `
+                ? `Tu recuerdo se muestra hasta el ${formatearFechaHora(mem.vence_at!)} (quedan ${plazo.dias} días). Renovarlo por 1 año cuesta ${formatCLP(RENOVACION_ANUAL)}. Para renovarlo, `
                 : `Su plazo venció el ${formatearFechaHora(mem.vence_at!)} y nadie más puede verlo. Guardamos tus archivos ${plazo.diasGracia} días más: descárgalos o renuévalo. Para renovarlo, `}
               <a href={contacto.href} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">
                 {contacto.label.charAt(0).toLowerCase() + contacto.label.slice(1)}
@@ -172,7 +177,7 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
 
       <Seccion titulo="Agregar">
         {mem ? (
-          <Agregar tagId={tag.id} userId={user.id} memoryId={mem.id} usado={usado} />
+          <Agregar tagId={tag.id} userId={user.id} memoryId={mem.id} usado={usado} plan={plan} />
         ) : (
           <p className="text-sm text-text-muted">Primero ponle un nombre a tu recuerdo y guárdalo.</p>
         )}
@@ -182,9 +187,11 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
         <Seccion titulo="Lo que guardaste">
           <div className="mb-5">
             <div className="flex justify-between text-sm">
-              <span className="font-semibold">Espacio usado</span>
+              <span className="font-semibold">
+                Espacio usado <span className="font-normal text-text-muted">· {planInfo[plan].label}</span>
+              </span>
               <span className="text-text-muted">
-                {formatearBytes(usado)} de {formatearBytes(ESPACIO_BYTES)}
+                {formatearBytes(usado)} de {formatearBytes(espacio)}
               </span>
             </div>
             <div
@@ -214,8 +221,8 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
           Tus archivos se guardan en un lugar privado. Cada vez que alguien abre tu recuerdo, los enlaces duran solo un
           rato.{" "}
           {mem?.vence_at
-            ? `Se muestra hasta el ${formatearFechaHora(mem.vence_at)}: 3 años desde que dejaste lista tu tarjeta, y se puede renovar.`
-            : "Se muestra durante 3 años desde que dejaste lista tu tarjeta, y se puede renovar."}{" "}
+            ? `Se muestra hasta el ${formatearFechaHora(mem.vence_at)}: 3 años desde que dejaste lista tu tarjeta. Después se renueva por ${formatCLP(RENOVACION_ANUAL)} al año.`
+            : `Se muestra durante 3 años desde que dejaste lista tu tarjeta. Después se renueva por ${formatCLP(RENOVACION_ANUAL)} al año.`}{" "}
           Si no se renueva, guardamos los archivos {DIAS_GRACIA} días más para que los descargues.
         </span>
       </p>

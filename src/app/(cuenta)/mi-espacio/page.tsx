@@ -11,13 +11,17 @@ import { requireUser } from "@/lib/auth";
 import { hasAccountConsents } from "@/lib/consents";
 import { docInfo, estadoVencimiento, formatearPatente, textoVencimiento, type DocTipo, type EstadoVencimiento } from "@/lib/conductor";
 import { hasSupabaseEnv } from "@/lib/env";
-import { estadoPlazo, formatearFechaHora, type EstadoPlazo } from "@/lib/recuerdos";
+import { formatCLP } from "@/lib/format";
+import { RENOVACION_ANUAL } from "@/lib/recuerdos";
+import { estadoPlazo, formatearFechaHora, leerPlan, planInfo, type EstadoPlazo } from "@/lib/recuerdos";
 import { createClient } from "@/lib/supabase/server";
 import { parseSlugInput, tagEstadoLabel, tagTipoLabel, type TagEstado } from "@/lib/tags";
 import { aceptarTerminos, cambiarEstadoTarjeta, salir } from "./actions";
 import { ActivateForm } from "./ActivateForm";
+import { TarjetasPanel, type Mosaico } from "./TarjetasPanel";
 import { BusquedaPanel } from "./sos/[id]/BusquedaPanel";
 
+const fechaCorta = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", day: "numeric", month: "short", year: "numeric" });
 const fechaHora = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", dateStyle: "long", timeStyle: "short" });
 
 export const metadata: Metadata = { title: "Tu espacio" };
@@ -32,7 +36,7 @@ export default function MiEspacioPage({ searchParams }: PageProps<"/mi-espacio">
   );
 }
 
-type TagRow = { id: string; slug: string; tipo: ProductKind; estado: TagEstado; activada_at: string | null };
+type TagRow = { id: string; slug: string; tipo: ProductKind; estado: TagEstado; activada_at: string | null; plan: string };
 
 async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchParams">) {
   const sp = await searchParams;
@@ -48,7 +52,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
     await Promise.all([
     supabase
       .from("tags")
-      .select("id, slug, tipo, estado, activada_at")
+      .select("id, slug, tipo, estado, activada_at, plan")
       .eq("owner_id", user.id)
       .order("activada_at", { ascending: false })
       .returns<TagRow[]>(),
@@ -113,11 +117,27 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
           <h2 id="mis-tarjetas" className="font-display text-xl font-bold">
             Tus tarjetas
           </h2>
-          <ul className="mt-4 space-y-4">
-            {tags!.map((t) => (
-              <TagCard key={t.id} tag={t} visits={visits.get(t.id) ?? 0} card={cardByTag.get(t.id)} avisos={avisosPorTag.get(t.id)} plazo={plazoPorTag.get(t.id)} />
-            ))}
-          </ul>
+          <div className="mt-4">
+            <TarjetasPanel
+              inicial={typeof sp.tarjeta === "string" ? sp.tarjeta : null}
+              items={tags!.map((t) => {
+                const card = cardByTag.get(t.id);
+                const plazo = plazoPorTag.get(t.id);
+                const avisos = avisosPorTag.get(t.id);
+                return {
+                  id: t.id,
+                  tipo: t.tipo,
+                  label: tagTipoLabel[t.tipo],
+                  nombre:
+                    (card?.nombre ? String(card.nombre) : "Sin datos todavía") +
+                    (t.tipo === "recuerdo" && leerPlan(t.plan) === "premium" ? " · Premium" : ""),
+                  aviso: avisoDe(t, card, avisos, plazo?.p ?? null),
+                  extra: t.tipo === "recuerdo" && plazo?.vence ? `Hasta el ${fechaCorta.format(new Date(plazo.vence))}` : undefined,
+                  detalle: <TagCard tag={t} visits={visits.get(t.id) ?? 0} card={card} avisos={avisos} plazo={plazo} />,
+                };
+              })}
+            />
+          </div>
         </section>
       )}
 
@@ -142,6 +162,31 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 }
 
 type Aviso = { label: string; v: EstadoVencimiento };
+
+/** Lo más importante de cada tarjeta, para su caja en el mosaico. */
+function avisoDe(
+  tag: TagRow,
+  card: { nombre: unknown; publicado: unknown; buscando_desde?: unknown } | undefined,
+  docs: Aviso[] | undefined,
+  plazo: EstadoPlazo | null,
+): Mosaico["aviso"] {
+  if (tag.estado === "perdida") return { texto: "Reportada como perdida", tono: "alerta" };
+  if (tag.estado === "suspendida") return { texto: "En pausa", tono: "info" };
+  if (typeof card?.buscando_desde === "string") return { texto: "Modo búsqueda activo", tono: "alerta" };
+  if (!card) return { texto: "Falta completar", tono: "info" };
+  if (tag.tipo === "conductor") {
+    const vencidos = (docs ?? []).filter((d) => d.v.estado === "vencido").length;
+    if (vencidos > 0) return { texto: vencidos === 1 ? "1 documento vencido" : `${vencidos} documentos vencidos`, tono: "alerta" };
+    if ((docs ?? []).some((d) => d.v.estado === "por_vencer")) return { texto: "Un documento vence pronto", tono: "info" };
+    if (card.publicado === false) return { texto: "Falta tu clave", tono: "info" };
+  }
+  if (tag.tipo === "recuerdo" && plazo) {
+    if (plazo.estado === "vencido") return { texto: "Plazo vencido", tono: "alerta" };
+    if (plazo.estado === "por_vencer") return { texto: "Renuévalo pronto", tono: "info" };
+  }
+  if (card.publicado === false && tag.tipo !== "recuerdo") return { texto: "Oculta", tono: "info" };
+  return { texto: tagEstadoLabel[tag.estado], tono: "ok" };
+}
 
 /** Semáforo de vencimientos por tarjeta de conductor: primero lo más urgente. */
 function avisosDeVencimiento(
@@ -207,7 +252,7 @@ function TagCard({
   const editable = editHref !== null && tag.estado !== "suspendida";
 
   return (
-    <li className="rounded-[1.5rem] border border-border bg-surface/80 p-5 backdrop-blur">
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="h-10 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
@@ -217,6 +262,11 @@ function TagCard({
               {card?.nombre ? String(card.nombre) : "Sin datos todavía"}
               {card && card.publicado === false ? (tag.tipo === "conductor" ? " · falta tu clave" : tag.tipo === "recuerdo" ? " · solo tú lo ves" : " · oculta") : ""}
             </p>
+            {tag.tipo === "recuerdo" && (
+              <p className="text-xs text-text-muted">
+                {planInfo[leerPlan(tag.plan)].label} · {leerPlan(tag.plan) === "premium" ? "250 MB, chats completos" : "100 MB, chats solo texto"}
+              </p>
+            )}
           </div>
         </div>
         <span
@@ -254,7 +304,7 @@ function TagCard({
           <Notice tone={plazo.p.estado === "vencido" ? "error" : "info"}>
             {plazo.p.estado === "vencido"
               ? `El plazo de este recuerdo venció. Tienes ${plazo.p.diasGracia} días para descargarlo o renovarlo.`
-              : `Este recuerdo se muestra hasta el ${formatearFechaHora(plazo.vence)}. Escríbenos para renovarlo.`}
+              : `Este recuerdo se muestra hasta el ${formatearFechaHora(plazo.vence)}. Renovarlo por 1 año cuesta ${formatCLP(RENOVACION_ANUAL)}: escríbenos.`}
           </Notice>
         </div>
       )}
@@ -304,7 +354,7 @@ function TagCard({
           </button>
         </form>
       )}
-    </li>
+    </div>
   );
 }
 

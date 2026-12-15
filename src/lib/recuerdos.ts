@@ -3,13 +3,25 @@
  *
  * Decisiones (diciembre de 2026):
  * - Sin video por ahora (pesa demasiado para el plan gratis de Supabase).
- * - 100 MB por recuerdo; hasta 50 MB por archivo (límite del plan gratis).
- * - 3 años desde que se deja lista la tarjeta, renovables. Avisamos desde
+ * - Plan Básico: 100 MB, chats solo texto. Plan Premium: 250 MB, chats
+ *   completos (fotos, stickers y notas de voz). Hasta 50 MB por archivo.
+ * - 3 años incluidos desde que se deja lista la tarjeta. Después se renueva
+ *   año a año por un monto simbólico (RENOVACION_ANUAL). Avisamos desde
  *   60 días antes; al vencer, la página deja de verse y los archivos se
  *   guardan 90 días más para renovar o descargar.
  */
 
-export const ESPACIO_BYTES = 100 * 1024 * 1024;
+/** Renovación por 1 año, después de los 3 incluidos (CLP). Cubre servidor y almacenamiento. */
+export const RENOVACION_ANUAL = 9990;
+
+export const planes = ["basico", "premium"] as const;
+export type PlanRecuerdo = (typeof planes)[number];
+export const planInfo: Record<PlanRecuerdo, { label: string; espacio: number; chatCompleto: boolean }> = {
+  basico: { label: "Plan Básico", espacio: 100 * 1024 * 1024, chatCompleto: false },
+  premium: { label: "Plan Premium", espacio: 250 * 1024 * 1024, chatCompleto: true },
+};
+/** Plan válido o Básico si viene cualquier otra cosa. */
+export const leerPlan = (v: unknown): PlanRecuerdo => (v === "premium" ? "premium" : "basico");
 export const ARCHIVO_MAX_BYTES = 50 * 1024 * 1024;
 /** El .txt del chat (sin sus archivos). */
 export const CHAT_MAX_BYTES = 5 * 1024 * 1024;

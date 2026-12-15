@@ -19,6 +19,8 @@ export type Product = {
   description: string;
   /** Precio en CLP. null = todavía no se vende ("Próximamente"). */
   price: number | null;
+  /** Solo Recuerdos: precio del plan Premium (producto "recuerdos-premium"). null = no se muestra. */
+  premiumPrice?: number | null;
   formats: string[];
   features: string[];
   image: string | null;
@@ -107,8 +109,9 @@ export const products: Product[] = [
     formats: ["Llavero", "Tarjeta", "Sticker"],
     features: [
       "Fotos, audios y chats de WhatsApp",
+      "Premium: el chat completo, con fotos y notas de voz",
       "Solo para ti, con clave o para todos",
-      "3 años incluidos, renovables",
+      "3 años incluidos; después, renovación anual de $9.990",
     ],
     image: null,
   },

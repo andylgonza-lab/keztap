@@ -46,8 +46,12 @@ export const faqs: { q: string; a: string }[] = [
     a: "No. Guarda una copia de tus documentos para tenerlos ordenados y a mano. El permiso de circulación, el SOAP y la revisión técnica traen un código QR que quien fiscaliza puede revisar, pero no podemos asegurar que te acepten la copia en un control: lleva siempre los originales que exige la ley. La licencia digital solo vale desde la app oficial Licencia Digital.",
   },
   {
+    q: "¿Qué diferencia hay entre Recuerdos Básico y Premium?",
+    a: "El Básico tiene 100 MB para fotos, audios y textos, y guarda tus chats de WhatsApp solo con su texto. El Premium tiene 250 MB y guarda el chat completo: con sus fotos, stickers y notas de voz, como lo ves en WhatsApp. Los videos no se guardan en ninguno. Si empiezas con el Básico, después puedes pasarte al Premium sin perder nada.",
+  },
+  {
     q: "¿Por cuánto tiempo se guardan mis recuerdos?",
-    a: "Tu recuerdo se muestra durante 3 años desde que dejas lista tu tarjeta, y se puede renovar. Te avisamos en tu espacio 2 meses antes. Si no se renueva, deja de mostrarse, pero guardamos tus archivos 90 días más para que los descargues. Y cuando quieras, puedes bajar una copia de todo con un botón.",
+    a: "La compra incluye 3 años desde que dejas lista tu tarjeta. Después puedes renovarlo año a año por $9.990, sea Básico o Premium: un monto simbólico que cubre lo que cuesta guardar tus archivos. Te avisamos en tu espacio 2 meses antes. Si no se renueva, deja de mostrarse, pero guardamos tus archivos 90 días más para que los descargues. Y cuando quieras, puedes bajar una copia de todo con un botón.",
   },
   {
     q: "¿Despachan a regiones?",

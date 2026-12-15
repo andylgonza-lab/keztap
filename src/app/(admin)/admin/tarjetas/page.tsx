@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminPage } from "@/components/admin/AdminNav";
+import { FiltrosAuto } from "@/components/admin/FiltrosAuto";
 import { EstadoChip } from "@/components/admin/EstadoChip";
 import { buttonClasses } from "@/components/ui/Button";
 import { inputClasses, Notice } from "@/components/ui/Field";
@@ -83,6 +84,12 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
   }
 
   const rows = data ?? [];
+  // Plan de las tarjetas de Recuerdos de esta página.
+  const idsRecuerdo = rows.filter((r) => r.tipo === "recuerdo").map((r) => r.id);
+  const { data: planesData } = idsRecuerdo.length
+    ? await supabase.rpc("admin_planes", { p_ids: idsRecuerdo })
+    : { data: [] };
+  const planPorId = new Map(((planesData ?? []) as { id: string; plan: string }[]).map((p) => [p.id, p.plan]));
   const total = rows[0]?.total ?? 0;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const nombresLote = [...new Set((lotes ?? []).map((l) => l.lote).filter((l): l is string => Boolean(l)))];
@@ -106,7 +113,7 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
         </a>
       }
     >
-      <form method="get" className="mb-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <FiltrosAuto className="mb-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Select name="tipo" label="Tipo" value={filtros.tipo} options={tipos.map((t) => [t, tagTipoLabel[t]])} />
         <Select name="estado" label="Estado" value={filtros.estado} options={estados.map((e) => [e, adminEstadoLabel[e]])} />
         <Select name="lote" label="Lote" value={filtros.lote} options={nombresLote.map((l) => [l, l])} />
@@ -117,21 +124,14 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
           <input
             id="q"
             name="q"
+            type="search"
             defaultValue={filtros.q}
             placeholder="Enlace o correo"
             maxLength={80}
             className={`${inputClasses} mt-1.5 h-11`}
           />
         </div>
-        <div className="flex items-end gap-2">
-          <button type="submit" className={buttonClasses("secondary", "md", "flex-1")}>
-            Filtrar
-          </button>
-          <Link href="/admin/tarjetas" className={buttonClasses("ghost", "md", "px-3")}>
-            Limpiar
-          </Link>
-        </div>
-      </form>
+      </FiltrosAuto>
 
       <p className="mb-3 text-sm text-text-muted" aria-live="polite">
         {total === 0 ? "No hay tarjetas con esos filtros." : `${total} ${total === 1 ? "tarjeta" : "tarjetas"}`}
@@ -193,7 +193,13 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <TagActions id={r.id} estado={r.estado} conDueno={Boolean(r.dueno_email)} tipo={r.tipo} />
+                    <TagActions
+                      id={r.id}
+                      estado={r.estado}
+                      conDueno={Boolean(r.dueno_email)}
+                      tipo={r.tipo}
+                      plan={r.tipo === "recuerdo" ? (planPorId.get(r.id) === "premium" ? "premium" : "basico") : undefined}
+                    />
                   </td>
                 </tr>
               ))}

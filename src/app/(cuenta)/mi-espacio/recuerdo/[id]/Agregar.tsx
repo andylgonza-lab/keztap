@@ -9,16 +9,17 @@ import {
   ARCHIVO_MAX_BYTES,
   detectarAudio,
   detectarImagen,
-  ESPACIO_BYTES,
   EXT,
   formatearBytes,
+  planInfo,
   TEXTO_MAX,
+  type PlanRecuerdo,
 } from "@/lib/recuerdos";
 import { createClient } from "@/lib/supabase/client";
 import { agregarTexto, registrarElemento, type Resultado } from "./actions";
 import { ImportarChat } from "./ImportarChat";
 
-type Props = { tagId: string; userId: string; memoryId: string; usado: number };
+type Props = { tagId: string; userId: string; memoryId: string; usado: number; plan: PlanRecuerdo };
 type Pestana = "fotos" | "audio" | "chat" | "texto";
 
 const pestanas: { key: Pestana; label: string; Icon: typeof ImagePlus }[] = [
@@ -29,7 +30,7 @@ const pestanas: { key: Pestana; label: string; Icon: typeof ImagePlus }[] = [
 ];
 
 /** Agregar fotos, audios, chats o textos. Los archivos van directo a la carpeta privada del recuerdo. */
-export function Agregar({ tagId, userId, memoryId, usado }: Props) {
+export function Agregar({ tagId, userId, memoryId, usado, plan }: Props) {
   const uid = useId();
   const [pestana, setPestana] = useState<Pestana>("fotos");
   const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -39,7 +40,7 @@ export function Agregar({ tagId, userId, memoryId, usado }: Props) {
   const [titulo, setTitulo] = useState("");
   const [texto, setTexto] = useState("");
   const ocupado = pending || progreso !== null;
-  const libre = ESPACIO_BYTES - usado;
+  const libre = planInfo[plan].espacio - usado;
 
   async function subir(tipo: "imagen" | "audio", archivo: File, mime: keyof typeof EXT, tituloEl: string | null) {
     const path = `${userId}/${memoryId}/${tipo}-${crypto.randomUUID()}.${EXT[mime]}`;
@@ -91,7 +92,7 @@ export function Agregar({ tagId, userId, memoryId, usado }: Props) {
           continue;
         }
         if (foto.size > espacio) {
-          ultimoError = "Ya no queda espacio en este recuerdo (100 MB). Borra algo para seguir.";
+          ultimoError = `Ya no queda espacio en este recuerdo (${formatearBytes(planInfo[plan].espacio)}). Borra algo para seguir.`;
           break;
         }
         setProgreso(`Subiendo foto ${n + 1} de ${archivos.length}…`);
@@ -165,7 +166,7 @@ export function Agregar({ tagId, userId, memoryId, usado }: Props) {
 
       {pestana === "chat" ? (
         <div role="tabpanel" className="mt-4">
-          <ImportarChat tagId={tagId} userId={userId} memoryId={memoryId} usado={usado} />
+          <ImportarChat tagId={tagId} userId={userId} memoryId={memoryId} usado={usado} plan={plan} />
         </div>
       ) : (
         <form onSubmit={enviar} role="tabpanel" className="mt-4 space-y-4" noValidate>

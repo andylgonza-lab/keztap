@@ -10,7 +10,7 @@ export type TagActionState = { error?: string; ok?: string; codigo?: string };
 
 const schema = z.object({
   id: z.uuid(),
-  accion: z.enum(["vendido", "inventario", "suspendida", "activa", "codigo", "renovar"]),
+  accion: z.enum(["vendido", "inventario", "suspendida", "activa", "codigo", "renovar", "premium", "basico"]),
 });
 
 const okMessages: Record<string, string> = {
@@ -28,8 +28,22 @@ export async function accionTarjeta(_prev: TagActionState, formData: FormData): 
   const { id, accion } = parsed.data;
   const supabase = await createClient();
 
+  if (accion === "premium" || accion === "basico") {
+    const { data, error } = await supabase.rpc("cambiar_plan_recuerdo", { p_tag_id: id, p_plan: accion });
+    if (error) {
+      console.error("[admin] plan recuerdo", error.code);
+      return { error: adminErrorMessage(error.message) };
+    }
+    if (data === "no_cabe") {
+      return { error: "No se puede volver a Básico: lo guardado pasa de 100 MB o tiene chats con fotos y audios." };
+    }
+    if (data !== "ok") return { error: "Esta tarjeta no es de Recuerdos." };
+    revalidatePath("/admin/tarjetas");
+    return { ok: accion === "premium" ? "Listo, quedó en plan Premium (250 MB, chat completo)." : "Listo, quedó en plan Básico (100 MB)." };
+  }
+
   if (accion === "renovar") {
-    const { data, error } = await supabase.rpc("renovar_recuerdo", { p_tag_id: id, p_anios: 3 });
+    const { data, error } = await supabase.rpc("renovar_recuerdo", { p_tag_id: id, p_anios: 1 });
     if (error) {
       console.error("[admin] renovar recuerdo", error.code);
       return {
