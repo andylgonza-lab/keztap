@@ -2,7 +2,7 @@
  * Secciones de la landing que no necesitan JavaScript propio
  * (se renderizan en el servidor; solo usan <Reveal> para aparecer).
  */
-import { Briefcase, Car, Check, EyeOff, Heart, KeyRound, Lock, MessageCircle, Trash2, UserRound, Users } from "lucide-react";
+import { Briefcase, Car, Check, EyeOff, Gift, Heart, KeyRound, Lock, MessageCircle, Trash2, UserPlus, UserRound, Users } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -240,6 +240,25 @@ export function Privacy() {
 /* ------------------------------------------------------------------ */
 /* 8. Planes y precios                                                 */
 /* ------------------------------------------------------------------ */
+/** Promociones que vienen. Sin precio hasta definirlo (se muestran como "Próximamente"). */
+const promos = [
+  {
+    icon: Users,
+    title: "Pack familia",
+    text: "Pulseras SOS para tus papás, tus hijos y para ti, a mejor precio por llevar varias.",
+  },
+  {
+    icon: Gift,
+    title: "Para ti y los tuyos",
+    text: "Tu tarjeta de presentación y una pulsera SOS, juntas.",
+  },
+  {
+    icon: UserPlus,
+    title: "Recomienda a alguien",
+    text: "Si alguien compra porque tú le contaste, los dos reciben un descuento en su próxima compra.",
+  },
+];
+
 const planIncludes: Record<ProductKind, string[]> = {
   presentacion: ["Tu tarjeta, lista para acercar", "Tu página, que cambias cuando quieras", "Botón para guardarte en contactos"],
   sos: ["Tu pulsera de silicona", "Tú eliges qué datos se ven", "Tus contactos de emergencia"],
@@ -255,7 +274,7 @@ export function Pricing() {
           id="precios-title"
           eyebrow="Precios"
           title="Sabes cuánto pagas desde el principio"
-          description="Precios en pesos chilenos. El despacho depende de tu región, y te lo decimos antes de pagar."
+          description="Precios en pesos chilenos. Por ahora te la entregamos en mano y coordinamos el pago contigo por WhatsApp."
         />
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((p, i) => {
@@ -275,7 +294,7 @@ export function Pricing() {
                       <span className="font-display text-3xl font-bold">{formatCLP(p.price)}</span>
                     </>
                   ) : (
-                    <span className="font-display text-2xl font-bold">Por definir</span>
+                    <span className="font-display text-2xl font-bold">Próximamente</span>
                   )}
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-text-muted">
@@ -314,7 +333,34 @@ export function Pricing() {
             );
           })}
         </ul>
-        <p className="mt-6 text-center text-xs text-text-muted">
+
+        <div className="mt-14">
+          <h3 className="text-center font-display text-xl font-bold">Promociones</h3>
+          <p className="mt-2 text-center text-sm text-text-muted">Estamos preparándolas. Si te interesa alguna, escríbenos y te avisamos.</p>
+          <ul className="mt-6 grid gap-5 md:grid-cols-3">
+            {promos.map((promo, i) => (
+              <Reveal
+                as="li"
+                key={promo.title}
+                delay={i * 0.06}
+                className="flex gap-4 rounded-[var(--radius-card)] border border-dashed border-border bg-surface/70 p-5"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-acc">
+                  <promo.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold">{promo.title}</span>
+                    <span className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">Próximamente</span>
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{promo.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+
+        <p className="mt-8 text-center text-xs text-text-muted">
           Precios de referencia: pueden cambiar antes del lanzamiento. {/* TODO: confirmar si incluyen IVA */}
         </p>
       </div>

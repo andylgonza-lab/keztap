@@ -1,7 +1,9 @@
 import type { ProductKind } from "./design-tokens";
 
 /**
- * Catálogo de la landing. Precios PROVISORIOS en CLP (enteros, sin decimales).
+ * Catálogo de la landing. Precios en CLP (enteros, sin decimales), revisados el
+ * 2026-12-15 comparando con el mercado chileno (productos en blanco, sin diseño).
+ * Deben coincidir con la tabla `products` (ver supabase/dev/actualizar_precios.sql).
  * Textos según CLAUDE.md §5.7: voz cercana, sin tecnicismos (glosario).
  * Más adelante este catálogo vendrá de la tabla `products` de Supabase.
  *
@@ -14,7 +16,7 @@ export type Product = {
   name: string;
   short: string;
   description: string;
-  /** Precio en CLP. null = por definir. TODO: revisar precios y promociones. */
+  /** Precio en CLP. null = todavía no se vende ("Próximamente"). */
   price: number | null;
   formats: string[];
   features: string[];
@@ -33,7 +35,7 @@ export const products: Product[] = [
     short: "Que te encuentren y te recuerden.",
     description:
       "Que te encuentren y te recuerden. Acercan su celular a tu tarjeta y ven tu nombre, tu WhatsApp y tus redes. Si cambias de número, lo actualizas tú y tu tarjeta sigue sirviendo.",
-    price: 24990,
+    price: 16990,
     formats: ["Tarjeta", "Sticker", "Llavero"],
     features: [
       "Te guardan en su celular con un toque",
@@ -50,7 +52,7 @@ export const products: Product[] = [
     short: "Habla por ti cuando tú no puedes.",
     description:
       "Si alguna vez no puedes explicar lo que te pasa, tu pulsera lo hace por ti: quién eres, qué necesitan saber y a quién llamar. Tú eliges qué información se muestra.",
-    price: 18990,
+    price: 16990,
     formats: ["Pulsera de silicona", "Llavero", "Sticker"],
     features: [
       "A quién llamar, a un toque",
@@ -68,7 +70,7 @@ export const products: Product[] = [
     short: "Los papeles del auto, siempre a mano.",
     description:
       "Ten a mano los datos y documentos de tu vehículo, sin revolver la guantera. Se abren con tu clave. Recuerda que los documentos oficiales siguen siendo los que exige la ley.",
-    price: 20990,
+    price: null,
     formats: ["Tarjeta PVC", "Sticker para parabrisas"],
     features: [
       "Se abre solo con tu clave",

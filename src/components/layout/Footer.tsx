@@ -11,7 +11,7 @@ export function Footer() {
         <div>
           <Logo gradientId="logo-grad-footer" />
           <p className="mt-4 max-w-xs text-sm text-text-muted">{brand.tagline}</p>
-          <p className="mt-2 text-sm text-text-muted">Despachamos a todo Chile</p>
+          <p className="mt-2 text-sm text-text-muted">Entrega en mano. Muy pronto, envíos a regiones.</p>
         </div>
 
         <nav aria-labelledby="footer-productos">

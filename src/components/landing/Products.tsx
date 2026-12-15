@@ -64,7 +64,7 @@ export function Products() {
                       ) : (
                         <>
                           <span className="block text-xs text-text-muted">Precio</span>
-                          <span className="font-display text-xl font-bold">Por definir</span>
+                          <span className="font-display text-xl font-bold">Próximamente</span>
                         </>
                       )}
                     </p>

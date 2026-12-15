@@ -9,7 +9,7 @@ const stats = [
   { value: 4, label: "formas de llevar lo importante" },
   { value: 0, label: "apps que instalar" },
   { value: 0, label: "pilas que cambiar" },
-  { value: 16, label: "regiones con despacho" },
+  { value: 1, label: "toque y listo" },
 ];
 
 export function Hero() {

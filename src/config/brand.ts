@@ -16,7 +16,7 @@ export const brand = {
   tagline: "Tu información, a un toque.",
   /** Descripción para buscadores y redes sociales. */
   description:
-    "Tarjetas y pulseras que llevan lo importante por ti: tu contacto, tus datos de emergencia, los papeles del auto o tus recuerdos. Acércalas a un celular y listo. Despachamos a todo Chile.",
+    "Tarjetas y pulseras que llevan lo importante por ti: tu contacto, tus datos de emergencia, los papeles del auto o tus recuerdos. Acércalas a un celular y listo. No hay que instalar nada.",
   /**
    * Número de WhatsApp en formato internacional, SOLO dígitos (sin +, espacios
    * ni guiones). Ejemplo: "569XXXXXXXX". Si queda vacío, el botón flotante de

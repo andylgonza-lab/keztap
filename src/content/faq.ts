@@ -47,6 +47,6 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "¿Despachan a regiones?",
-    a: "Sí, despachamos a todo Chile. Antes de pagar te decimos cuánto cuesta el envío y cuánto demora.",
+    a: "Todavía no. Por ahora te la entregamos en mano y coordinamos contigo por WhatsApp cuándo y dónde. Muy pronto haremos envíos a regiones.",
   },
 ];

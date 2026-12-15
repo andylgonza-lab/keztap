@@ -5,8 +5,8 @@ const items = [
   // Publicar solo lo que sea cierto (CLAUDE.md §5.7).
   {
     icon: Truck,
-    title: "Despachamos a todo Chile",
-    text: "A cualquier región. Antes de pagar te decimos cuánto cuesta y cuánto demora.",
+    title: "Te la entregamos en mano",
+    text: "Coordinamos contigo por WhatsApp cuándo y dónde. Muy pronto, envíos a regiones.",
   },
   {
     icon: ShieldCheck,
