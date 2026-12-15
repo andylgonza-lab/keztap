@@ -16,7 +16,7 @@ export const brand = {
   tagline: "Tu información, a un toque.",
   /** Descripción para buscadores y redes sociales. */
   description:
-    "Tarjetas y pulseras que llevan lo importante por ti: tu contacto, tus datos de emergencia, los papeles del auto o tus recuerdos. Acércalas a un celular y listo. No hay que instalar nada.",
+    "Tarjetas, pulseras y placas que llevan lo importante por ti: tu contacto, tus datos de emergencia, los de tu mascota, los papeles del auto o tus recuerdos. Acércalas a un celular y listo. No hay que instalar nada.",
   /**
    * Número de WhatsApp en formato internacional, SOLO dígitos (sin +, espacios
    * ni guiones). Ejemplo: "569XXXXXXXX". Si queda vacío, el botón flotante de
@@ -28,6 +28,21 @@ export const brand = {
   email: "contacto@keztap.cl",
   /** Usuario de Instagram sin @. TODO: confirmar. */
   instagram: "keztap.cl",
+  /** Quién hizo el sitio (pie de página). */
+  creador: "Andy Gonzalez",
+  /** Desde dónde se vende (pie de página y datos para buscadores). */
+  ciudad: "Los Álamos",
+  region: "Región del Biobío",
+  /** Fecha en que se creó el sitio (AAAA-MM-DD). Solo se usa el año, para el ©. */
+  creadoEl: "2026-12-14",
+  /**
+   * Identificación del vendedor que pide la ley del consumidor al vender en
+   * línea. Vacíos = no se muestran. TODO: completar con el inicio de
+   * actividades (o antes de activar los pagos en línea).
+   */
+  titular: "",
+  rut: "",
+  domicilio: "",
   /** País y moneda del negocio. */
   locale: "es-CL",
   currency: "CLP",

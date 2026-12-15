@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { Check } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ProductArt } from "@/components/mockups/ProductArt";
 import { ButtonLink } from "@/components/ui/Button";
@@ -21,48 +20,42 @@ export function Products({ products }: { products: Product[] }) {
           description="Todas funcionan igual: la acercas a un celular y se abre tu página. También traen un código para pasar la cámara. Si algo cambia, lo actualizas tú y sigues usando la misma."
         />
 
-        <ul className="mt-14 grid gap-6 md:grid-cols-2">
+        {/* Computador: 5 cajas en una fila. Celular: fila que se desliza con el dedo. */}
+        <ul
+          aria-label="Productos"
+          className="-mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-4 [scrollbar-width:thin] lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0"
+        >
           {products.map((p, i) => {
             const color = productColors[p.kind];
             return (
-              <Reveal as="li" key={p.slug} delay={(i % 2) * 0.08}>
+              <Reveal
+                as="li"
+                key={p.slug}
+                delay={i * 0.06}
+                className="w-[68%] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-auto"
+              >
                 <article
                   id={`producto-${p.slug}`}
                   aria-labelledby={`producto-${p.slug}-title`}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface p-5 backdrop-blur-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_0_1.5px_var(--c),0_16px_36px_-14px_var(--c)] sm:p-6"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface p-4 backdrop-blur-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_0_1.5px_var(--c),0_16px_36px_-14px_var(--c)]"
                   style={{ "--c": color } as CSSProperties}
                 >
                   {/* Franja con el color del producto */}
                   <span className="absolute inset-x-0 top-0 h-1 bg-[var(--c)]" aria-hidden="true" />
-                  <ProductArt product={p} />
-                  <div className="mt-6 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden="true" />
-                    <p className="text-sm font-medium text-text-muted">
-                      {p.formats.join(" · ")}
-                    </p>
-                  </div>
-                  <h3 id={`producto-${p.slug}-title`} className="mt-2 font-display text-2xl font-bold">
+                  <ProductArt product={p} compact />
+                  <h3 id={`producto-${p.slug}-title`} className="mt-4 flex items-start gap-2 font-display text-lg leading-snug font-bold">
+                    <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
                     {p.name}
                   </h3>
-                  <p className="mt-2 leading-relaxed text-text-muted">{p.description}</p>
-                  <ul className="mt-5 space-y-2 text-sm">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <span className="mt-0.5 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-[var(--c)]" aria-hidden="true">
-                          <Check className="h-3 w-3 text-ink" strokeWidth={3} />
-                        </span>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-7">
+                  <p className="mt-1.5 text-sm leading-relaxed text-text-muted">{p.short}</p>
+                  <div className="mt-auto pt-5">
                     <p>
                       {p.price !== null ? (
                         <>
                           <span className="block text-xs text-text-muted">{p.premiumPrice != null ? "Plan Básico" : "Precio"}</span>
-                          <span className="font-display text-2xl font-bold">{formatCLP(p.price)}</span>
+                          <span className="font-display text-xl font-bold">{formatCLP(p.price)}</span>
                           {p.premiumPrice != null && (
-                            <span className="mt-1 block text-sm text-text-muted">
+                            <span className="block text-xs text-text-muted">
                               Premium: <strong className="text-text">{formatCLP(p.premiumPrice)}</strong>
                             </span>
                           )}
@@ -70,7 +63,7 @@ export function Products({ products }: { products: Product[] }) {
                       ) : (
                         <>
                           <span className="block text-xs text-text-muted">Precio</span>
-                          <span className="font-display text-xl font-bold">Próximamente</span>
+                          <span className="font-display text-lg font-bold">Próximamente</span>
                         </>
                       )}
                     </p>
@@ -78,6 +71,7 @@ export function Products({ products }: { products: Product[] }) {
                       <ButtonLink
                         href={whatsappLink(`Hola, me interesa: ${p.name}`)}
                         external
+                        className="mt-3 w-full"
                         aria-label={`Quiero ${p.name} (abre WhatsApp)`}
                       >
                         La quiero
@@ -87,6 +81,7 @@ export function Products({ products }: { products: Product[] }) {
                         href={whatsappLink(`Hola, avísenme cuando esté disponible: ${p.name}`)}
                         external
                         variant="secondary"
+                        className="mt-3 w-full"
                         aria-label={`Avísame cuando ${p.name} esté disponible (abre WhatsApp)`}
                       >
                         Avísame

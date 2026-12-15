@@ -4,6 +4,8 @@ import { ThemeControls } from "@/components/theme/ThemeControls";
 import { brand, instagramUrl, whatsappLink } from "@/config/brand";
 import { products } from "@/config/products";
 
+const [anio] = brand.creadoEl.split("-");
+
 export function Footer() {
   return (
     <footer className="border-t border-border bg-bg/70 backdrop-blur-sm">
@@ -12,6 +14,9 @@ export function Footer() {
           <Logo gradientId="logo-grad-footer" />
           <p className="mt-4 max-w-xs text-sm text-text-muted">{brand.tagline}</p>
           <p className="mt-2 text-sm text-text-muted">Entrega en mano. Muy pronto, envíos a regiones.</p>
+          <p className="mt-2 text-sm text-text-muted">
+            {brand.ciudad}, {brand.region}
+          </p>
         </div>
 
         <nav aria-labelledby="footer-productos">
@@ -81,9 +86,23 @@ export function Footer() {
       </div>
       <div className="border-t border-border">
         {/* pb extra en celular: deja espacio a los botones flotantes */}
-        <p className="container-page pt-6 pb-36 text-xs text-text-muted sm:pb-6 sm:pr-28">
-          © {brand.name}. Todos los derechos reservados. Precios en pesos chilenos, de referencia y sujetos a cambio.
-        </p>
+        <div className="container-page space-y-1.5 pt-6 pb-36 text-xs leading-relaxed text-text-muted sm:pb-6 sm:pr-28">
+          <p>
+            © {anio} {brand.domain.charAt(0).toUpperCase() + brand.domain.slice(1)}, creado por {brand.creador}. Todos los derechos reservados. Hecho en Chile.
+          </p>
+          {(brand.titular || brand.rut || brand.domicilio) && (
+            <p>
+              Vende: {[brand.titular, brand.rut && `RUT ${brand.rut}`, brand.domicilio].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          <p>
+            Precios en pesos chilenos, de referencia y sujetos a cambio. Conoce tus derechos como consumidor en{" "}
+            <a href="https://www.sernac.cl" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text">
+              sernac.cl
+            </a>
+            .
+          </p>
+        </div>
       </div>
     </footer>
   );

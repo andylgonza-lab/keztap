@@ -10,8 +10,11 @@ import type { Product } from "@/config/products";
  * Para reemplazar: deja la foto en /public/productos/ y pon la ruta en
  * src/config/products.ts → image: "/productos/archivo.webp".
  */
-export function ProductArt({ product }: { product: Product }) {
+export function ProductArt({ product, compact = false }: { product: Product; compact?: boolean }) {
   const color = productColors[product.kind];
+  const etiqueta = `absolute left-2.5 top-2.5 rounded-full border border-border bg-bg/85 font-semibold text-text-muted backdrop-blur ${
+    compact ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-[11px]"
+  }`;
 
   if (product.image) {
     return (
@@ -20,14 +23,12 @@ export function ProductArt({ product }: { product: Product }) {
           src={assetPath(product.image)}
           alt={product.name}
           fill
-          sizes="(min-width: 768px) 40vw, 100vw"
+          sizes={compact ? "(min-width: 1024px) 18vw, 66vw" : "(min-width: 768px) 40vw, 100vw"}
           className="object-cover"
           style={product.imagePosition ? { objectPosition: product.imagePosition } : undefined}
         />
         {product.imageIsReference && (
-          <span className="absolute left-3 top-3 rounded-full border border-border bg-bg/85 px-2.5 py-1 text-[11px] font-semibold text-text-muted backdrop-blur">
-            Imagen referencial
-          </span>
+          <span className={etiqueta}>Imagen referencial</span>
         )}
       </div>
     );
@@ -43,9 +44,7 @@ export function ProductArt({ product }: { product: Product }) {
       <svg viewBox="0 0 320 240" className="h-full w-full" role="img" aria-label={`Ilustración referencial: ${product.name}`}>
         <Art kind={product.kind} color={color} />
       </svg>
-      <span className="absolute left-3 top-3 rounded-full border border-border bg-bg/85 px-2.5 py-1 text-[11px] font-semibold text-text-muted backdrop-blur">
-        Imagen referencial · reemplazar
-      </span>
+      <span className={etiqueta}>{compact ? "Imagen referencial" : "Imagen referencial · reemplazar"}</span>
     </div>
   );
 }

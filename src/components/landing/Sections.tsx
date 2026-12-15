@@ -3,15 +3,18 @@
  * (se renderizan en el servidor; solo usan <Reveal> para aparecer).
  */
 import {
+  Baby,
   Briefcase,
   Car,
   Check,
   EyeOff,
+  Flower2,
   Gift,
-  Heart,
+  HeartHandshake,
   KeyRound,
   Lock,
   MessageCircle,
+  PartyPopper,
   PawPrint,
   Trash2,
   UserPlus,
@@ -25,7 +28,7 @@ import Link from "next/link";
 import { brand, whatsappDefaultMessage, whatsappLink } from "@/config/brand";
 import { productColors, type ProductKind } from "@/config/design-tokens";
 import { getProduct, type Product } from "@/config/products";
-import { faqs } from "@/content/faq";
+import { faqs, gruposFaq } from "@/content/faq";
 import { formatCLP } from "@/lib/format";
 import { RENOVACION_ANUAL } from "@/lib/recuerdos";
 import { HowItWorksSteps } from "./HowItWorks";
@@ -63,7 +66,7 @@ export function HowItWorks() {
           id="como-title"
           eyebrow="Cómo funciona"
           title="Así de simple"
-          description={`No necesitas saber de tecnología. Si sabes usar WhatsApp, sabes usar ${brand.name}.`}
+          description={`Si sabes usar WhatsApp, sabes usar ${brand.name}.`}
         />
         <HowItWorksSteps />
       </div>
@@ -97,42 +100,61 @@ export function Circle() {
 /* ------------------------------------------------------------------ */
 /* 6. Casos de uso                                                     */
 /* ------------------------------------------------------------------ */
-const useCases: { kind: ProductKind; icon: typeof Users; title: string; text: string }[] = [
+const useCases: { kind: ProductKind; icon: typeof Users; title: string; text: string; nota?: string }[] = [
   {
     kind: "sos",
     icon: UserRound,
-    title: "Cuando alguien se desorienta",
-    text: "Tu papá sale a caminar y se desorienta. Alguien lo ve, acerca su celular a la pulsera y encuentra a quién llamar. En minutos, ya estás hablando con esa persona.",
+    title: "Salió a comprar pan y no supo volver",
+    text: "Tu abuelo o tu papá tiene Alzheimer. Una mañana sale solo y se confunde de calle. Una vecina lo ve perdido, acerca su celular a la pulsera y ve tu nombre y tu número. Te llama, y en vez de horas de angustia, son unos minutos.",
   },
   {
-    kind: "presentacion",
-    icon: Briefcase,
-    title: "Cuando conoces a alguien",
-    text: "Conoces a alguien en un evento. En vez de buscar un papel, acercas tu tarjeta. Ya tiene tu WhatsApp y a qué te dedicas.",
-  },
-  {
-    kind: "conductor",
-    icon: Car,
-    title: "Cuando te piden los papeles",
-    text: "Te piden los papeles del auto. Los abres desde tu tarjeta, con tu clave, sin buscar en la guantera. Igual lleva siempre los originales.",
-  },
-  {
-    kind: "recuerdo",
-    icon: Heart,
-    title: "Cuando quieres guardar una voz",
-    text: "Quieres guardar la voz de tu abuela. Un audio, unas fotos, los saludos de cumpleaños. Quedan guardados y a mano para tu familia.",
-  },
-  {
-    kind: "mascota",
-    icon: PawPrint,
-    title: "Cuando tu perro se escapa",
-    text: "Tu perro se arranca por la reja. Un vecino lo encuentra, acerca su celular a la placa y te escribe por WhatsApp con su ubicación. Esa misma tarde vuelve a casa.",
+    kind: "sos",
+    icon: HeartHandshake,
+    title: "Cuando no puede decir quién es",
+    text: "Tu hijo tiene autismo. En un lugar con mucha gente se asusta y no logra hablar. Quien lo ayuda acerca su celular a la pulsera: ve su nombre, que tiene autismo, cómo tranquilizarlo y a quién llamar.",
   },
   {
     kind: "sos",
     icon: Users,
-    title: "Cuando un niño se pierde",
-    text: "Tu hijo se aleja en la playa. Quien lo encuentra acerca su celular a la pulsera y ve tu número. Se reencuentran más rápido.",
+    title: "Un segundo y ya no estaba",
+    text: "En la playa, en el mall o en una fiesta. Te das vuelta y tu hijo no está. Quien lo encuentra acerca su celular a la pulsera y te llama. Él no necesita saberse tu número de memoria.",
+  },
+  {
+    kind: "mascota",
+    icon: PawPrint,
+    title: "Se arrancó por la reja",
+    text: "Tu perro o tu gato sale y no vuelve. Un vecino lo encuentra, acerca su celular a la placa y ve su nombre y tu WhatsApp. Te escribe, y esa misma tarde está de vuelta en casa.",
+  },
+  {
+    kind: "conductor",
+    icon: Car,
+    title: "Control de Carabineros",
+    text: "Te paran en un control y te piden los documentos del auto. En vez de vaciar la guantera, abres tu tarjeta con tu clave: padrón, permiso de circulación, revisión técnica y SOAP, todo en un mismo lugar.",
+    nota: "Lleva siempre los documentos que exige la ley.",
+  },
+  {
+    kind: "presentacion",
+    icon: Briefcase,
+    title: "Te presentas en un segundo",
+    text: "Conoces a alguien en una reunión o en una feria. En vez de buscar una tarjeta de papel que terminará en un cajón, acercas la tuya a su celular. Ya tiene tu WhatsApp, tus redes y a qué te dedicas.",
+  },
+  {
+    kind: "recuerdo",
+    icon: Flower2,
+    title: "Su voz, cuando quieras escucharla",
+    text: "Tu papá ya no está, pero tienes sus audios de WhatsApp, sus fotos y sus chats. Los guardas en un recuerdo. Cuando lo extrañas, acercas el celular y vuelves a escuchar su voz.",
+  },
+  {
+    kind: "recuerdo",
+    icon: PartyPopper,
+    title: "Ese día que solo vives una vez",
+    text: "Un matrimonio, unos 15 años, un aniversario o el primer cumpleaños de tu hija. Las fotos, los audios de los invitados y los saludos quedan juntos, listos para revivirlos cada vez que quieras.",
+  },
+  {
+    kind: "recuerdo",
+    icon: Baby,
+    title: "Escucha los latidos de tu bebé",
+    text: "En la ecografía escuchaste su corazón por primera vez. Guarda ese audio junto a las imágenes de la eco y compártelo con los abuelos y los tíos. Algún día se lo podrás mostrar a tu hijo o hija.",
   },
 ];
 
@@ -154,7 +176,7 @@ export function UseCases() {
                 as="li"
                 key={u.title}
                 delay={(i % 3) * 0.08}
-                className="rounded-[var(--radius-card)] border border-border bg-surface p-6"
+                className="flex flex-col rounded-[var(--radius-card)] border border-border bg-surface p-6"
               >
                 <span
                   className="grid h-11 w-11 place-items-center rounded-xl text-ink"
@@ -162,9 +184,10 @@ export function UseCases() {
                 >
                   <u.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 font-display text-lg font-bold">{u.title}</h3>
+                <h3 className="mt-5 font-display text-lg font-bold">“{u.title}”</h3>
                 <p className="mt-2 leading-relaxed text-text-muted">{u.text}</p>
-                <p className="mt-4 flex items-center gap-2 text-sm font-medium text-text-muted">
+                {u.nota && <p className="mt-2 text-sm font-medium">{u.nota}</p>}
+                <p className="mt-auto flex items-center gap-2 pt-4 text-sm font-medium text-text-muted">
                   <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
                   {product.name}
                 </p>
@@ -189,7 +212,7 @@ const privacy = [
   {
     icon: KeyRound,
     title: "Lo delicado, con clave",
-    text: "Los papeles del auto y los recuerdos privados se abren solo con tu clave. La guardamos de forma que ni nosotros podemos leerla.",
+    text: "Los papeles del auto y los recuerdos que quieras proteger se abren solo con tu clave. La guardamos de forma que ni nosotros podemos leerla.",
   },
   {
     icon: Lock,
@@ -199,7 +222,7 @@ const privacy = [
   {
     icon: Trash2,
     title: "Cambias o borras cuando quieras",
-    text: "Puedes cambiar o borrar tus datos cuando quieras. Y si pierdes tu tarjeta, nos avisas y la desactivamos.",
+    text: "Puedes cambiar o borrar tus datos cuando quieras. Y si pierdes tu tarjeta, la marcas como perdida desde tu espacio y deja de mostrarse.",
   },
 ];
 
@@ -219,7 +242,7 @@ export function Privacy() {
             <p className="font-semibold text-text">Lo que guardamos, y nada más</p>
             <ul className="mt-3 space-y-2">
               {[
-                "Lo que tú escribes en tu página.",
+                "Lo que tú escribes o subes a tu página.",
                 "Tu correo, para que puedas entrar a tu espacio.",
                 "Cuándo se abre tu página, sin guardar la dirección real de quien la abrió.",
               ].map((t) => (
@@ -464,20 +487,32 @@ export function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="border-y border-border bg-surface/40 py-20 sm:py-28">
       <div className="container-page">
         <SectionHeading id="faq-title" eyebrow="Preguntas frecuentes" title="Lo que más nos preguntan" />
-        <div className="mx-auto mt-12 max-w-3xl space-y-3">
-          {faqs.map((f) => (
-            <details key={f.q} className="faq group rounded-2xl border border-border bg-surface open:border-acc/40">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 font-semibold">
-                {f.q}
-                <span
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-lg leading-none transition-transform duration-300 group-open:rotate-45"
-                  aria-hidden="true"
-                >
-                  +
-                </span>
-              </summary>
-              <div className="px-6 pb-6 leading-relaxed text-text-muted">{f.a}</div>
-            </details>
+        {/* Agrupadas en columnas y cerradas: se abre solo la que interesa. */}
+        <div className="mt-12 grid items-start gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {gruposFaq.map((g) => (
+            <section key={g.key} aria-labelledby={`faq-${g.key}`}>
+              <h3 id={`faq-${g.key}`} className="mb-3 font-display text-base font-bold">
+                {g.titulo}
+              </h3>
+              <div className="space-y-2">
+                {faqs
+                  .filter((f) => f.grupo === g.key)
+                  .map((f) => (
+                    <details key={f.q} className="faq group rounded-xl border border-border bg-surface open:border-acc/40">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold">
+                        {f.q}
+                        <span
+                          className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border leading-none transition-transform duration-300 group-open:rotate-45"
+                          aria-hidden="true"
+                        >
+                          +
+                        </span>
+                      </summary>
+                      <div className="px-4 pb-4 text-sm leading-relaxed text-text-muted">{f.a}</div>
+                    </details>
+                  ))}
+              </div>
+            </section>
           ))}
         </div>
       </div>

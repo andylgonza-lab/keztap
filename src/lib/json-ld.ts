@@ -19,6 +19,8 @@ export function organizationJsonLd() {
     email: brand.email,
     description: brand.description,
     areaServed: { "@type": "Country", name: "Chile" },
+    address: { "@type": "PostalAddress", addressLocality: brand.ciudad, addressRegion: brand.region, addressCountry: "CL" },
+    founder: { "@type": "Person", name: brand.creador },
     sameAs: [instagramUrl],
   };
 }

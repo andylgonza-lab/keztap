@@ -1,7 +1,7 @@
 "use client";
 
 import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Package, PencilLine, Smartphone } from "lucide-react";
+import { Package, PencilLine, RefreshCw, Smartphone } from "lucide-react";
 import { useRef } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 
@@ -9,17 +9,22 @@ const steps = [
   {
     icon: Package,
     title: "Elige la tuya",
-    text: "Escoge tarjeta o pulsera, según lo que necesites.",
+    text: "Tarjeta, pulsera o placa, según a quién quieras cuidar o qué quieras compartir.",
   },
   {
     icon: PencilLine,
-    title: "Cuéntanos qué mostrar",
-    text: "Completa tus datos en tu espacio, como llenar una ficha. Tú decides qué se ve y qué no.",
+    title: "Completa tus datos",
+    text: "Entras a tu espacio y llenas una ficha, como cualquier formulario. Tú eliges qué se muestra y qué no.",
   },
   {
     icon: Smartphone,
-    title: "Acércala y listo",
-    text: "Quien acerque su celular verá tu página al instante. Sin apps, sin pilas, sin complicaciones.",
+    title: "Acércala a un celular",
+    text: "Quien la acerque a su celular, o le pase la cámara, ve tu página al instante. No tiene que instalar nada.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Cámbialo cuando quieras",
+    text: "Si cambias de número o de dirección, lo actualizas tú. Tu tarjeta sigue funcionando, no hay que comprar otra.",
   },
 ];
 

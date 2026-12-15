@@ -35,8 +35,8 @@ export function Hero() {
             Tu información, <span className="text-accent">a un toque.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-text-muted text-pretty lg:mx-0">
-            Una tarjeta o una pulsera que lleva lo importante por ti: tu contacto, tus datos de
-            emergencia, los papeles del auto o tus recuerdos. Acércala a un celular y listo. No hay
+            Una tarjeta, una pulsera o una placa que lleva lo importante por ti: tu contacto, tus
+            datos de emergencia, los de tu mascota, los papeles del auto o tus recuerdos. Acércala a un celular y listo. No hay
             que instalar nada.
           </p>
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
