@@ -168,6 +168,48 @@
   }
 }
 
+/* ── Colores de estado tipo semáforo (panel de administración) ──
+   Solo dependen de claro/oscuro. Texto con contraste AA sobre su fondo;
+   el punto de color refuerza, pero el estado siempre va escrito. */
+:root {
+  --st-ok-fg: #166534;
+  --st-ok-bg: #dcfce7;
+  --st-ok-dot: #16a34a;
+  --st-warn-fg: #854d0e;
+  --st-warn-bg: #fef3c7;
+  --st-warn-dot: #eab308;
+  --st-stop-fg: #991b1b;
+  --st-stop-bg: #fee2e2;
+  --st-stop-dot: #dc2626;
+  --st-off-dot: #9ca3af;
+}
+:root[data-mode="d"] {
+  --st-ok-fg: #86efac;
+  --st-ok-bg: rgb(34 197 94 / 0.16);
+  --st-ok-dot: #22c55e;
+  --st-warn-fg: #fde047;
+  --st-warn-bg: rgb(234 179 8 / 0.16);
+  --st-warn-dot: #facc15;
+  --st-stop-fg: #fca5a5;
+  --st-stop-bg: rgb(239 68 68 / 0.18);
+  --st-stop-dot: #ef4444;
+  --st-off-dot: #6b7280;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    --st-ok-fg: #86efac;
+    --st-ok-bg: rgb(34 197 94 / 0.16);
+    --st-ok-dot: #22c55e;
+    --st-warn-fg: #fde047;
+    --st-warn-bg: rgb(234 179 8 / 0.16);
+    --st-warn-dot: #facc15;
+    --st-stop-fg: #fca5a5;
+    --st-stop-bg: rgb(239 68 68 / 0.18);
+    --st-stop-dot: #ef4444;
+    --st-off-dot: #6b7280;
+  }
+}
+
 /* Transición suave al cambiar de tema (las partículas leen el color nuevo al instante). */
 :root {
   transition:
@@ -411,5 +453,23 @@ details.faq summary::-webkit-details-marker {
     background: #131314;
     color: #e3e3e3;
     border-color: #8e918f;
+  }
+}
+
+/* -------------------------------------------------------------------
+   Impresión (hoja de códigos QR del panel): papel blanco, sin fondo
+   animado ni partículas, solo lo marcado para imprimir.
+   ------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #0a0a0a !important;
+  }
+  canvas {
+    display: none !important;
   }
 }

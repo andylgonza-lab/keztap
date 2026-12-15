@@ -20,7 +20,7 @@ const raiz = process.cwd();
 const paso = process.argv[2];
 
 /** Rutas que necesitan servidor y no existen en la vitrina. */
-const rutasConServidor = ["src/app/(cuenta)", "src/app/auth", "src/app/c", "src/proxy.ts"];
+const rutasConServidor = ["src/app/(cuenta)", "src/app/(admin)", "src/app/auth", "src/app/c", "src/proxy.ts"];
 
 /** Rutas de metadata que con `output: "export"` deben declararse fijas. */
 const rutasMetadata = ["src/app/opengraph-image.tsx", "src/app/sitemap.ts", "src/app/robots.ts"];

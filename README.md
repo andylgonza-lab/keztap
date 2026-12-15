@@ -46,7 +46,7 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0009), y luego `supabase/seed.sql`.
+     `supabase/migrations/` **en orden** (0001 → 0010), y luego `supabase/seed.sql`.
 4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -93,12 +93,27 @@ Para quien no tiene Google: entra con un código que le llega al correo (sin con
    Antes de vender, configura un servidor de correo propio (**Authentication → SMTP Settings**,
    por ejemplo Resend o Brevo).
 
+## Panel de administración (`/admin`)
+
+1. Entra al sitio con tu cuenta de Google (así tu cuenta existe en Supabase).
+2. En el **SQL Editor** ejecuta `supabase/dev/hacerme_admin.sql`, cambiando el correo por el tuyo.
+3. Abre `http://localhost:3000/admin`. Quien no esté en la lista de administradores ve "página no encontrada".
+
+Desde el panel:
+- **Crear lote:** genera los enlaces de los chips y los códigos del empaque (hasta 100 por lote).
+  Los códigos se muestran **una sola vez**: descarga la planilla o imprime la hoja con QR en ese momento.
+- **Tarjetas:** inventario con colores tipo semáforo, filtros, pausar/reactivar y código nuevo.
+- **Ventas:** registra ventas hechas por WhatsApp o en persona y asígnales tarjetas.
+
+Los enlaces de los chips usan `https://keztap.cl`. Para pruebas antes de tener el dominio, define
+`NEXT_PUBLIC_CHIP_BASE_URL` en `.env.local` (por ejemplo, la dirección temporal del hosting).
+
 ### Probar con una tarjeta de prueba
 
 En el **SQL Editor** ejecuta `supabase/dev/crear_tarjeta_prueba.sql`. Te devuelve un `enlace`
 (lo que iría grabado en la tarjeta) y un `codigo` (lo que iría impreso en el empaque).
 Abre el enlace, toca **Dejarla lista**, entra con tu correo y escribe el código.
-(En la Etapa 3 el panel de administración generará tarjetas por lotes.)
+(O crea un lote desde el panel de administración.)
 
 ## Estructura
 
@@ -107,9 +122,10 @@ src/
   app/            Rutas. La carpeta entre paréntesis no cambia la URL.
                   (sitio)/  páginas públicas del negocio, con header, footer y botones flotantes
                   (cuenta)/ /ingresar y /mi-espacio ("tu espacio" del cliente)
+                  (admin)/  /admin: panel de administración (lotes, tarjetas, ventas)
                   c/[slug]/ página pública de cada tarjeta
                   auth/     enlace del correo de ingreso
-  proxy.ts        Renueva la sesión y protege /mi-espacio
+  proxy.ts        Renueva la sesión y protege /mi-espacio y /admin
   components/     Componentes (landing, layout, mockups, perfiles, theme, UI)
   config/         brand.ts (marca y WhatsApp), design-tokens.ts (colores), products.ts (catálogo y precios)
   content/        Textos: FAQ y datos ficticios de las demos
@@ -117,8 +133,7 @@ src/
 supabase/
   migrations/     Esquema de base de datos con RLS
   seed.sql        Productos y versiones legales iniciales
-  dev/            Scripts SOLO para pruebas (crear una tarjeta de prueba)
-  dev/            Scripts SOLO para pruebas (crear una tarjeta de prueba)
+  dev/            Scripts de apoyo: tarjeta de prueba y hacerme administrador
 ```
 
 ## Colores y temas

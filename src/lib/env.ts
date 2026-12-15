@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { brand } from "@/config/brand";
 
 /**
  * Variables de entorno públicas (llegan al navegador).
@@ -47,4 +48,21 @@ export function avatarPublicUrl(path: string | null | undefined): string | null 
   if (!path) return null;
   const { url } = getSupabasePublicEnv();
   return `${url}/storage/v1/object/public/avatars/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/**
+ * Dirección base que se graba en los chips y en los códigos QR.
+ * Por defecto el dominio de la marca (https://keztap.cl). Para probar
+ * antes de tener el dominio, se puede cambiar con NEXT_PUBLIC_CHIP_BASE_URL.
+ * Los chips guardan solo el slug: esta base se puede cambiar después,
+ * pero los chips ya grabados conservan la dirección con que se grabaron.
+ */
+export function getChipBaseUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_CHIP_BASE_URL || `https://${brand.domain}`;
+  return raw.replace(/\/+$/, "");
+}
+
+/** Dirección de un chip. `origen` marca si la visita vino del chip o del QR. */
+export function chipUrl(slug: string, origen?: "nfc" | "qr"): string {
+  return `${getChipBaseUrl()}/c/${slug}${origen ? `?o=${origen}` : ""}`;
 }

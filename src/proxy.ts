@@ -6,7 +6,7 @@ import { SLUG_PATTERN } from "@/lib/slug";
 /**
  * Proxy (antes "middleware"): corre antes de cada página de la cuenta.
  *   1. Renueva la sesión de Supabase (cookies) si está por vencer.
- *   2. Si no hay sesión y se pide /mi-espacio, manda a /ingresar.
+ *   2. Si no hay sesión y se pide /mi-espacio o /admin, manda a /ingresar.
  *   3. Si ya hay sesión y se abre /ingresar, manda a /mi-espacio.
  *
  * Es solo un control "optimista": cada página y cada acción vuelve a
@@ -47,7 +47,7 @@ export async function proxy(request: NextRequest) {
   // Importante: no poner código entre createServerClient y getClaims().
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
-  if (!signedIn && pathname.startsWith("/mi-espacio")) {
+  if (!signedIn && (pathname.startsWith("/mi-espacio") || pathname === "/admin" || pathname.startsWith("/admin/"))) {
     const to = request.nextUrl.clone();
     to.pathname = "/ingresar";
     to.search = `?next=${encodeURIComponent(pathname + search)}`;
@@ -69,6 +69,6 @@ function withCookies(redirect: NextResponse, from: NextResponse) {
 }
 
 export const config = {
-  // Solo las páginas de la cuenta y /c/: la landing no lo necesita.
-  matcher: ["/mi-espacio/:path*", "/ingresar", "/auth/:path*", "/c/:path*"],
+  // Solo las páginas de la cuenta, el panel y /c/: la landing no lo necesita.
+  matcher: ["/mi-espacio/:path*", "/admin/:path*", "/ingresar", "/auth/:path*", "/c/:path*"],
 };

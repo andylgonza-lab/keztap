@@ -1,4 +1,4 @@
-import { ExternalLink, LogOut, Pencil, Sparkles } from "lucide-react";
+import { ExternalLink, LayoutDashboard, LogOut, Pencil, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -38,7 +38,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 
   if (!(await hasAccountConsents(supabase, user.id))) return <AcceptTerms />;
 
-  const [{ data: tags, error }, { data: cards }] = await Promise.all([
+  const [{ data: tags, error }, { data: cards }, { data: esAdmin }] = await Promise.all([
     supabase
       .from("tags")
       .select("id, slug, tipo, estado, activada_at")
@@ -46,6 +46,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
       .order("activada_at", { ascending: false })
       .returns<TagRow[]>(),
     supabase.from("card_profiles").select("tag_id, nombre, publicado").eq("owner_id", user.id),
+    supabase.rpc("soy_admin"),
   ]);
 
   if (error) {
@@ -71,11 +72,18 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
             {hasTags ? "Este es tu espacio. Desde aquí cuidas lo que muestran tus tarjetas." : `Te damos la bienvenida a ${brand.name}.`}
           </p>
         </div>
-        <form action={salir}>
-          <button type="submit" className={buttonClasses("ghost", "md", "px-3")}>
-            <LogOut className="h-4 w-4" aria-hidden="true" /> Salir
-          </button>
-        </form>
+        <div className="flex flex-wrap items-center gap-1">
+          {esAdmin === true && (
+            <Link href="/admin" className={buttonClasses("ghost", "md", "px-3")}>
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Administración
+            </Link>
+          )}
+          <form action={salir}>
+            <button type="submit" className={buttonClasses("ghost", "md", "px-3")}>
+              <LogOut className="h-4 w-4" aria-hidden="true" /> Salir
+            </button>
+          </form>
+        </div>
       </div>
 
       {sp.lista === "1" && (
