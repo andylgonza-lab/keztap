@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { useActionState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
+import { cambiarBusquedaMascota } from "../../mascota/[id]/actions";
 import { cambiarBusqueda, type BusquedaState } from "./actions";
 
 type Props = {
@@ -12,14 +13,33 @@ type Props = {
   buscandoDesde: string | null;
   /** Versión chica, dentro de la tarjeta de tu espacio. */
   compact?: boolean;
+  /** Pulsera SOS (persona) o placa de mascota. */
+  tipo?: "sos" | "mascota";
 };
+
+const textos = {
+  sos: {
+    aviso: "“Su familia está buscando a esta persona. Por favor, llama ahora”",
+    mostrar: "“Mostrar mi pulsera”",
+    objeto: "la pulsera",
+  },
+  mascota: {
+    aviso: "“¡Me perdí! Mi familia me está buscando. Por favor, avísales ahora”",
+    mostrar: "“Mostrar la placa”",
+    objeto: "la placa",
+  },
+} as const;
 
 /**
  * Modo búsqueda: la familia avisa que la persona está perdida.
  * Distinto de "reportar como perdida", que es perder la pulsera y oculta los datos.
  */
-export function BusquedaPanel({ tagId, publicado, buscandoDesde, compact = false }: Props) {
-  const [state, action, pending] = useActionState<BusquedaState, FormData>(cambiarBusqueda, {});
+export function BusquedaPanel({ tagId, publicado, buscandoDesde, compact = false, tipo = "sos" }: Props) {
+  const [state, action, pending] = useActionState<BusquedaState, FormData>(
+    tipo === "mascota" ? cambiarBusquedaMascota : cambiarBusqueda,
+    {},
+  );
+  const t = textos[tipo];
   const activo = buscandoDesde !== null;
 
   return (
@@ -34,12 +54,11 @@ export function BusquedaPanel({ tagId, publicado, buscandoDesde, compact = false
 
       {activo ? (
         <p className="mt-1 text-sm">
-          Desde el {buscandoDesde}. Quien acerque su celular a la pulsera verá un aviso en rojo pidiéndole que llame de inmediato.
+          Desde el {buscandoDesde}. Quien acerque su celular a {t.objeto} verá un aviso en rojo pidiéndole que llame de inmediato.
         </p>
       ) : (
         <p className="mt-1 text-sm text-text-muted">
-          Activa el modo búsqueda y su página mostrará un aviso en rojo: “Su familia está buscando a esta persona. Por favor, llama
-          ahora”. Apágalo cuando aparezca.
+          Activa el modo búsqueda y su página mostrará un aviso en rojo: {t.aviso}. Apágalo cuando aparezca.
         </p>
       )}
 
@@ -52,8 +71,8 @@ export function BusquedaPanel({ tagId, publicado, buscandoDesde, compact = false
       {!activo && !publicado ? (
         <p className="mt-3 text-sm font-medium">
           {compact
-            ? "Para usarlo, entra a “Editar mis datos”, marca “Mostrar mi pulsera” y guarda."
-            : "Primero marca “Mostrar mi pulsera” más abajo y guarda."}
+            ? `Para usarlo, entra a “Editar mis datos”, marca ${t.mostrar} y guarda.`
+            : `Primero marca ${t.mostrar} más abajo y guarda.`}
         </p>
       ) : (
         <form

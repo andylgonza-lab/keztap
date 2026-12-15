@@ -41,7 +41,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 
   if (!(await hasAccountConsents(supabase, user.id))) return <AcceptTerms />;
 
-  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: esAdmin }] = await Promise.all([
+  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: mascotas }, { data: esAdmin }] = await Promise.all([
     supabase
       .from("tags")
       .select("id, slug, tipo, estado, activada_at")
@@ -50,6 +50,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
       .returns<TagRow[]>(),
     supabase.from("card_profiles").select("tag_id, nombre, publicado").eq("owner_id", user.id),
     supabase.from("sos_profiles").select("tag_id, nombre, publicado, buscando_desde").eq("owner_id", user.id),
+    supabase.from("pet_profiles").select("tag_id, nombre, publicado, buscando_desde").eq("owner_id", user.id),
     supabase.rpc("soy_admin"),
   ]);
 
@@ -59,7 +60,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
   }
 
   const visits = await countRecentVisits(supabase, (tags ?? []).map((t) => t.id));
-  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? [])].map((c) => [c.tag_id as string, c]));
+  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? []), ...(mascotas ?? [])].map((c) => [c.tag_id as string, c]));
   const firstName =
     (cards ?? []).map((c) => String(c.nombre).split(/\s+/)[0]).find(Boolean) ?? user.name?.split(/\s+/)[0];
   const hasTags = (tags ?? []).length > 0;
@@ -156,7 +157,14 @@ function TagCard({
 }) {
   const color = productColors[tag.tipo];
   const lost = tag.estado === "perdida";
-  const editHref = tag.tipo === "presentacion" ? `/mi-espacio/tarjeta/${tag.id}` : tag.tipo === "sos" ? `/mi-espacio/sos/${tag.id}` : null;
+  const editHref =
+    tag.tipo === "presentacion"
+      ? `/mi-espacio/tarjeta/${tag.id}`
+      : tag.tipo === "sos"
+        ? `/mi-espacio/sos/${tag.id}`
+        : tag.tipo === "mascota"
+          ? `/mi-espacio/mascota/${tag.id}`
+          : null;
   const editable = editHref !== null && tag.estado !== "suspendida";
 
   return (
@@ -181,9 +189,10 @@ function TagCard({
         </span>
       </div>
 
-      {tag.tipo === "sos" && card && tag.estado === "activa" && (
+      {(tag.tipo === "sos" || tag.tipo === "mascota") && card && tag.estado === "activa" && (
         <BusquedaPanel
           compact
+          tipo={tag.tipo === "mascota" ? "mascota" : "sos"}
           tagId={tag.id}
           publicado={card.publicado === true}
           buscandoDesde={typeof card.buscando_desde === "string" ? fechaHora.format(new Date(card.buscando_desde)) : null}

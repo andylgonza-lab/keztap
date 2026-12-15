@@ -8,6 +8,7 @@ export const tagTipoLabel: Record<ProductKind, string> = {
   sos: "Pulsera SOS",
   conductor: "Tarjeta de conductor",
   recuerdo: "Recuerdos",
+  mascota: "Placa para mascotas",
 };
 
 export const tagEstadoLabel: Record<TagEstado, string> = {

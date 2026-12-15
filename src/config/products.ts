@@ -65,6 +65,22 @@ export const products: Product[] = [
     imagePosition: "50% 45%",
   },
   {
+    kind: "mascota",
+    slug: "placa-mascota",
+    name: "Placa para mascotas",
+    short: "Para que vuelva a casa.",
+    description:
+      "Si tu mascota se pierde, quien la encuentre acerca su celular a la placa y ve su nombre, su foto y a quién llamar. Puede escribirte por WhatsApp y contarte dónde está. La placa no tiene GPS.",
+    price: null,
+    formats: ["Placa para el collar", "Llavero"],
+    features: [
+      "Su foto, su nombre y cómo cuidarla",
+      "Te llaman o te escriben con un toque",
+      "Modo búsqueda si se pierde",
+    ],
+    image: null,
+  },
+  {
     kind: "conductor",
     slug: "pack-driver",
     name: "Tarjeta de conductor",

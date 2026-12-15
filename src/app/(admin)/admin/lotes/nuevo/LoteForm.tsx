@@ -10,7 +10,7 @@ import { formatActivationCode } from "@/lib/activation-code";
 import { tagTipoLabel } from "@/lib/tags";
 import { crearLote, type LoteItem, type LoteState } from "./actions";
 
-const tipos: ProductKind[] = ["presentacion", "sos", "conductor", "recuerdo"];
+const tipos: ProductKind[] = ["presentacion", "sos", "mascota", "conductor", "recuerdo"];
 
 export function LoteForm({ today }: { today: string }) {
   const [state, action, pending] = useActionState<LoteState, FormData>(crearLote, {});

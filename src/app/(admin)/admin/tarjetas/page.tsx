@@ -16,7 +16,7 @@ import { TagActions } from "./TagActions";
 export const metadata: Metadata = { title: "Tarjetas" };
 
 const POR_PAGINA = 50;
-const tipos: ProductKind[] = ["presentacion", "sos", "conductor", "recuerdo"];
+const tipos: ProductKind[] = ["presentacion", "sos", "mascota", "conductor", "recuerdo"];
 const estados: TagEstado[] = ["inventario", "vendido", "activa", "suspendida", "perdida"];
 
 type Row = {

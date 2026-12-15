@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/demo/tarjeta", priority: 0.6, changeFrequency: "monthly" },
     { path: "/demo/sos", priority: 0.6, changeFrequency: "monthly" },
+    { path: "/demo/mascota", priority: 0.6, changeFrequency: "monthly" },
     { path: "/privacidad", priority: 0.3, changeFrequency: "yearly" },
     { path: "/terminos", priority: 0.3, changeFrequency: "yearly" },
     { path: "/consentimiento", priority: 0.3, changeFrequency: "yearly" },

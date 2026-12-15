@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { useId, useState, type KeyboardEvent } from "react";
 import { PhoneFrame } from "@/components/mockups/PhoneFrame";
 import { CardProfileView } from "@/components/profile/CardProfileView";
+import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -20,6 +21,12 @@ const tabs = [
     label: "Pulsera SOS",
     href: "/demo/sos",
     text: "Esto ve quien te ayuda en una emergencia. Solo aparece lo que tú elegiste mostrar, y puede llamar a los tuyos con un toque.",
+  },
+  {
+    key: "mascota",
+    label: "Mascota",
+    href: "/demo/mascota",
+    text: "Esto ve quien encuentra a tu mascota. Sabe cómo se llama, cómo tratarla y puede escribirte por WhatsApp con su ubicación.",
   },
 ] as const;
 
@@ -93,7 +100,13 @@ export function LiveDemo() {
               transition={{ duration: 0.25 }}
               aria-hidden="true"
             >
-              {active === "tarjeta" ? <CardProfileView compact /> : <SosProfileView compact />}
+              {active === "tarjeta" ? (
+                <CardProfileView compact />
+              ) : active === "sos" ? (
+                <SosProfileView compact />
+              ) : (
+                <PetProfileView compact />
+              )}
             </m.div>
           </AnimatePresence>
         </PhoneFrame>

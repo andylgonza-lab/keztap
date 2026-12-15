@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Car, Heart, LifeBuoy, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, Car, Heart, LifeBuoy, PawPrint, Users, type LucideIcon } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { productColors } from "@/config/design-tokens";
 
@@ -42,6 +42,13 @@ const nodes: CircleNode[] = [
     phrase: "Si no puedes hablar, tu pulsera cuenta lo importante por ti.",
     icon: LifeBuoy,
     color: productColors.sos,
+  },
+  {
+    key: "mascota",
+    label: "Tu mascota",
+    phrase: "Si se pierde, quien la encuentre sabrá a quién llamar para que vuelva a casa.",
+    icon: PawPrint,
+    color: productColors.mascota,
   },
   {
     key: "auto",

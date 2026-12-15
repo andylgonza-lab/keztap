@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { HeroPhone } from "./HeroPhone";
 
 const stats = [
-  { value: 4, label: "formas de llevar lo importante" },
+  { value: 5, label: "formas de llevar lo importante" },
   { value: 0, label: "apps que instalar" },
   { value: 0, label: "pilas que cambiar" },
   { value: 1, label: "toque y listo" },

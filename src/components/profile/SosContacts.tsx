@@ -17,12 +17,17 @@ export function SosContacts({
   contactos,
   nombre,
   alerta = false,
+  objeto = "pulsera",
 }: {
   contactos: SosData["contactos"];
   nombre?: string;
   /** true si la familia la está buscando (rojo); si no, tono de calma. */
   alerta?: boolean;
+  /** pulsera SOS (verde azulado) o placa de mascota (violeta). */
+  objeto?: "pulsera" | "placa";
 }) {
+  const calma = objeto === "placa" ? "border-mascota/40 bg-mascota/10" : "border-calma/40 bg-calma/10";
+  const boton = alerta ? "bg-danger" : objeto === "placa" ? "bg-mascota" : "bg-calma";
   const [estado, setEstado] = useState<Estado>("nada");
   const [mapa, setMapa] = useState<string | null>(null);
 
@@ -45,7 +50,9 @@ export function SosContacts({
 
   const mensaje = (contacto: string) =>
     [
-      `Hola ${contacto}, encontré a ${nombre ?? "una persona"} y vi tu número en su pulsera ${brand.name}.`,
+      objeto === "placa"
+        ? `Hola ${contacto}, encontré a ${nombre ?? "tu mascota"} y vi tu número en su placa ${brand.name}.`
+        : `Hola ${contacto}, encontré a ${nombre ?? "una persona"} y vi tu número en su pulsera ${brand.name}.`,
       mapa ? `Estoy aquí: ${mapa}` : null,
     ]
       .filter(Boolean)
@@ -57,7 +64,7 @@ export function SosContacts({
         {contactos.map((c) => {
           const d = phoneDigits(c.telefono);
           return (
-            <li key={`${c.nombre}-${d}`} className={`rounded-2xl border p-3 ${alerta ? "border-danger/40 bg-danger/10" : "border-calma/40 bg-calma/10"}`}>
+            <li key={`${c.nombre}-${d}`} className={`rounded-2xl border p-3 ${alerta ? "border-danger/40 bg-danger/10" : calma}`}>
               <p className="text-sm">
                 <span className="font-semibold">{c.nombre}</span>
                 {c.relacion && <span className="text-text-muted"> · {c.relacion}</span>}
@@ -66,7 +73,7 @@ export function SosContacts({
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <a
                   href={`tel:+${d}`}
-                  className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl ${alerta ? "bg-danger" : "bg-calma"} font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc`}
+                  className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl ${boton} font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc`}
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" /> Llamar
                   <span className="sr-only">a {c.nombre}</span>
@@ -106,7 +113,7 @@ export function SosContacts({
             <p className="mt-1 text-text-muted" role={estado === "error" ? "alert" : undefined}>
               {estado === "error"
                 ? "No pudimos obtener tu ubicación. Puedes escribirla en el mensaje."
-                : "La pulsera no tiene GPS. Si quieres, tu celular puede contar dónde estás. No la guardamos."}
+                : `La ${objeto} no tiene GPS. Si quieres, tu celular puede contar dónde estás. No la guardamos.`}
             </p>
           </>
         )}

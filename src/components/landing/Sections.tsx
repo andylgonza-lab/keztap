@@ -2,7 +2,22 @@
  * Secciones de la landing que no necesitan JavaScript propio
  * (se renderizan en el servidor; solo usan <Reveal> para aparecer).
  */
-import { Briefcase, Car, Check, EyeOff, Gift, Heart, KeyRound, Lock, MessageCircle, Trash2, UserPlus, UserRound, Users } from "lucide-react";
+import {
+  Briefcase,
+  Car,
+  Check,
+  EyeOff,
+  Gift,
+  Heart,
+  KeyRound,
+  Lock,
+  MessageCircle,
+  PawPrint,
+  Trash2,
+  UserPlus,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -105,6 +120,12 @@ const useCases: { kind: ProductKind; icon: typeof Users; title: string; text: st
     icon: Heart,
     title: "Cuando quieres guardar una voz",
     text: "Quieres guardar la voz de tu abuela. Un audio, unas fotos, los saludos de cumpleaños. Quedan guardados y a mano para tu familia.",
+  },
+  {
+    kind: "mascota",
+    icon: PawPrint,
+    title: "Cuando tu perro se escapa",
+    text: "Tu perro se arranca por la reja. Un vecino lo encuentra, acerca su celular a la placa y te escribe por WhatsApp con su ubicación. Esa misma tarde vuelve a casa.",
   },
   {
     kind: "sos",
@@ -262,6 +283,7 @@ const promos = [
 const planIncludes: Record<ProductKind, string[]> = {
   presentacion: ["Tu tarjeta, lista para acercar", "Tu página, que cambias cuando quieras", "Botón para guardarte en contactos"],
   sos: ["Tu pulsera de silicona", "Tú eliges qué datos se ven", "Tus contactos de emergencia"],
+  mascota: ["La placa para su collar", "Su foto, su nombre y a quién llamar", "Modo búsqueda si se pierde"],
   conductor: ["Tu tarjeta para el auto", "Documentos protegidos con tu clave", "Fechas de vencimiento a la vista"],
   recuerdo: ["Llavero, tarjeta o sticker", "Solo para ti, con clave o para todos", "Plan mensual por definir"],
 };
@@ -277,7 +299,7 @@ export function Pricing({ products }: { products: Product[] }) {
           title="Sabes cuánto pagas desde el principio"
           description="Precios en pesos chilenos. Por ahora te la entregamos en mano y coordinamos el pago contigo por WhatsApp."
         />
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p, i) => {
             const color = productColors[p.kind];
             return (

@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   if (esAdmin !== true) return new Response("No encontrado", { status: 404 });
 
   const sp = request.nextUrl.searchParams;
-  const tipos = ["presentacion", "sos", "conductor", "recuerdo"];
+  const tipos = ["presentacion", "sos", "mascota", "conductor", "recuerdo"];
   const estados = ["inventario", "vendido", "activa", "suspendida", "perdida"];
   const tipo = tipos.includes(sp.get("tipo") ?? "") ? sp.get("tipo") : null;
   const estado = estados.includes(sp.get("estado") ?? "") ? sp.get("estado") : null;

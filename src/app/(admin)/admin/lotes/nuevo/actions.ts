@@ -18,7 +18,7 @@ export type LoteState = {
 };
 
 const schema = z.object({
-  tipo: z.enum(["presentacion", "sos", "conductor", "recuerdo"], { error: "Elige qué tipo de tarjeta vas a crear." }),
+  tipo: z.enum(["presentacion", "sos", "mascota", "conductor", "recuerdo"], { error: "Elige qué tipo de tarjeta vas a crear." }),
   cantidad: z.coerce
     .number({ error: "Escribe cuántas quieres crear." })
     .int("Escribe un número entero.")

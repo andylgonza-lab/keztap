@@ -34,7 +34,7 @@ type Resumen = {
 
 type Lote = { lote: string | null; tipo: ProductKind; cantidad: number; sin_dejar_lista: number; funcionando: number; creado_at: string };
 
-const tipos: ProductKind[] = ["presentacion", "sos", "conductor", "recuerdo"];
+const tipos: ProductKind[] = ["presentacion", "sos", "mascota", "conductor", "recuerdo"];
 const estados: TagEstado[] = ["inventario", "vendido", "activa", "suspendida", "perdida"];
 
 async function Resumen() {

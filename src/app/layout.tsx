@@ -63,7 +63,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: el script cambia data-pal/data-mode antes de que React hidrate.
-    <html lang="es-CL" className={sora.variable} suppressHydrationWarning>
+    <html lang="es-CL" className={sora.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

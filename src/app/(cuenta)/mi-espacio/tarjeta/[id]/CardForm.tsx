@@ -8,6 +8,7 @@ import { Field, inputClasses, Notice } from "@/components/ui/Field";
 import type { CardFormValues } from "@/lib/card-schema";
 import { initials } from "@/lib/card";
 import { socialNetworks } from "@/lib/social";
+import { achicarFotoDelInput } from "@/lib/achicar-foto";
 import { guardarTarjeta, type CardFormState } from "./actions";
 
 type Props = {
@@ -28,6 +29,8 @@ export function CardForm({ tagId, slug, initial, avatarUrl, avatarBase, isNew }:
   const statusRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
+  const [achicando, setAchicando] = useState(false);
+  const [fotoError, setFotoError] = useState<string | null>(null);
   const savedAvatar =
     state.avatarPath !== undefined
       ? state.avatarPath && avatarBase
@@ -97,9 +100,17 @@ export function CardForm({ tagId, slug, initial, avatarUrl, avatarBase, isNew }:
                 name="foto"
                 accept="image/jpeg,image/png,image/webp"
                 className="sr-only"
-                aria-describedby={e.foto ? "foto-error" : "foto-ayuda"}
-                onChange={(ev) => {
-                  const f = ev.target.files?.[0];
+                aria-describedby={fotoError || e.foto ? "foto-error" : "foto-ayuda"}
+                onChange={async (ev) => {
+                  const input = ev.currentTarget;
+                  const habia = Boolean(input.files?.length);
+                  setFotoError(null);
+                  setAchicando(true);
+                  const f = await achicarFotoDelInput(input);
+                  setAchicando(false);
+                  if (!f && habia) {
+                    setFotoError("No pudimos usar esa foto. Prueba con otra en JPG, PNG o WebP.");
+                  }
                   setPreview(f ? URL.createObjectURL(f) : null);
                   if (f) setRemovePhoto(false);
                 }}
@@ -121,11 +132,11 @@ export function CardForm({ tagId, slug, initial, avatarUrl, avatarBase, isNew }:
               </label>
             )}
             <p id="foto-ayuda" className="text-sm text-text-muted">
-              Opcional. JPG, PNG o WebP de hasta 2 MB.
+              Opcional. Puedes subirla directo desde tu celular: la achicamos por ti.
             </p>
-            {e.foto && (
+            {(fotoError || e.foto) && (
               <p id="foto-error" className="text-sm font-medium text-danger-text">
-                {e.foto}
+                {fotoError ?? e.foto}
               </p>
             )}
           </div>
@@ -198,7 +209,7 @@ export function CardForm({ tagId, slug, initial, avatarUrl, avatarBase, isNew }:
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={buttonClasses("cta", "lg")}>
+        <button type="submit" disabled={pending || achicando} className={buttonClasses("cta", "lg")}>
           {pending ? "Guardando…" : "Guardar"}
         </button>
         <a href={`/c/${slug}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("ghost", "md")}>

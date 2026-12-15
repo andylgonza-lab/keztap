@@ -46,7 +46,8 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0011), y luego `supabase/seed.sql`.
+     `supabase/migrations/` **en orden** (0001 → 0013), y luego `supabase/seed.sql`.
+     Ojo: el 0012 (agrega el tipo "mascota") se ejecuta **solo**, y recién después el 0013.
 4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -127,6 +128,15 @@ Al dejar lista una pulsera SOS, la persona llega a su editor (`/mi-espacio/sos/[
   muestra un aviso rojo, el borde de la pantalla late lento (fijo con "reducir movimiento") y un botón
   grande para llamar al primer contacto. Sin modo búsqueda, la página usa un verde azulado de calma.
 - **Reportar como perdida** es otra cosa: perdiste la pulsera, y la página deja de mostrar datos.
+
+## Placa para mascotas
+
+Al dejar lista una placa, la persona llega a su editor (`/mi-espacio/mascota/[id]`): foto, nombre,
+especie, raza, señas, comuna o sector (nunca la dirección), cuidados, salud, si tiene microchip
+(sin el número), recompensa (sin monto) y contactos. No pide consentimiento de salud: no son datos
+personales de salud. La página pública habla en primera persona ("¡Hola! Me llamo Toby"), en violeta,
+y tiene el mismo **modo búsqueda** que la pulsera SOS. La placa entra al catálogo sin precio
+("Próximamente"): ponle precio en Supabase (Table Editor → products → `placa-mascota`).
 
 ## Estructura
 

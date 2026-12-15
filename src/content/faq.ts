@@ -30,6 +30,10 @@ export const faqs: { q: string; a: string }[] = [
     a: "No. No tiene GPS. Solo permite que quien te encuentre sepa a quién llamar.",
   },
   {
+    q: "¿La placa de mi mascota dice dónde está?",
+    a: "No, tampoco tiene GPS. Pero quien la encuentre puede escribirte por WhatsApp con un toque y, si quiere, mandarte su ubicación desde su celular. Nunca mostramos tu dirección.",
+  },
+  {
     q: "¿Mis datos están seguros?",
     a: "Tú eliges qué se ve y los datos delicados van protegidos. El detalle está en nuestra política de privacidad, explicada en palabras simples.",
   },

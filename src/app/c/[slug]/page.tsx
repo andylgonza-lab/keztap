@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CardProfileView } from "@/components/profile/CardProfileView";
+import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
 import { ThemeMenu } from "@/components/theme/ThemeControls";
 import { buttonClasses } from "@/components/ui/Button";
@@ -18,6 +19,7 @@ import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { parseOrigen, recordScan } from "@/lib/scans";
 import { SLUG_PATTERN } from "@/lib/slug";
 import { getNetwork, type SocialLink } from "@/lib/social";
+import { especies, sexos, type PetData } from "@/lib/mascota";
 import { limpiarComoAyudar, type SosData } from "@/lib/sos";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -129,6 +131,7 @@ async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
   after(() => recordScan(slug, origen, ipHash));
 
   if (tipo === "sos") return <SosContent slug={slug} />;
+  if (tipo === "mascota") return <MascotaContent slug={slug} />;
 
   if (tipo !== "presentacion") {
     return (
@@ -215,6 +218,67 @@ async function SosContent({ slug }: { slug: string }) {
       </div>
     </>
   );
+}
+
+/** Placa de mascota: su ficha y a quién llamar. */
+async function MascotaContent({ slug }: { slug: string }) {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("perfil_publico_mascota", { p_slug: slug });
+  if (error) {
+    console.error("[c] mascota", error.code);
+    return <Unavailable />;
+  }
+  const p = (data ?? { lista: false }) as Record<string, unknown> & { lista?: boolean };
+  if (!p.lista) {
+    return (
+      <Message icon={<Clock className="h-6 w-6" />} title="Esta placa todavía no está lista">
+        Su familia aún no completa sus datos. Si encontraste a esta mascota, gracias por ayudar: vuelve a intentarlo más tarde.
+      </Message>
+    );
+  }
+  const str = (k: string) => (typeof p[k] === "string" ? (p[k] as string) : undefined);
+  const pet: PetData = {
+    nombre: str("nombre"),
+    especie: (especies as readonly string[]).includes(str("especie") ?? "") ? (str("especie") as PetData["especie"]) : undefined,
+    raza: str("raza"),
+    color: str("color"),
+    sexo: (sexos as readonly string[]).includes(str("sexo") ?? "") ? (str("sexo") as PetData["sexo"]) : undefined,
+    sector: str("sector"),
+    cuidados: str("cuidados"),
+    salud: str("salud"),
+    tiene_microchip: p.tiene_microchip === true,
+    recompensa: p.recompensa === true,
+    fotoUrl: avatarPublicUrl(str("foto_path")),
+    buscando_desde: str("buscando_desde"),
+    contactos: sanitizeContactos(p.contactos),
+  };
+
+  return (
+    <>
+      {/* Modo búsqueda: borde rojo de toda la pantalla (fuera de la tarjeta, ver SosContent). */}
+      {pet.buscando_desde && <div className="sos-borde-alerta pointer-events-none fixed inset-0 z-50" aria-hidden="true" />}
+      <div
+        className={`overflow-hidden rounded-[2rem] border bg-surface/80 backdrop-blur ${pet.buscando_desde ? "border-2 border-danger" : "border-border"}`}
+      >
+        <PetProfileView data={pet} live />
+      </div>
+    </>
+  );
+}
+
+/** Contactos con nombre y teléfono válidos (defensa extra). */
+function sanitizeContactos(value: unknown): PetData["contactos"] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (c): c is PetData["contactos"][number] =>
+        typeof c === "object" &&
+        c !== null &&
+        typeof c.nombre === "string" &&
+        typeof c.telefono === "string" &&
+        /^\+?[0-9 ]{8,16}$/.test(c.telefono),
+    )
+    .slice(0, 5);
 }
 
 /** Solo muestra redes conocidas con enlace https (defensa extra). */

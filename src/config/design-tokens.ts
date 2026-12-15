@@ -53,6 +53,8 @@ export const productColors = {
   sos: "#EF4444",
   conductor: "#F59E0B",
   recuerdo: "#3B82F6",
+  /** Violeta claro: texto ink encima con contraste AA. */
+  mascota: "#A78BFA",
 } as const;
 
 export type ProductKind = keyof typeof productColors;

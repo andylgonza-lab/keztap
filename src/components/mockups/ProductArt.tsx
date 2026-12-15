@@ -84,6 +84,23 @@ function Art({ kind, color }: { kind: ProductKind; color: string }) {
           <path d="M160 168v24M148 180h24" stroke={color} strokeWidth="6" strokeLinecap="round" />
         </g>
       );
+    case "mascota":
+      return (
+        <g>
+          {/* Collar y placa redonda con una huella */}
+          <path d="M40 70c40 34 200 34 240 0" fill="none" className="stroke-border" strokeWidth="16" strokeLinecap="round" />
+          <circle cx="160" cy="92" r="9" fill="none" className="stroke-text-muted" strokeWidth="5" />
+          <circle cx="160" cy="150" r="56" fill={color} />
+          <g fill={inkColor} opacity=".85">
+            <ellipse cx="160" cy="166" rx="20" ry="16" />
+            <ellipse cx="134" cy="140" rx="8" ry="10" />
+            <ellipse cx="150" cy="128" rx="8" ry="10" />
+            <ellipse cx="170" cy="128" rx="8" ry="10" />
+            <ellipse cx="186" cy="140" rx="8" ry="10" />
+          </g>
+          <Waves x={232} y={150} color={color} />
+        </g>
+      );
     case "conductor":
       return (
         <g>
