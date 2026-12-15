@@ -46,7 +46,7 @@ La landing **no necesita Supabase** para funcionar. Supabase se usa desde la Eta
      npx supabase db push
      ```
    - **A mano:** en el **SQL Editor** del panel de Supabase, pega y ejecuta cada archivo de
-     `supabase/migrations/` **en orden** (0001 → 0010), y luego `supabase/seed.sql`.
+     `supabase/migrations/` **en orden** (0001 → 0011), y luego `supabase/seed.sql`.
 4. Genera la sal para las visitas y pégala en `SCAN_IP_SALT` de `.env.local`:
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -114,6 +114,19 @@ En el **SQL Editor** ejecuta `supabase/dev/crear_tarjeta_prueba.sql`. Te devuelv
 (lo que iría grabado en la tarjeta) y un `codigo` (lo que iría impreso en el empaque).
 Abre el enlace, toca **Dejarla lista**, entra con tu correo y escribe el código.
 (O crea un lote desde el panel de administración.)
+
+## Pulsera SOS
+
+Al dejar lista una pulsera SOS, la persona llega a su editor (`/mi-espacio/sos/[id]`):
+- **Para quién es:** para mí, para alguien que cuido, o para un familiar con una condición especial
+  (alzhéimer, autismo, etc.). Esta última agrega la sección **"Cómo ayudarle"**.
+- **Datos de salud** solo con autorización expresa (Ley 21.719): la fecha la pone la base de datos,
+  se registra si la dio un representante, y al retirarla se borran los datos de salud.
+- Cada dato tiene su casilla **"Mostrar al escanear"**; la página pública nunca muestra la fecha de nacimiento.
+- **Modo búsqueda:** si la persona se pierde, la familia lo activa desde tu espacio. La página pública
+  muestra un aviso rojo, el borde de la pantalla late lento (fijo con "reducir movimiento") y un botón
+  grande para llamar al primer contacto. Sin modo búsqueda, la página usa un verde azulado de calma.
+- **Reportar como perdida** es otra cosa: perdiste la pulsera, y la página deja de mostrar datos.
 
 ## Estructura
 

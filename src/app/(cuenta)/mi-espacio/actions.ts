@@ -42,6 +42,7 @@ export async function activarTarjeta(_prev: ActivateState, formData: FormData): 
       const { data: tag } = await supabase.from("tags").select("id, tipo").eq("slug", slug).maybeSingle();
       revalidatePath("/mi-espacio");
       if (tag?.tipo === "presentacion") redirect(`/mi-espacio/tarjeta/${tag.id}?nueva=1`);
+      if (tag?.tipo === "sos") redirect(`/mi-espacio/sos/${tag.id}?nueva=1`);
       redirect("/mi-espacio?lista=1");
     }
     case "bloqueado":

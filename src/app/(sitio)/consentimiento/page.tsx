@@ -1,7 +1,7 @@
 import { legalVersions } from "@/config/legal";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { brand } from "@/config/brand";
+import { textoConsentimientoSos } from "@/lib/sos-consent";
 
 export const metadata: Metadata = {
   title: "Consentimiento para datos de salud",
@@ -22,18 +22,16 @@ export default function ConsentimientoPage() {
       </section>
       <section>
         <h2>Texto del consentimiento</h2>
-        <p className="rounded-2xl border border-border bg-surface p-5 text-text">
-          Autorizo a {brand.name} a almacenar los datos de salud que yo ingrese en mi perfil SOS y
-          a mostrar únicamente los que yo marque como visibles a cualquier persona que escanee mi
-          pulsera o su código QR, con el fin de facilitar mi atención en una emergencia. Entiendo
-          que puedo modificar qué datos se muestran y retirar este consentimiento en cualquier
-          momento, lo que implicará la eliminación de mis datos de salud.
-        </p>
+        <p>Si la pulsera es para ti:</p>
+        <p className="rounded-2xl border border-border bg-surface p-5 text-text">{textoConsentimientoSos("mi")}</p>
+        <p>Si la pulsera es para alguien a tu cuidado:</p>
+        <p className="rounded-2xl border border-border bg-surface p-5 text-text">{textoConsentimientoSos("otra")}</p>
       </section>
       <section>
         <h2>Cómo se registra</h2>
         <ul>
-          <li>Se guarda la fecha y hora en que aceptas, y la versión de este texto.</li>
+          <li>Se guarda la fecha y hora en que aceptas, la versión de este texto y si lo diste para ti o para alguien a tu cuidado.</li>
+          <li>Solo se muestran los datos que marcas como visibles. La fecha de nacimiento nunca se muestra: solo la edad, si la marcas.</li>
           <li>Sin consentimiento, el sistema no permite guardar datos de salud.</li>
           <li>Si lo retiras, tus datos de salud se borran y el perfil deja de mostrarse.</li>
         </ul>
@@ -41,9 +39,11 @@ export default function ConsentimientoPage() {
       <section>
         <h2>Menores de edad y personas a tu cuidado</h2>
         <p>
-          [Por definir: consentimiento otorgado por padres, madres, tutores o representantes
-          legales.]
+          Si la pulsera es para un niño, niña o adolescente, o para una persona que no puede dar su
+          autorización, la da su madre, padre, tutor o representante legal. Si es para un adulto que
+          sí puede decidir (por ejemplo, tu mamá o tu papá), necesitas contar con su autorización.
         </p>
+        <p>[Por revisar con asesoría legal antes de vender.]</p>
       </section>
     </LegalPage>
   );

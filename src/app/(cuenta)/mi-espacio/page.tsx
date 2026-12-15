@@ -13,6 +13,9 @@ import { createClient } from "@/lib/supabase/server";
 import { parseSlugInput, tagEstadoLabel, tagTipoLabel, type TagEstado } from "@/lib/tags";
 import { aceptarTerminos, cambiarEstadoTarjeta, salir } from "./actions";
 import { ActivateForm } from "./ActivateForm";
+import { BusquedaPanel } from "./sos/[id]/BusquedaPanel";
+
+const fechaHora = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", dateStyle: "long", timeStyle: "short" });
 
 export const metadata: Metadata = { title: "Tu espacio" };
 
@@ -38,7 +41,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
 
   if (!(await hasAccountConsents(supabase, user.id))) return <AcceptTerms />;
 
-  const [{ data: tags, error }, { data: cards }, { data: esAdmin }] = await Promise.all([
+  const [{ data: tags, error }, { data: cards }, { data: sosPerfiles }, { data: esAdmin }] = await Promise.all([
     supabase
       .from("tags")
       .select("id, slug, tipo, estado, activada_at")
@@ -46,6 +49,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
       .order("activada_at", { ascending: false })
       .returns<TagRow[]>(),
     supabase.from("card_profiles").select("tag_id, nombre, publicado").eq("owner_id", user.id),
+    supabase.from("sos_profiles").select("tag_id, nombre, publicado, buscando_desde").eq("owner_id", user.id),
     supabase.rpc("soy_admin"),
   ]);
 
@@ -55,7 +59,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
   }
 
   const visits = await countRecentVisits(supabase, (tags ?? []).map((t) => t.id));
-  const cardByTag = new Map((cards ?? []).map((c) => [c.tag_id as string, c]));
+  const cardByTag = new Map([...(cards ?? []), ...(sosPerfiles ?? [])].map((c) => [c.tag_id as string, c]));
   const firstName =
     (cards ?? []).map((c) => String(c.nombre).split(/\s+/)[0]).find(Boolean) ?? user.name?.split(/\s+/)[0];
   const hasTags = (tags ?? []).length > 0;
@@ -148,11 +152,12 @@ function TagCard({
 }: {
   tag: TagRow;
   visits: number;
-  card?: { nombre: unknown; publicado: unknown };
+  card?: { nombre: unknown; publicado: unknown; buscando_desde?: unknown };
 }) {
   const color = productColors[tag.tipo];
   const lost = tag.estado === "perdida";
-  const editable = tag.tipo === "presentacion" && tag.estado !== "suspendida";
+  const editHref = tag.tipo === "presentacion" ? `/mi-espacio/tarjeta/${tag.id}` : tag.tipo === "sos" ? `/mi-espacio/sos/${tag.id}` : null;
+  const editable = editHref !== null && tag.estado !== "suspendida";
 
   return (
     <li className="rounded-[1.5rem] border border-border bg-surface/80 p-5 backdrop-blur">
@@ -176,18 +181,27 @@ function TagCard({
         </span>
       </div>
 
+      {tag.tipo === "sos" && card && tag.estado === "activa" && (
+        <BusquedaPanel
+          compact
+          tagId={tag.id}
+          publicado={card.publicado === true}
+          buscandoDesde={typeof card.buscando_desde === "string" ? fechaHora.format(new Date(card.buscando_desde)) : null}
+        />
+      )}
+
       <p className="mt-4 text-sm text-text-muted">
         {visits === 1 ? "1 visita" : `${visits} visitas`} en los últimos 30 días
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {editable ? (
-          <Link href={`/mi-espacio/tarjeta/${tag.id}`} className={buttonClasses("secondary", "md")}>
+          <Link href={editHref!} className={buttonClasses("secondary", "md")}>
             <Pencil className="h-4 w-4" aria-hidden="true" />
             {card ? "Editar mis datos" : "Completar mis datos"}
           </Link>
         ) : (
-          tag.tipo !== "presentacion" && (
+          editHref === null && (
             <p className="rounded-full bg-surface-2 px-4 py-2.5 text-sm text-text-muted">
               Muy pronto podrás completar sus datos aquí.
             </p>

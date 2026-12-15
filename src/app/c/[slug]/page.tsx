@@ -6,8 +6,10 @@ import { after } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { CardProfileView } from "@/components/profile/CardProfileView";
+import { SosProfileView } from "@/components/profile/SosProfileView";
 import { ThemeMenu } from "@/components/theme/ThemeControls";
 import { buttonClasses } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Field";
 import { brand } from "@/config/brand";
 import type { ProductKind } from "@/config/design-tokens";
 import type { CardData } from "@/lib/card";
@@ -16,6 +18,7 @@ import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { parseOrigen, recordScan } from "@/lib/scans";
 import { SLUG_PATTERN } from "@/lib/slug";
 import { getNetwork, type SocialLink } from "@/lib/social";
+import { limpiarComoAyudar, type SosData } from "@/lib/sos";
 import { createPublicClient } from "@/lib/supabase/public";
 
 /**
@@ -125,6 +128,8 @@ async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
   const origen = parseOrigen(sp.o);
   after(() => recordScan(slug, origen, ipHash));
 
+  if (tipo === "sos") return <SosContent slug={slug} />;
+
   if (tipo !== "presentacion") {
     return (
       <Message icon={<Clock className="h-6 w-6" />} title="Muy pronto">
@@ -164,6 +169,51 @@ async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
     <div className="overflow-hidden rounded-[2rem] border border-border bg-surface/80 backdrop-blur">
       <CardProfileView card={card} live />
     </div>
+  );
+}
+
+/** Pulsera SOS: siempre muestra los números de emergencia, aunque falten datos. */
+async function SosContent({ slug }: { slug: string }) {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("perfil_publico_sos", { p_slug: slug });
+  if (error) {
+    console.error("[c] sos", error.code);
+    return <Unavailable />;
+  }
+  const p = (data ?? { lista: false }) as Partial<SosData> & {
+    lista?: boolean;
+  };
+  const contactos = Array.isArray(p.contactos)
+    ? p.contactos
+        .filter(
+          (c) => c && typeof c.nombre === "string" && typeof c.telefono === "string" && /^\+?[0-9 ]{8,16}$/.test(c.telefono),
+        )
+        .slice(0, 5)
+    : [];
+  const sos: SosData = {
+    ...p,
+    como_ayudar: limpiarComoAyudar(p.como_ayudar),
+    como_ayudar_texto: typeof p.como_ayudar_texto === "string" ? p.como_ayudar_texto : undefined,
+    buscando_desde: typeof p.buscando_desde === "string" ? p.buscando_desde : undefined,
+    contactos,
+  };
+
+  return (
+    <>
+      {/* Modo búsqueda: borde rojo de toda la pantalla que late lento (fijo con "reducir movimiento").
+          Va fuera de la tarjeta: su desenfoque encerraría un elemento "fixed". */}
+      {sos.buscando_desde && <div className="sos-borde-alerta pointer-events-none fixed inset-0 z-50" aria-hidden="true" />}
+      <div
+        className={`overflow-hidden rounded-[2rem] border bg-surface/80 backdrop-blur ${sos.buscando_desde ? "border-2 border-danger" : "border-border"}`}
+      >
+        {!p.lista && (
+          <div className="px-5 pt-6 sm:px-6">
+            <Notice>Esta pulsera todavía no tiene sus datos listos. Si es una emergencia, llama a uno de estos números.</Notice>
+          </div>
+        )}
+        <SosProfileView data={sos} live />
+      </div>
+    </>
   );
 }
 

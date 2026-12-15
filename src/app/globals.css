@@ -246,6 +246,8 @@
   --color-ink: #0a0a0a;
   /* Solo contexto de emergencia / SOS */
   --color-danger: #ef4444;
+  /* Pulsera SOS en calma (nadie la está buscando): verde azulado, con texto ink (AA) */
+  --color-calma: #14b8a6;
   /* Texto de error legible sobre el fondo del tema */
   --color-danger-text: var(--err);
 
@@ -313,6 +315,24 @@ body {
   @media (width >= 40rem) {
     padding-inline: 2rem;
   }
+}
+
+/*
+ * Pulsera SOS en modo búsqueda: borde rojo de la pantalla que late lento
+ * (un ciclo cada 2 s, muy por debajo de los 3 destellos por segundo que
+ * pueden afectar a personas con epilepsia). Con "reducir movimiento" queda
+ * fijo (la regla global corta la animación y vuelve al rojo pleno).
+ */
+@keyframes sos-latido {
+  50% {
+    opacity: 0.3;
+  }
+}
+@utility sos-borde-alerta {
+  box-shadow:
+    inset 0 0 0 6px var(--color-danger),
+    inset 0 0 48px 8px color-mix(in srgb, var(--color-danger) 55%, transparent);
+  animation: sos-latido 2s ease-in-out infinite;
 }
 
 /* Botón de compra: pulso suave */

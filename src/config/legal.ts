@@ -9,7 +9,7 @@
 export const legalVersions = {
   terminos: "borrador-1",
   privacidad: "borrador-1",
-  consentimiento_salud: "borrador-1",
+  consentimiento_salud: "borrador-2",
 } as const;
 
 export type LegalTipo = keyof typeof legalVersions;

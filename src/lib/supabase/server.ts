@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getSupabasePublicEnv } from "@/lib/env";
 
@@ -11,6 +12,9 @@ import { getSupabasePublicEnv } from "@/lib/env";
 export async function createClient() {
   const { url, publishableKey } = getSupabasePublicEnv();
   const cookieStore = await cookies();
+  // Lo que sigue (la sesión de Supabase) lee la hora actual: se calcula en
+  // cada solicitud, nunca al prerenderizar.
+  await io();
 
   return createServerClient(url, publishableKey, {
     cookies: {
