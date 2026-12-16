@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { brand } from "@/config/brand";
 import { isStaticDemo } from "@/config/deploy";
-import { ThemeControls, ThemeMenu } from "@/components/theme/ThemeControls";
 import { ButtonLink } from "@/components/ui/Button";
 
 const nav = [
@@ -65,9 +64,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* Selector de paleta y fondo: compacto en escritorio, panel en pantallas chicas */}
-          <ThemeControls variant="compact" className="hidden xl:flex" />
-          <ThemeMenu className="xl:hidden" />
           {!isStaticDemo && (
             <Link
               href="/mi-espacio"

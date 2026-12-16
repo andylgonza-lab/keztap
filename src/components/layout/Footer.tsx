@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeControls } from "@/components/theme/ThemeControls";
 import { brand, instagramUrl, whatsappLink } from "@/config/brand";
 import { products } from "@/config/products";
 
@@ -76,12 +75,6 @@ export function Footer() {
               </a>
             </li>
           </ul>
-        </div>
-      </div>
-      <div className="border-t border-border">
-        <div className="container-page flex flex-col gap-3 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-semibold">Apariencia del sitio</h2>
-          <ThemeControls />
         </div>
       </div>
       <div className="border-t border-border">

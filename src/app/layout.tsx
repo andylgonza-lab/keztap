@@ -2,12 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ParticlesBackground } from "@/components/theme/ParticlesBackground";
-import { ThemeSync } from "@/components/theme/ThemeSync";
 import { brand, siteUrl } from "@/config/brand";
 import { isStaticDemo } from "@/config/deploy";
 import { themes } from "@/config/design-tokens";
 import { organizationJsonLd, serializeJsonLd } from "@/lib/json-ld";
-import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 const sora = Sora({
@@ -45,28 +43,22 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: themes.bLight.bg },
-    { media: "(prefers-color-scheme: dark)", color: themes.bDark.bg },
-  ],
-  colorScheme: "light dark",
+  themeColor: themes.bDark.bg,
+  colorScheme: "dark",
   // Permite usar env(safe-area-inset-*) para no quedar bajo el notch del iPhone.
   viewportFit: "cover",
 };
 
 /**
  * Layout raíz: común a TODAS las páginas (incluidas, a futuro, /c/[slug]).
- * - Script inline en <head>: aplica paleta y fondo guardados antes de pintar.
+ * - Tema fijo: paleta B (azul, negro y menta), fondo oscuro y partículas
+ *   (atributos en <html>; los colores salen de las variables de globals.css).
  * - Fondo degradado del tema + partículas NFC detrás del contenido.
  * Header, footer y botones flotantes viven en app/(sitio)/layout.tsx.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: el script cambia data-pal/data-mode antes de que React hidrate.
-    <html lang="es-CL" className={sora.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
+    <html lang="es-CL" className={sora.variable} data-scroll-behavior="smooth" data-pal="b" data-mode="d" data-fx="on">
       <body>
         <script
           type="application/ld+json"
@@ -78,7 +70,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           aria-hidden="true"
         />
         <ParticlesBackground />
-        <ThemeSync />
         <div className="relative z-[1] flex min-h-dvh flex-col">
           <MotionProvider>{children}</MotionProvider>
         </div>

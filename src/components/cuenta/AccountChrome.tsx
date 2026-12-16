@@ -2,7 +2,6 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeMenu } from "@/components/theme/ThemeControls";
 import { brand } from "@/config/brand";
 
 /**
@@ -31,7 +30,6 @@ export function AccountChrome({ children }: { children: ReactNode }) {
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al sitio
             </Link>
-            <ThemeMenu />
           </div>
         </div>
       </header>

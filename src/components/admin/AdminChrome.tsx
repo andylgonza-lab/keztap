@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeMenu } from "@/components/theme/ThemeControls";
 import { brand } from "@/config/brand";
 
 /**
@@ -35,7 +34,6 @@ export function AdminChrome({ children }: { children: ReactNode }) {
             >
               Tu espacio
             </Link>
-            <ThemeMenu />
           </div>
         </div>
       </header>

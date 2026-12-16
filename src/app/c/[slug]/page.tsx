@@ -12,7 +12,6 @@ import { ClaveGate } from "@/components/profile/ClaveGate";
 import { PetProfileView } from "@/components/profile/PetProfileView";
 import { SosProfileView } from "@/components/profile/SosProfileView";
 import { VehicleDocsView } from "@/components/profile/VehicleDocsView";
-import { ThemeMenu } from "@/components/theme/ThemeControls";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Field";
 import { brand } from "@/config/brand";
@@ -52,7 +51,6 @@ export default function TagPage(props: PageProps<"/c/[slug]">) {
         <Link href="/" aria-label={`${brand.name}, conocer más`} className="rounded-lg opacity-90 hover:opacity-100">
           <Logo gradientId="logo-tag" className="scale-90 origin-left" />
         </Link>
-        <ThemeMenu />
       </header>
       <main id="contenido" className="flex flex-1 flex-col items-center px-4 pt-6 pb-10">
         <div className="w-full max-w-md">
