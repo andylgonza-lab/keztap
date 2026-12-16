@@ -33,6 +33,8 @@ export const brand = {
   /** Desde dónde se vende (pie de página y datos para buscadores). */
   ciudad: "Los Álamos",
   region: "Región del Biobío",
+  // Zona donde se entrega en mano (franja sobre la cabecera).
+  zonaEntrega: "la provincia de Arauco",
   /** Fecha en que se creó el sitio (AAAA-MM-DD). Solo se usa el año, para el ©. */
   creadoEl: "2026-12-14",
   /**

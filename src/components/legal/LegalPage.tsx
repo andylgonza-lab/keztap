@@ -14,7 +14,7 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <article className="container-page max-w-3xl pt-28 pb-20">
+    <article className="container-page max-w-3xl pt-32 pb-20">
       <p
         role="note"
         className="rounded-2xl border border-dashed border-border bg-surface px-4 py-3 text-sm text-text"

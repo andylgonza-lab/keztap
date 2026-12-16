@@ -6,7 +6,7 @@ const items = [
   {
     icon: Truck,
     title: "Te la entregamos en mano",
-    text: "Coordinamos contigo por WhatsApp cuándo y dónde. Muy pronto, envíos a regiones.",
+    text: "Gratis en Los Álamos y alrededores. En Cañete, Curanilahue, Lebu y Arauco, lo coordinamos contigo.",
   },
   {
     icon: ShieldCheck,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, UserRound, X } from "lucide-react";
+import { MapPin, Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
@@ -35,6 +35,15 @@ export function Header() {
       >
         Saltar al contenido
       </a>
+      <div className="border-b border-border/60 bg-surface/60">
+        <p className="container-page flex h-7 items-center justify-center gap-1.5 text-xs text-text-muted">
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            Emprendimiento de {brand.ciudad}
+            <span className="hidden sm:inline"> · Entrega en mano en {brand.zonaEntrega}</span>
+          </span>
+        </p>
+      </div>
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" aria-label={`${brand.name}, ir al inicio`} className="rounded-lg">
           <Logo />

@@ -14,7 +14,7 @@ const stats = [
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-32">
+    <section aria-labelledby="hero-title" className="relative overflow-hidden pt-32 sm:pt-36">
       {/* Fondo decorativo */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         {/* Brillos difusos con los colores del tema */}

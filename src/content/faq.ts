@@ -86,7 +86,7 @@ export const faqs: { grupo: GrupoFaq; q: string; a: string }[] = [
   },
   {
     grupo: "usar",
-    q: "¿Despachan a regiones?",
-    a: "Todavía no. Por ahora te la entregamos en mano y coordinamos contigo por WhatsApp cuándo y dónde. Muy pronto haremos envíos a regiones.",
+    q: "¿Dónde entregan? ¿Hacen envíos?",
+    a: "Por ahora te la entregamos en mano. En Los Álamos y alrededores es gratis. En Cañete, Curanilahue, Lebu y Arauco coordinamos contigo el día, el lugar y el costo. Todavía no enviamos a otras ciudades, pero muy pronto. Tu pedido queda listo en 2 días hábiles.",
   },
 ];

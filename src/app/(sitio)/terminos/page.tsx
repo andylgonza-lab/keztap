@@ -26,8 +26,18 @@ export default function TerminosPage() {
         <h2>2. Compras, precios y envíos</h2>
         <p>
           Los precios se expresan en pesos chilenos. El costo y plazo de envío se informan antes de
-          pagar. {/* TODO: IVA, plazos, derecho a retracto (Ley 19.496) */}[Condiciones de
-          despacho, cambios, devoluciones y derecho a retracto por completar.]
+          pagar.
+        </p>
+        <p>
+          Entregas: por ahora solo se hacen entregas en mano. En Los Álamos y alrededores, la
+          entrega no tiene costo. En Cañete, Curanilahue, Lebu y Arauco, la entrega se hace en el
+          día, lugar y costo que se acuerden con el cliente. Por el momento no se realizan envíos a
+          otras comunas. El pedido queda listo para entregar dentro de 2 días hábiles desde que se
+          confirma el pago.
+        </p>
+        <p>
+          {/* TODO: IVA, derecho a retracto (Ley 19.496) */}[Condiciones de cambios, devoluciones y
+          derecho a retracto por completar.]
         </p>
       </section>
       <section>

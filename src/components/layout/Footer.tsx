@@ -13,7 +13,7 @@ export function Footer() {
         <div>
           <Logo gradientId="logo-grad-footer" />
           <p className="mt-4 max-w-xs text-sm text-text-muted">{brand.tagline}</p>
-          <p className="mt-2 text-sm text-text-muted">Entrega en mano. Muy pronto, envíos a regiones.</p>
+          <p className="mt-2 text-sm text-text-muted">Entrega en mano en Los Álamos y comunas cercanas. Muy pronto, envíos a otras ciudades.</p>
           <p className="mt-2 text-sm text-text-muted">
             {brand.ciudad}, {brand.region}
           </p>

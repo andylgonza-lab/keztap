@@ -326,7 +326,7 @@ export function Pricing({ products }: { products: Product[] }) {
           id="precios-title"
           eyebrow="Precios"
           title="Sabes cuánto pagas desde el principio"
-          description="Precios en pesos chilenos. Por ahora te la entregamos en mano y coordinamos el pago contigo por WhatsApp."
+          description="Precios en pesos chilenos. Por ahora entregamos en mano: gratis en Los Álamos y alrededores, y a convenir en las comunas cercanas. Coordinamos todo contigo por WhatsApp."
         />
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p, i) => {

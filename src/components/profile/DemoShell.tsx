@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 /** Contenedor de las páginas de demo: aviso de datos ficticios + vista tipo celular. */
 export function DemoShell({ children, nota }: { children: ReactNode; nota?: string }) {
   return (
-    <div className="px-4 pt-24 pb-16">
+    <div className="px-4 pt-28 pb-16">
       <div className="mx-auto max-w-md">
         <div className="flex items-center justify-between gap-3">
           <Link href="/#demo" className="inline-flex items-center gap-1.5 rounded-full text-sm text-text-muted hover:text-text">

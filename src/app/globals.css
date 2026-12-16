@@ -294,7 +294,7 @@ body {
 
 /* Las secciones con ancla no quedan tapadas por el header fijo */
 [id] {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 7.25rem;
 }
 
 /* Acento del titular: marcador menta (A claro), texto menta (A oscuro) o degradado (B). */
