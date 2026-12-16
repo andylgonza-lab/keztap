@@ -35,8 +35,8 @@ export function Header() {
       >
         Saltar al contenido
       </a>
-      <div className="border-b border-border/60 bg-surface/60">
-        <p className="container-page flex h-7 items-center justify-center gap-1.5 text-xs text-text-muted">
+      <div className="bg-text text-bg">
+        <p className="container-page flex h-7 items-center justify-center gap-1.5 text-xs font-medium">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
             Emprendimiento de {brand.ciudad}
