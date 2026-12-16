@@ -39,12 +39,13 @@ export const brand = {
   creadoEl: "2026-12-14",
   /**
    * Identificación del vendedor que pide la ley del consumidor al vender en
-   * línea. Vacíos = no se muestran. TODO: completar con el inicio de
-   * actividades (o antes de activar los pagos en línea).
+   * línea. Se leen de variables de entorno (ver .env.example) para que no
+   * queden en el repositorio público. Vacíos = no se muestran (y las páginas
+   * legales indican que están por completar).
    */
-  titular: "",
-  rut: "",
-  domicilio: "",
+  titular: process.env.NEXT_PUBLIC_LEGAL_TITULAR ?? "",
+  rut: process.env.NEXT_PUBLIC_LEGAL_RUT ?? "",
+  domicilio: process.env.NEXT_PUBLIC_LEGAL_DOMICILIO ?? "",
   /** País y moneda del negocio. */
   locale: "es-CL",
   currency: "CLP",

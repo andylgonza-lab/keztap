@@ -9,9 +9,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/consentimiento" },
 };
 
+const resumen = [
+  "Los datos de salud son delicados, por eso te pedimos permiso antes de guardarlos.",
+  "Solo se muestra lo que tú marcas como visible.",
+  "Puedes retirar tu permiso cuando quieras: tus datos de salud se borran.",
+  "Si la pulsera es para un niño o alguien a tu cuidado, el permiso lo da quien lo cuida.",
+];
+
 export default function ConsentimientoPage() {
   return (
-    <LegalPage title="Consentimiento para el tratamiento de datos de salud" version={legalVersions.consentimiento_salud}>
+    <LegalPage title="Consentimiento para el tratamiento de datos de salud" version={legalVersions.consentimiento_salud} resumen={resumen}>
       <section>
         <h2>¿Por qué te pedimos esto?</h2>
         <p>

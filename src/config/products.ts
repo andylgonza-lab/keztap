@@ -38,7 +38,7 @@ export const products: Product[] = [
     short: "Que te encuentren y te recuerden.",
     description:
       "Que te encuentren y te recuerden. Acercan su celular a tu tarjeta y ven tu nombre, tu WhatsApp y tus redes. Si cambias de número, lo actualizas tú y tu tarjeta sigue sirviendo.",
-    price: 20990,
+    price: 14990,
     formats: ["Tarjeta", "Sticker", "Llavero"],
     features: [
       "Te guardan en su celular con un toque",
@@ -55,7 +55,7 @@ export const products: Product[] = [
     short: "Habla por ti cuando tú no puedes.",
     description:
       "Si alguna vez no puedes explicar lo que te pasa, tu pulsera lo hace por ti: quién eres, qué necesitan saber y a quién llamar. Tú eliges qué información se muestra.",
-    price: 29990,
+    price: 39990,
     formats: ["Pulsera de silicona", "Llavero", "Sticker"],
     features: [
       "A quién llamar, a un toque",
@@ -72,7 +72,7 @@ export const products: Product[] = [
     short: "Para que vuelva a casa.",
     description:
       "Si tu mascota se pierde, quien la encuentre acerca su celular a la placa y ve su nombre, su foto y a quién llamar. Puede escribirte por WhatsApp y contarte dónde está. La placa no tiene GPS.",
-    price: null,
+    price: 19990,
     formats: ["Placa para el collar", "Llavero"],
     features: [
       "Su foto, su nombre y cómo cuidarla",
@@ -89,7 +89,7 @@ export const products: Product[] = [
     short: "Los papeles del auto, siempre a mano.",
     description:
       "Ten a mano los datos y documentos de tu vehículo, sin revolver la guantera. Se abren con tu clave. Recuerda que los documentos oficiales siguen siendo los que exige la ley.",
-    price: null,
+    price: 25990,
     formats: ["Tarjeta PVC", "Sticker para parabrisas"],
     features: [
       "Se abre solo con tu clave",
@@ -106,7 +106,8 @@ export const products: Product[] = [
     short: "Lo que no quieres olvidar, cerca de los tuyos.",
     description:
       "Una voz que no quieres olvidar, una foto, una conversación. Guárdalas en un lugar cuidado y compártelas con quienes tú quieras, con solo acercar el celular.",
-    price: null,
+    price: 29990,
+    premiumPrice: 39990,
     formats: ["Llavero", "Tarjeta", "Sticker"],
     features: [
       "Fotos, audios y chats de WhatsApp",
