@@ -45,7 +45,7 @@ export const products: Product[] = [
       "Tu WhatsApp, tus redes y tu sitio web",
       "Cambias tus datos cuando quieras",
     ],
-    image: "/productos/tarjeta.webp",
+    image: "/productos/tarjeta_presentacion.webp",
     imageIsReference: true,
   },
   {
@@ -80,7 +80,8 @@ export const products: Product[] = [
       "Te llaman o te escriben con un toque",
       "Modo búsqueda si se pierde",
     ],
-    image: null,
+    image: "/productos/placa_mascota.webp",
+    imageIsReference: true,
   },
   {
     kind: "conductor",
@@ -96,7 +97,8 @@ export const products: Product[] = [
       "Fechas de vencimiento a la vista",
       "Permiso de circulación, SOAP, revisión técnica y padrón",
     ],
-    image: null,
+    image: "/productos/tarjeta_conductor.webp",
+    imageIsReference: true,
   },
   {
     kind: "recuerdo",
@@ -113,7 +115,8 @@ export const products: Product[] = [
       "Solo para ti, con clave o para todos",
       "3 años incluidos; después, renovación anual de $9.990",
     ],
-    image: null,
+    image: "/productos/recuerdo.webp",
+    imageIsReference: true,
   },
 ];
 

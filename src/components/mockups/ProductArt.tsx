@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { assetPath } from "@/config/deploy";
 import type { ProductKind } from "@/config/design-tokens";
 import { inkColor, productColors } from "@/config/design-tokens";
 import type { Product } from "@/config/products";
+import { FotoAmpliable } from "./FotoAmpliable";
 
 /**
  * Imagen de producto. Si el producto tiene foto (`product.image`), la usa.
@@ -18,19 +18,14 @@ export function ProductArt({ product, compact = false }: { product: Product; com
 
   if (product.image) {
     return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-        <Image
-          src={assetPath(product.image)}
-          alt={product.name}
-          fill
-          sizes={compact ? "(min-width: 1024px) 18vw, 66vw" : "(min-width: 768px) 40vw, 100vw"}
-          className="object-cover"
-          style={product.imagePosition ? { objectPosition: product.imagePosition } : undefined}
-        />
-        {product.imageIsReference && (
-          <span className={etiqueta}>Imagen referencial</span>
-        )}
-      </div>
+      <FotoAmpliable
+        src={assetPath(product.image)}
+        alt={product.name}
+        sizes={compact ? "(min-width: 1024px) 18vw, 66vw" : "(min-width: 768px) 40vw, 100vw"}
+        position={product.imagePosition}
+        etiqueta={product.imageIsReference ? "Imagen referencial" : undefined}
+        claseEtiqueta={etiqueta}
+      />
     );
   }
 
