@@ -62,9 +62,8 @@ export const products: Product[] = [
       "Tú eliges qué se muestra y qué no",
       "Para niños, adultos mayores y para ti",
     ],
-    image: "/productos/pulsera_sos_keztap.webp",
+    image: "/productos/pulsera_sos.webp",
     imageIsReference: true,
-    imagePosition: "50% 45%",
   },
   {
     kind: "mascota",
