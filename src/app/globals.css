@@ -486,9 +486,37 @@ details.faq summary::-webkit-details-marker {
    Impresión (hoja de códigos QR del panel): papel blanco, sin fondo
    animado ni partículas, solo lo marcado para imprimir.
    ------------------------------------------------------------------- */
+/* Hojas con tamaño propio: instructivo del cliente (media carta) y guía del
+   administrador (A4). Cada una usa su "página con nombre". */
+@page instructivo {
+  size: 140mm 216mm;
+  margin: 9mm;
+}
+@page guia {
+  size: A4;
+  margin: 11mm;
+}
+
 @media print {
   @page {
     margin: 12mm;
+  }
+  .hoja-instructivo {
+    page: instructivo;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .hoja-instructivo:last-child {
+    break-after: auto;
+  }
+  .hoja-guia {
+    page: guia;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  :root {
+    color-scheme: light !important;
   }
   html,
   body {

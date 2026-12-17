@@ -111,7 +111,7 @@ async function TagContent({ params, searchParams }: PageProps<"/c/[slug]">) {
   if (e === "sin_activar") {
     return (
       <Message icon={<Sparkles className="h-6 w-6" />} title="Esta tarjeta todavía no está lista">
-        <p>Si es tuya, déjala lista en un par de minutos. Solo necesitas el código que viene en el empaque.</p>
+        <p>Si es tuya, déjala lista en un par de minutos. Solo necesitas el código de activación de tu instructivo.</p>
         <Link
           href={`/mi-espacio?activar=${encodeURIComponent(slug)}#activar`}
           className={buttonClasses("cta", "md", "mt-6")}

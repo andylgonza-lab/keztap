@@ -26,7 +26,7 @@ async function NuevoLote() {
     <AdminPage
       active="lote"
       title="Crear lote"
-      description={`Genera los enlaces que se graban en los chips y los códigos que van en cada empaque. Los enlaces apuntarán a ${getChipBaseUrl()}.`}
+      description={`Genera los enlaces que se graban en los chips. El código para dejarla lista se crea después, en la venta. Los enlaces apuntarán a ${getChipBaseUrl()}.`}
     >
       <LoteForm today={today} />
     </AdminPage>

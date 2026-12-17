@@ -67,11 +67,11 @@ export function Header() {
           {!isStaticDemo && (
             <Link
               href="/mi-espacio"
-              aria-label="Tu espacio"
-              title="Tu espacio"
-              className="hidden h-11 w-11 place-items-center rounded-full border border-border text-sm font-medium text-text-muted transition-colors hover:text-text lg:grid"
+              title="Entra a tu espacio con Google o con un código a tu correo"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-semibold whitespace-nowrap text-text transition-colors hover:border-text sm:px-4"
             >
-              <UserRound className="h-5 w-5" aria-hidden="true" />
+              <UserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
+              Ingresar
             </Link>
           )}
           <span className="hidden sm:contents">
@@ -101,7 +101,7 @@ export function Header() {
           {[
             ...nav,
             { href: "/demo/tarjeta", label: "Ver ejemplo" },
-            ...(isStaticDemo ? [] : [{ href: "/mi-espacio", label: "Tu espacio" }]),
+            ...(isStaticDemo ? [] : [{ href: "/mi-espacio", label: "Ingresar a tu espacio" }]),
           ].map((item) => (
             <li key={item.href}>
               <Link

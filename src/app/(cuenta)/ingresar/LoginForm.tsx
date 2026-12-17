@@ -171,7 +171,7 @@ export function LoginForm({ next, errorCode }: { next: string; errorCode?: strin
         (authMethods.google ? (
           <details className="group rounded-2xl border border-border bg-surface-2/50" open={state.email !== undefined || undefined}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-semibold">
-              ¿No tienes Google? Entra con un código por correo
+              Entrar con mi correo (te enviamos un código)
               <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <div className="px-4 pb-4">{emailFields(false)}</div>

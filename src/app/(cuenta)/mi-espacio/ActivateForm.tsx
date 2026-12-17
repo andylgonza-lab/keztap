@@ -26,8 +26,8 @@ export function ActivateForm({ initialSlug, primary }: { initialSlug: string; pr
       <Field
         id="codigo-activacion"
         name="codigo"
-        label="Código del empaque"
-        hint="Viene impreso en el empaque de tu tarjeta."
+        label="Código de activación"
+        hint="Viene en el instructivo que te entregamos, en papel o por WhatsApp."
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}

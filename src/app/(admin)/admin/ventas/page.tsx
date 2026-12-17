@@ -139,7 +139,9 @@ async function Ventas({ searchParams }: Pick<PageProps<"/admin/ventas">, "search
               {rows.map((v) => (
                 <tr key={v.id} className="border-b border-border align-top last:border-0">
                   <td className="px-4 py-3">
-                    <span className="font-semibold">N° {v.numero}</span>
+                    <Link href={`/admin/ventas/${v.id}`} className="font-semibold underline underline-offset-2 hover:text-acc">
+                      N° {v.numero}
+                    </Link>
                     <span className="block text-xs text-text-muted">{fecha.format(new Date(v.created_at))}</span>
                     <span className="block text-xs text-text-muted">{canalLabel[v.canal] ?? v.canal}</span>
                   </td>

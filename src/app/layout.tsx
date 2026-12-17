@@ -66,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         {/* Degradado de fondo del tema (fijo, detrás de todo) */}
         <div
-          className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(135deg,var(--bg),var(--bg2))]"
+          className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(135deg,var(--bg),var(--bg2))] print:hidden"
           aria-hidden="true"
         />
         <ParticlesBackground />

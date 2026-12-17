@@ -153,7 +153,7 @@ async function Panel({ searchParams }: Pick<PageProps<"/mi-espacio">, "searchPar
           </h2>
         </div>
         <p className="mt-2 mb-5 text-sm text-text-muted">
-          Solo necesitas el enlace de tu tarjeta y el código que viene en el empaque. Es un minuto.
+          Solo necesitas el enlace de tu tarjeta y el código de activación que viene en tu instructivo. Es un minuto.
         </p>
         <ActivateForm initialSlug={prefill} primary={!hasTags} />
       </section>

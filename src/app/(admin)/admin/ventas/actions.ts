@@ -3,8 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { generateActivationCode } from "@/lib/activation-code";
 import { adminErrorMessage, orderEstados, requireAdmin } from "@/lib/admin";
-import { normalizePhone } from "@/lib/phone";
+import type { ProductKind } from "@/config/design-tokens";
+import { chipUrl, getSiteUrl } from "@/lib/env";
+import type { Instructivo } from "@/lib/instructivo";
+import { normalizePhone, phoneDigits } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
 import { parseSlugInput } from "@/lib/tags";
 
@@ -94,7 +98,7 @@ export async function registrarVenta(_prev: VentaState, formData: FormData): Pro
 
   revalidatePath("/admin/ventas");
   revalidatePath("/admin");
-  redirect(`/admin/ventas?nueva=${(data as { numero: number }).numero}`);
+  redirect(`/admin/ventas/${(data as { id: string }).id}?nueva=1`);
 }
 
 // ---------------------------------------------------------------------
@@ -122,4 +126,95 @@ export async function cambiarEstadoVenta(_prev: EstadoVentaState, formData: Form
   revalidatePath("/admin");
   revalidatePath("/admin/tarjetas");
   return { ok: "Listo, ya quedó guardado." };
+}
+
+// ---------------------------------------------------------------------
+// Instructivo de una venta: crea un código NUEVO para cada tarjeta que
+// todavía no está lista (los anteriores dejan de servir) y devuelve los
+// datos para la hoja (PDF) y el mensaje de WhatsApp. Los códigos solo
+// viven en esta respuesta: en la base queda su versión cifrada.
+// ---------------------------------------------------------------------
+export type VentaDetalle = {
+  id: string;
+  numero: number;
+  created_at: string;
+  estado: (typeof orderEstados)[number];
+  canal: string;
+  nombre: string;
+  email: string | null;
+  telefono: string | null;
+  region: string | null;
+  comuna: string | null;
+  direccion: string | null;
+  notas: string | null;
+  subtotal_clp: number;
+  envio_clp: number;
+  total_clp: number;
+  items: {
+    id: string;
+    producto: string;
+    tipo: ProductKind;
+    precio_clp: number;
+    tag_id: string | null;
+    slug: string | null;
+    tag_estado: string | null;
+    plan: "basico" | "premium" | null;
+    lista: boolean | null;
+  }[];
+};
+
+export type InstructivoState = { error?: string; instructivo?: Instructivo };
+
+export async function crearInstructivo(_prev: InstructivoState, formData: FormData): Promise<InstructivoState> {
+  const parsed = z.uuid().safeParse(formData.get("id"));
+  await requireAdmin(parsed.success ? `/admin/ventas/${parsed.data}` : "/admin/ventas");
+  if (!parsed.success) return { error: adminErrorMessage(undefined) };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_venta", { p_order_id: parsed.data });
+  if (error || !data) {
+    console.error("[admin] venta instructivo", error?.code);
+    return { error: adminErrorMessage(error?.message) };
+  }
+  const venta = data as VentaDetalle;
+  const conTarjeta = venta.items.filter((i) => i.tag_id && i.slug);
+  if (conTarjeta.length === 0) {
+    return { error: "Esta venta no tiene tarjetas asignadas. Sin tarjeta no hay código que entregar." };
+  }
+
+  const site = getSiteUrl();
+  const sinProtocolo = (url: string) => url.replace(/^https?:\/\//, "");
+  const tarjetas: Instructivo["tarjetas"] = [];
+
+  for (const item of conTarjeta) {
+    let codigo: string | null = null;
+    if (!item.lista) {
+      codigo = generateActivationCode();
+      const res = await supabase.rpc("admin_nuevo_codigo", { p_tag_id: item.tag_id, p_codigo: codigo });
+      if (res.error || res.data !== "ok") {
+        console.error("[admin] codigo instructivo", res.error?.code, res.data);
+        return { error: "No pudimos crear el código de una de las tarjetas. Revisa que siga sin dueño e inténtalo de nuevo." };
+      }
+    }
+    tarjetas.push({
+      tipo: item.tipo,
+      producto: item.producto,
+      slug: item.slug!,
+      direccion: sinProtocolo(chipUrl(item.slug!)),
+      activarUrl: `${site}/mi-espacio?activar=${encodeURIComponent(item.slug!)}#activar`,
+      codigo,
+      plan: item.tipo === "recuerdo" ? (item.plan ?? "basico") : null,
+    });
+  }
+
+  revalidatePath("/admin/tarjetas");
+  return {
+    instructivo: {
+      numero: venta.numero,
+      nombre: venta.nombre,
+      telefono: venta.telefono ? phoneDigits(venta.telefono) : null,
+      espacio: `${sinProtocolo(site)}/mi-espacio`,
+      tarjetas,
+    },
+  };
 }

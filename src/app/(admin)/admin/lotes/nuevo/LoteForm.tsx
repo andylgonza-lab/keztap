@@ -6,7 +6,6 @@ import { useActionState, useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { Field, Notice } from "@/components/ui/Field";
 import { productColors, type ProductKind } from "@/config/design-tokens";
-import { formatActivationCode } from "@/lib/activation-code";
 import { tagTipoLabel } from "@/lib/tags";
 import { crearLote, type LoteItem, type LoteState } from "./actions";
 
@@ -88,7 +87,6 @@ function csvCell(value: string | number) {
 }
 
 function LoteResult({ result, onReset }: { result: NonNullable<LoteState["result"]>; onReset: () => void }) {
-  const [downloaded, setDownloaded] = useState(false);
   const [qrs, setQrs] = useState<Record<string, string>>({});
   const tipo = result.tipo as ProductKind;
   const insecureBase = !/^https:\/\//.test(result.base) || /localhost|127\.0\.0\.1/.test(result.base);
@@ -106,17 +104,9 @@ function LoteResult({ result, onReset }: { result: NonNullable<LoteState["result
     };
   }, [result]);
 
-  // Aviso si se intenta cerrar la página sin haber descargado la planilla.
-  useEffect(() => {
-    if (downloaded) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [downloaded]);
-
   function download() {
-    const header = ["N°", "Tipo", "Lote", "Enlace para grabar en el chip", "Enlace del código QR", "Código del empaque"];
-    const rows = result.items.map((i, n) => [n + 1, tagTipoLabel[tipo], result.lote, i.nfc, i.qr, formatActivationCode(i.codigo)]);
+    const header = ["N°", "Tipo", "Lote", "Enlace para grabar en el chip", "Enlace del código QR", "Dirección corta"];
+    const rows = result.items.map((i, n) => [n + 1, tagTipoLabel[tipo], result.lote, i.nfc, i.qr, i.slug]);
     // BOM + punto y coma: Excel en español lo abre directo, con tildes.
     const csv = "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -125,7 +115,6 @@ function LoteResult({ result, onReset }: { result: NonNullable<LoteState["result
     a.download = `keztap-lote-${result.lote.replace(/[^\p{L}\p{N}-]+/gu, "-")}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    setDownloaded(true);
   }
 
   return (
@@ -134,11 +123,10 @@ function LoteResult({ result, onReset }: { result: NonNullable<LoteState["result
         <Notice tone="ok">
           <strong>Listo, se crearon {result.items.length} tarjetas en el lote “{result.lote}”.</strong>
         </Notice>
-        <Notice tone="error">
-          <strong>Guarda la planilla ahora.</strong> Los códigos del empaque se muestran solo esta vez: por seguridad
-          guardamos una versión cifrada que nadie puede leer. Si alguno se pierde, puedes generar uno nuevo desde
-          “Tarjetas”.
-        </Notice>
+        <p className="text-sm text-text-muted">
+          Estas tarjetas quedan en bodega y nadie puede dejarlas listas todavía. El código para el cliente se crea
+          cuando registras la venta y haces su instructivo. Los enlaces los puedes volver a ver en “Tarjetas”.
+        </p>
         {insecureBase && (
           <Notice tone="error">
             Ojo: los enlaces apuntan a <strong>{result.base}</strong>. Sirven solo para pruebas en este computador; no
@@ -155,9 +143,7 @@ function LoteResult({ result, onReset }: { result: NonNullable<LoteState["result
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (downloaded || window.confirm("¿Seguro? Si no descargaste la planilla, perderás los códigos de este lote.")) onReset();
-            }}
+            onClick={onReset}
             className={buttonClasses("ghost", "md")}
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" /> Crear otro lote
@@ -170,7 +156,7 @@ function LoteResult({ result, onReset }: { result: NonNullable<LoteState["result
             pega el “Enlace para grabar en el chip” de cada fila. El código QR lleva su propio enlace para que sepas si
             la visita llegó por el chip o por la cámara.
           </p>
-          <p className="mt-2">El código del empaque va impreso junto a la tarjeta. Sin él, nadie puede dejarla lista a su nombre.</p>
+          <p className="mt-2">Nunca uses la opción de bloquear el chip: así se puede volver a grabar si cambia la dirección.</p>
         </div>
       </div>
 
@@ -207,9 +193,7 @@ function LoteCell({ item, n, tipo, svg }: { item: LoteItem; n: number; tipo: Pro
       ) : (
         <div className="mx-auto mt-2 aspect-square w-full max-w-40 animate-pulse rounded bg-[#eee]" aria-hidden="true" />
       )}
-      <p className="mt-2 text-center text-[11px] text-[#4b5563]">Código para dejarla lista</p>
-      <p className="text-center font-mono text-base font-bold tracking-wider">{formatActivationCode(item.codigo)}</p>
-      <p className="mt-1 truncate text-center font-mono text-[10px] text-[#4b5563]" title={item.nfc}>
+      <p className="mt-2 truncate text-center font-mono text-[11px] text-[#4b5563]" title={item.nfc}>
         {item.slug}
       </p>
     </li>

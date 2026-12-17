@@ -8,12 +8,12 @@ import { chipUrl, getChipBaseUrl } from "@/lib/env";
 import { generateSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/server";
 
-export type LoteItem = { slug: string; nfc: string; qr: string; codigo: string };
+export type LoteItem = { slug: string; nfc: string; qr: string };
 export type LoteState = {
   error?: string;
   fieldErrors?: Partial<Record<"tipo" | "cantidad" | "lote", string>>;
   values?: { tipo?: string; cantidad?: string; lote?: string };
-  /** Resultado: SOLO vive en la respuesta. Los códigos no se guardan en texto. */
+  /** Resultado: enlaces para grabar los chips. Sin códigos: el código para dejarla lista nace en la venta. */
   result?: { lote: string; tipo: string; base: string; items: LoteItem[] };
 };
 
@@ -32,7 +32,12 @@ const schema = z.object({
     .regex(/^[\p{L}\p{N} ._-]+$/u, "Usa solo letras, números, espacios, guiones o puntos."),
 });
 
-/** Crea un lote de chips en bodega y devuelve sus enlaces y códigos (una sola vez). */
+/**
+ * Crea un lote de chips en bodega y devuelve sus enlaces.
+ * Cada chip recibe un código al azar que NADIE conoce (no se muestra), así
+ * que un chip de bodega no se puede dejar listo. El código que se entrega al
+ * cliente se crea al hacer el instructivo de la venta.
+ */
 export async function crearLote(_prev: LoteState, formData: FormData): Promise<LoteState> {
   await requireAdmin("/admin/lotes/nuevo");
 
@@ -74,7 +79,7 @@ export async function crearLote(_prev: LoteState, formData: FormData): Promise<L
           lote,
           tipo,
           base: getChipBaseUrl(),
-          items: items.map((i) => ({ ...i, nfc: chipUrl(i.slug, "nfc"), qr: chipUrl(i.slug, "qr") })),
+          items: items.map((i) => ({ slug: i.slug, nfc: chipUrl(i.slug, "nfc"), qr: chipUrl(i.slug, "qr") })),
         },
       };
     }

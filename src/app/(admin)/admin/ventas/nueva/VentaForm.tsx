@@ -85,7 +85,7 @@ export function VentaForm({ productos }: { productos: ProductoVenta[] }) {
             id="tarjetas"
             name="tarjetas"
             label="Enlaces de las tarjetas"
-            hint="Opcional. Pega un enlace por línea (o acerca el celular a cada tarjeta y copia el enlace). Quedarán como vendidas y asignadas a esta venta."
+            hint="Pega un enlace por línea (o acerca el celular a cada tarjeta y copia el enlace). Quedarán asignadas a esta venta y entrarán en su instructivo, con su código."
             error={e.tarjetas}
           >
             <textarea

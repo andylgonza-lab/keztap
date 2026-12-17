@@ -1,4 +1,4 @@
-import { LayoutDashboard, Nfc, PackagePlus, ShoppingBag } from "lucide-react";
+import { BookOpen, LayoutDashboard, Nfc, PackagePlus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
 const items = [
@@ -6,6 +6,7 @@ const items = [
   { href: "/admin/tarjetas", label: "Tarjetas", key: "tarjetas", icon: Nfc },
   { href: "/admin/lotes/nuevo", label: "Crear lote", key: "lote", icon: PackagePlus },
   { href: "/admin/ventas", label: "Ventas", key: "ventas", icon: ShoppingBag },
+  { href: "/admin/guia", label: "Guía", key: "guia", icon: BookOpen },
 ] as const;
 
 export type AdminSection = (typeof items)[number]["key"];
