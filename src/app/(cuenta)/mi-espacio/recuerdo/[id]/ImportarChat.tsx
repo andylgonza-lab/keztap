@@ -126,7 +126,14 @@ export function ImportarChat({ tagId, userId, memoryId, usado, plan: planRecuerd
     setPlan(null);
     setLeyendo(true);
     try {
-      const esZip = /\.zip$/i.test(archivo.name) || archivo.type.includes("zip");
+      // Se mira el comienzo del archivo ("PK"): Drive puede entregarlo sin tipo o sin ".zip" en el nombre.
+      let inicio: Uint8Array;
+      try {
+        inicio = new Uint8Array(await archivo.slice(0, 2).arrayBuffer());
+      } catch {
+        throw new Error("no-abre");
+      }
+      const esZip = inicio[0] === 0x50 && inicio[1] === 0x4b;
       if (!esZip) {
         const texto = await archivo.text();
         const chat = archivo.size <= CHAT_MAX_BYTES ? leerChatWhatsApp(texto) : null;
@@ -189,7 +196,9 @@ export function ImportarChat({ tagId, userId, memoryId, usado, plan: planRecuerd
             ? "Ese chat es muy largo (más de 5 MB de texto). Exporta uno más corto."
             : motivo === "zip-grande"
               ? "Ese archivo pesa más de 600 MB. Exporta el chat de nuevo o elige uno más corto."
-              : "Ese archivo no parece un chat exportado de WhatsApp. Sigue los pasos de arriba.",
+              : motivo === "no-abre"
+                ? "No pudimos abrir ese archivo. Si está en Drive, descárgalo primero a tu celular y elígelo desde Descargas."
+                : "Ese archivo no parece un chat exportado de WhatsApp. Sigue los pasos de arriba.",
       });
       if (fileRef.current) fileRef.current.value = "";
     } finally {
@@ -406,7 +415,7 @@ export function ImportarChat({ tagId, userId, memoryId, usado, plan: planRecuerd
             ref={fileRef}
             id={`${uid}-zip`}
             type="file"
-            accept=".zip,.txt,application/zip,text/plain"
+            // Sin "accept": Android deja en gris los .zip de Drive que vienen con otro tipo. El contenido se revisa al leerlo.
             disabled={ocupado}
             onChange={(e) => {
               const f = e.target.files?.[0];
