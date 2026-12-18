@@ -7,6 +7,7 @@ import { FiltrosAuto } from "@/components/admin/FiltrosAuto";
 import { buttonClasses } from "@/components/ui/Button";
 import { inputClasses, Notice } from "@/components/ui/Field";
 import { canalLabel, orderEstadoLabel, orderEstados, requireAdmin, type OrderEstado } from "@/lib/admin";
+import { estadosFiltro } from "@/lib/admin-labels";
 import { hasSupabaseEnv } from "@/lib/env";
 import { formatCLP } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -83,7 +84,7 @@ async function Ventas({ searchParams }: Pick<PageProps<"/admin/ventas">, "search
     <AdminPage
       active="ventas"
       title="Ventas"
-      description="Ventas registradas y su estado de despacho."
+      description="Tus ventas y en qué paso va cada una: pago, preparación y entrega."
       actions={
         <Link href="/admin/ventas/nueva" className={buttonClasses("cta", "md")}>
           <Plus className="h-4 w-4" aria-hidden="true" /> Registrar venta
@@ -103,7 +104,7 @@ async function Ventas({ searchParams }: Pick<PageProps<"/admin/ventas">, "search
           </label>
           <select id="estado" name="estado" defaultValue={estado ?? ""} className={`${inputClasses} mt-1.5 h-11`}>
             <option value="">Todos</option>
-            {orderEstados.map((e) => (
+            {estadosFiltro.map((e) => (
               <option key={e} value={e}>
                 {orderEstadoLabel[e]}
               </option>

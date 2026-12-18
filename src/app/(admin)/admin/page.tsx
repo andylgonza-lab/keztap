@@ -1,10 +1,8 @@
-import { PackagePlus, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminPage } from "@/components/admin/AdminNav";
 import { EstadoDot } from "@/components/admin/EstadoChip";
-import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Field";
 import { productColors, type ProductKind } from "@/config/design-tokens";
 import { adminEstadoLabel, requireAdmin } from "@/lib/admin";
@@ -60,21 +58,11 @@ async function Resumen() {
       title="Resumen"
       description="Cómo van tus tarjetas y tus ventas."
       aside={<UltimosLotes lotes={lotes ?? []} />}
-      actions={
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/lotes/nuevo" className={buttonClasses("secondary", "md")}>
-            <PackagePlus className="h-4 w-4" aria-hidden="true" /> Crear lote
-          </Link>
-          <Link href="/admin/ventas/nueva" className={buttonClasses("secondary", "md")}>
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" /> Registrar venta
-          </Link>
-        </div>
-      }
     >
       <dl className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         <Stat label="Ventas este mes" value={String(data.ventas_mes.cantidad)} />
         <Stat label="Vendido este mes" value={formatCLP(data.ventas_mes.total_clp)} />
-        <Stat label="Por despachar" value={String(data.ventas_por_despachar)} />
+        <Stat label="Por entregar" value={String(data.ventas_por_despachar)} />
         <Stat label="Visitas a tarjetas (30 días)" value={String(data.visitas_30d)} />
       </dl>
 

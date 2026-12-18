@@ -81,7 +81,7 @@ async function Venta({ params, searchParams }: PageProps<"/admin/ventas/[id]">) 
             </dl>
             <div className="mt-5 border-t border-border pt-4">
               <p className="mb-1.5 text-sm font-semibold">Estado de la venta</p>
-              <EstadoVenta id={v.id} numero={v.numero} estado={v.estado} />
+              <EstadoVenta detalle id={v.id} numero={v.numero} estado={v.estado} />
             </div>
           </section>
 

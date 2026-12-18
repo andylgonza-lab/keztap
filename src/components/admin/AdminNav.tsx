@@ -1,12 +1,16 @@
 import { BookOpen, LayoutDashboard, Nfc, PackagePlus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
+/**
+ * Orden del menú = orden del trabajo: primero el resumen, luego los pasos
+ * numerados (1 crear lote, 2 ventas) y, separados, la bodega y la guía.
+ */
 const items = [
-  { href: "/admin", label: "Resumen", key: "resumen", icon: LayoutDashboard },
-  { href: "/admin/tarjetas", label: "Tarjetas", key: "tarjetas", icon: Nfc },
-  { href: "/admin/lotes/nuevo", label: "Crear lote", key: "lote", icon: PackagePlus },
-  { href: "/admin/ventas", label: "Ventas", key: "ventas", icon: ShoppingBag },
-  { href: "/admin/guia", label: "Guía", key: "guia", icon: BookOpen },
+  { href: "/admin", label: "Resumen", key: "resumen", icon: LayoutDashboard, paso: null, separar: false },
+  { href: "/admin/lotes/nuevo", label: "Crear lote", key: "lote", icon: PackagePlus, paso: 1, separar: false },
+  { href: "/admin/ventas", label: "Ventas", key: "ventas", icon: ShoppingBag, paso: 2, separar: false },
+  { href: "/admin/tarjetas", label: "Tarjetas", key: "tarjetas", icon: Nfc, paso: null, separar: true },
+  { href: "/admin/guia", label: "Guía", key: "guia", icon: BookOpen, paso: null, separar: false },
 ] as const;
 
 export type AdminSection = (typeof items)[number]["key"];
@@ -24,7 +28,7 @@ export function AdminNav({ active }: { active: AdminSection }) {
           const current = item.key === active;
           const Icon = item.icon;
           return (
-            <li key={item.key}>
+            <li key={item.key} className={item.separar ? "lg:mt-2 lg:border-t lg:border-border lg:pt-2" : undefined}>
               <Link
                 href={item.href}
                 aria-current={current ? "page" : undefined}
@@ -32,7 +36,19 @@ export function AdminNav({ active }: { active: AdminSection }) {
                   current ? "bg-text text-bg" : "text-text-muted hover:bg-surface-2 hover:text-text"
                 }`}
               >
-                <Icon className="hidden h-4 w-4 shrink-0 lg:block" aria-hidden="true" />
+                {item.paso ? (
+                  <>
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${current ? "bg-bg text-text" : "bg-surface-2 text-text"}`}
+                  >
+                    {item.paso}
+                  </span>
+                  <span className="sr-only">Paso {item.paso}:</span>
+                  </>
+                ) : (
+                  <Icon className="hidden h-4 w-4 shrink-0 lg:block" aria-hidden="true" />
+                )}
                 {item.label}
               </Link>
             </li>

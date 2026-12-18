@@ -10,11 +10,11 @@ type Paso = { titulo: string; texto: string; ojo?: string };
 const antes: Paso[] = [
   {
     titulo: "Crea el lote",
-    texto: "Panel → Crear lote. Elige el tipo de tarjeta y la cantidad. Descarga la planilla o imprime la hoja con los QR.",
+    texto: "Panel → ① Crear lote. Elige el tipo de tarjeta y la cantidad. Aparece la lista de chips por grabar.",
   },
   {
     titulo: "Graba cada chip",
-    texto: "En NFC Tools: Escribir → Agregar un registro → URL. Pega el «enlace para grabar en el chip» y acércalo. Revisa con «Leer».",
+    texto: "Escanea el código de la fila con la cámara y copia el enlace. En NFC Tools: Escribir → Añadir un registro → URL/URI, pega y acerca el chip. Marca «Ya lo grabé».",
     ojo: "Nunca uses «Bloquear la etiqueta»: el chip ya no se podría cambiar.",
   },
   {
@@ -30,7 +30,7 @@ const venta: Paso[] = [
   },
   {
     titulo: "Registra la venta",
-    texto: "Panel → Ventas → Registrar venta. Anota nombre y celular, el producto y, en «Tarjetas que entregas», el enlace de cada tarjeta que le darás.",
+    texto: "Panel → ② Ventas → Registrar venta. Anota nombre y celular, el producto y, en «Tarjetas que entregas», el enlace de cada tarjeta que le darás.",
   },
   {
     titulo: "Crea el instructivo",
@@ -39,11 +39,11 @@ const venta: Paso[] = [
   },
   {
     titulo: "Prepara el pedido",
-    texto: "Junta la tarjeta y su instructivo impreso. Cambia el estado de la venta a «Preparando». Plazo: 2 días hábiles desde el pago.",
+    texto: "Junta la tarjeta y su instructivo impreso. En la venta, toca «Marcar lista para entregar». Plazo: 2 días hábiles desde el pago.",
   },
   {
     titulo: "Entrega",
-    texto: "Entrégalo en mano y muéstrale en un minuto: acerca la tarjeta a su celular y sigue el instructivo. Cambia el estado a «Entregada».",
+    texto: "Entrégalo en mano y muéstrale en un minuto: acerca la tarjeta a su celular y sigue el instructivo. Toca «Marcar como entregada».",
   },
 ];
 
@@ -57,7 +57,7 @@ const despues: Paso[] = [
 const problemas = [
   ["Perdió el código", "Abre la venta y crea el instructivo de nuevo."],
   ["Perdió la tarjeta", "Que la marque como perdida en su espacio, o tú la pausas en «Tarjetas»."],
-  ["Se arrepiente (10 días)", "Cambia la venta a «Cancelada»: las tarjetas sin usar vuelven a bodega. Devuelve el dinero."],
+  ["Se arrepiente (10 días)", "En la venta, toca «Cancelar venta»: las tarjetas sin usar vuelven a bodega. Devuelve el dinero."],
   ["La tarjeta falla", "Garantía de 6 meses: cambio, reparación o devolución, a elección del cliente."],
 ] as const;
 

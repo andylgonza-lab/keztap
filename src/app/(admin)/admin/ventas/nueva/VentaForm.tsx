@@ -9,7 +9,7 @@ import { registrarVenta, type VentaState } from "../actions";
 
 export type ProductoVenta = { id: string; nombre: string; precio_clp: number | null };
 
-const estadosIniciales: OrderEstado[] = ["pagada", "pendiente", "preparando", "enviada", "entregada"];
+const estadosIniciales: OrderEstado[] = ["pagada", "pendiente", "preparando", "entregada"];
 
 export function VentaForm({ productos }: { productos: ProductoVenta[] }) {
   const [state, action, pending] = useActionState<VentaState, FormData>(registrarVenta, {});
