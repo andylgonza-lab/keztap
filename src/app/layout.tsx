@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { ParticlesBackground } from "@/components/theme/ParticlesBackground";
 import { brand, siteUrl } from "@/config/brand";
 import { isStaticDemo } from "@/config/deploy";
 import { themes } from "@/config/design-tokens";
@@ -53,12 +52,12 @@ export const viewport: Viewport = {
  * Layout raíz: común a TODAS las páginas (incluidas, a futuro, /c/[slug]).
  * - Tema fijo: paleta B (azul, negro y menta), fondo oscuro y partículas
  *   (atributos en <html>; los colores salen de las variables de globals.css).
- * - Fondo degradado del tema + partículas NFC detrás del contenido.
+ * - Fondo degradado del tema detrás del contenido (las partículas se quitaron por rendimiento en celulares).
  * Header, footer y botones flotantes viven en app/(sitio)/layout.tsx.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={sora.variable} data-scroll-behavior="smooth" data-pal="b" data-mode="d" data-fx="on">
+    <html lang="es-CL" className={sora.variable} data-scroll-behavior="smooth" data-pal="b" data-mode="d">
       <body>
         <script
           type="application/ld+json"
@@ -69,7 +68,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(135deg,var(--bg),var(--bg2))] print:hidden"
           aria-hidden="true"
         />
-        <ParticlesBackground />
         <div className="relative z-[1] flex min-h-dvh flex-col">
           <MotionProvider>{children}</MotionProvider>
         </div>

@@ -124,7 +124,7 @@ export function YourCircle() {
                     strokeOpacity={on ? 1 : 0.6}
                     strokeWidth={on ? 0.9 : 0.5}
                     strokeDasharray="4 2"
-                    className="animate-circle-flow transition-[stroke-opacity,stroke-width] duration-300"
+                    className="transition-[stroke-opacity,stroke-width] duration-300"
                   />
                 </g>
               );

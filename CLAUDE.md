@@ -94,12 +94,14 @@ Valores comunes: `--card` = blanco al 88% en claro y blanco al 7% en oscuro; `--
 
 ### 5.3 Efecto de partículas NFC (componente `ParticlesBackground`)
 
+> **Quitado en diciembre de 2026** a pedido del dueño, porque hacía más lenta la página en celulares. No volver a agregarlo sin preguntar. Se conserva la descripción como referencia.
+
 Componente cliente con un `<canvas>` fijo a pantalla completa detrás del contenido (`position: fixed; pointer-events: none; z-index: 0`). Los eventos se escuchan en `window`.
 
 - **Nodos:** cantidad `min(floor(ancho × alto / 18000), 65)`, radio 1,5 a 3,5 px, velocidad 0,45, rebote en los bordes. Un tercio de los nodos usa `--pc2`; el resto, `--pc1`.
 - **Conexiones por proximidad:** línea entre nodos a menos de 110 px, con opacidad que baja con la distancia.
 - **Cursor o dedo:** línea en color `--pc2` hacia los nodos a menos de 140 px, como si acercaras un celular al chip.
-- **Ondas NFC:** al hacer clic o tocar, nace un círculo que se expande (hasta 240 px en escritorio y 200 px en celular) y se desvanece. Además, una onda automática desde el centro cada 3,2 segundos.
+- **Ondas NFC:** al hacer clic o tocar, nace un círculo que se expande (hasta 240 px en escritorio y 200 px en celular) y se desvanece. Sin onda automática desde el centro (se quitó en diciembre de 2026 porque distraía).
 - **Colores:** leer `--pc1` y `--pc2` con `getComputedStyle` al montar y cada vez que cambie el tema.
 - **Rendimiento:** `devicePixelRatio` máximo 2, `requestAnimationFrame`, pausar si `document.hidden`, limpiar listeners al desmontar, reiniciar al cambiar el tamaño de la ventana.
 - **Accesibilidad:** si `prefers-reduced-motion` está activo, no animar (dibujar un cuadro estático o nada). El interruptor "Partículas" del selector lo apaga, y esa preferencia también se guarda.
