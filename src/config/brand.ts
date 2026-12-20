@@ -19,11 +19,11 @@ export const brand = {
     "Tarjetas, pulseras y placas que llevan lo importante por ti: tu contacto, tus datos de emergencia, los de tu mascota, los papeles del auto o tus recuerdos. Acércalas a un celular y listo. No hay que instalar nada.",
   /**
    * Número de WhatsApp en formato internacional, SOLO dígitos (sin +, espacios
-   * ni guiones). Ejemplo: "569XXXXXXXX". Si queda vacío, el botón flotante de
-   * WhatsApp no se muestra.
+   * ni guiones). Ejemplo: "569XXXXXXXX". El real se lee de la variable de
+   * entorno NEXT_PUBLIC_WHATSAPP (en Vercel), para que no quede en el
+   * repositorio público. Sin ella se usa un número FICTICIO de ejemplo.
    */
-  // TODO: número FICTICIO mientras el repositorio sea público. Poner el real antes de vender.
-  whatsapp: "56900000000",
+  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(/\D/g, "") || "56900000000",
   /** Correo de contacto. */
   email: "contacto@keztap.cl",
   /** Usuario de Instagram sin @. TODO: confirmar. */
