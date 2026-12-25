@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { UnSoloAudio } from "@/components/ui/UnSoloAudio";
 import { Sora } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { brand, siteUrl } from "@/config/brand";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <div className="relative z-[1] flex min-h-dvh flex-col">
           <MotionProvider>{children}</MotionProvider>
+          <UnSoloAudio />
         </div>
       </body>
     </html>
