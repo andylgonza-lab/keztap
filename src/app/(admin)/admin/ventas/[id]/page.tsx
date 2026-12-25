@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminPage } from "@/components/admin/AdminNav";
+import { BorrarBoton } from "@/components/admin/BorrarBoton";
 import { Notice } from "@/components/ui/Field";
 import { productColors } from "@/config/design-tokens";
 import { canalLabel, requireAdmin } from "@/lib/admin";
@@ -11,6 +12,7 @@ import { hasSupabaseEnv } from "@/lib/env";
 import { formatCLP } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
+import { borrarVenta } from "../../borrar/actions";
 import type { VentaDetalle } from "../actions";
 import { EstadoVenta } from "../EstadoVenta";
 import { InstructivoPanel } from "./InstructivoPanel";
@@ -132,6 +134,27 @@ async function Venta({ params, searchParams }: PageProps<"/admin/ventas/[id]">) 
           ) : (
             <Notice>Esta venta no tiene tarjetas asignadas, así que no hay instructivo que crear.</Notice>
           )}
+        </section>
+
+        <section aria-labelledby="borrar-venta" className="border-t border-border pt-6 print:hidden">
+          <h2 id="borrar-venta" className="text-sm font-semibold">Borrar esta venta</h2>
+          <p className="mt-1 mb-3 max-w-2xl text-sm text-text-muted">
+            Para ventas de prueba o registradas por error. Si la venta no se concretó, mejor usa Cancelar venta: queda en
+            tu historial.
+          </p>
+          <BorrarBoton
+            action={borrarVenta}
+            campos={{ id: v.id }}
+            etiqueta="Borrar venta"
+            grande
+            titulo={`¿Borrar la venta N° ${v.numero}?`}
+            aviso={
+              <>
+                <p>Se borran la venta, sus productos y pagos.</p>
+                <p>Las tarjetas que nadie dejó lista vuelven a bodega. Las que ya funcionan siguen funcionando.</p>
+              </>
+            }
+          />
         </section>
       </div>
     </AdminPage>

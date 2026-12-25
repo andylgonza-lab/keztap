@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { BorrarBoton } from "@/components/admin/BorrarBoton";
 import { formatActivationCode } from "@/lib/activation-code";
 import type { ProductKind } from "@/config/design-tokens";
 import type { TagEstado } from "@/lib/tags";
+import { borrarTarjeta } from "../borrar/actions";
 import { accionTarjeta, type TagActionState } from "./actions";
 
 type Accion = { value: "vendido" | "inventario" | "suspendida" | "activa" | "codigo" | "renovar" | "premium" | "basico"; label: string; confirm?: string };
@@ -50,19 +52,22 @@ function accionesBase(estado: TagEstado, conDueno: boolean, tipo: ProductKind): 
 /** Botones de acción de una fila del inventario. */
 export function TagActions({
   id,
+  slug,
   estado,
-  conDueno,
+  duenoEmail,
   tipo,
   plan,
 }: {
   id: string;
+  slug: string;
   estado: TagEstado;
-  conDueno: boolean;
+  duenoEmail: string | null;
   tipo: ProductKind;
   /** Solo en Recuerdos. */
   plan?: "basico" | "premium";
 }) {
   const [state, action, pending] = useActionState<TagActionState, FormData>(accionTarjeta, {});
+  const conDueno = Boolean(duenoEmail);
   const acciones = accionesPara(estado, conDueno, tipo, plan);
 
   return (
@@ -95,6 +100,24 @@ export function TagActions({
           </button>
         ))}
       </form>
+      <BorrarBoton
+        action={borrarTarjeta}
+        campos={{ id }}
+        titulo={`¿Borrar la tarjeta ${slug}?`}
+        aviso={
+          conDueno ? (
+            <>
+              <p>
+                Es de <strong className="break-all text-text">{duenoEmail}</strong>. Se borrarán su página y todo lo que
+                guardó en ella (fotos, documentos, recuerdos).
+              </p>
+              <p>Si solo quieres que deje de verse, usa Pausar.</p>
+            </>
+          ) : (
+            <p>La tarjeta desaparece del inventario. Si alguien acerca el chip, verá que no existe.</p>
+          )
+        }
+      />
       <div aria-live="polite" className="text-xs">
         {state.error && <p className="font-medium text-danger-text">{state.error}</p>}
         {state.ok && <p className="text-text-muted">{state.ok}</p>}

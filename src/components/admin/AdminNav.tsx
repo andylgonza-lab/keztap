@@ -1,4 +1,4 @@
-import { BookOpen, LayoutDashboard, Nfc, PackagePlus, ShoppingBag } from "lucide-react";
+import { BookOpen, LayoutDashboard, Nfc, PackagePlus, ShoppingBag, Users } from "lucide-react";
 import Link from "next/link";
 
 /**
@@ -10,6 +10,7 @@ const items = [
   { href: "/admin/lotes/nuevo", label: "Crear lote", key: "lote", icon: PackagePlus, paso: 1, separar: false },
   { href: "/admin/ventas", label: "Ventas", key: "ventas", icon: ShoppingBag, paso: 2, separar: false },
   { href: "/admin/tarjetas", label: "Tarjetas", key: "tarjetas", icon: Nfc, paso: null, separar: true },
+  { href: "/admin/clientes", label: "Clientes", key: "clientes", icon: Users, paso: null, separar: false },
   { href: "/admin/guia", label: "Guía", key: "guia", icon: BookOpen, paso: null, separar: false },
 ] as const;
 

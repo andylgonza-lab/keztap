@@ -39,6 +39,12 @@ export function adminErrorMessage(message: string | undefined): string {
       return "Una de las tarjetas no corresponde a los productos de la venta (o sobran tarjetas).";
     case "tarjeta_no_existe":
       return "Una de las tarjetas no existe. Revisa los enlaces.";
+    case "no_existe":
+      return "Eso ya no existe. Puede que alguien lo haya borrado antes.";
+    case "lote_con_duenos":
+      return "Ese lote tiene tarjetas que un cliente ya dejó lista. Bórralas una por una desde la lista.";
+    case "es_admin":
+      return "No se puede borrar la cuenta de un administrador.";
     default:
       return "Algo no salió bien de nuestro lado. Inténtalo de nuevo en un momento.";
   }

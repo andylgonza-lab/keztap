@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminPage } from "@/components/admin/AdminNav";
+import { BorrarBoton } from "@/components/admin/BorrarBoton";
 import { FiltrosAuto } from "@/components/admin/FiltrosAuto";
 import { EstadoChip } from "@/components/admin/EstadoChip";
 import { buttonClasses } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import { adminEstadoLabel, requireAdmin } from "@/lib/admin";
 import { chipUrl, hasSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { tagTipoLabel, type TagEstado } from "@/lib/tags";
+import { borrarLote } from "../borrar/actions";
 import { TagActions } from "./TagActions";
 
 export const metadata: Metadata = { title: "Tarjetas" };
@@ -133,6 +135,34 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
         </div>
       </FiltrosAuto>
 
+      {typeof sp.borrado === "string" && (
+        <div className="mb-4">
+          <Notice tone="ok">
+            Listo, el lote “{sp.borrado.slice(0, 60)}” quedó borrado.
+            {sp.archivos === "0" && " Algunos archivos no se pudieron borrar."}
+          </Notice>
+        </div>
+      )}
+
+      {filtros.lote && total > 0 && !filtros.tipo && !filtros.estado && !filtros.q && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-sm">
+          <p className="text-text-muted">
+            Estás viendo el lote <strong className="text-text">{filtros.lote}</strong>.
+          </p>
+          <BorrarBoton
+            action={borrarLote}
+            campos={{ lote: filtros.lote }}
+            etiqueta="Borrar lote completo"
+            titulo={`¿Borrar las ${total} tarjetas del lote “${filtros.lote}”?`}
+            aviso={
+              <p>
+                Solo se puede si ninguna tiene dueño. Si alguna ya la dejó lista un cliente, bórrala aparte desde su fila.
+              </p>
+            }
+          />
+        </div>
+      )}
+
       <p className="mb-3 text-sm text-text-muted" aria-live="polite">
         {total === 0 ? "No hay tarjetas con esos filtros." : `${total} ${total === 1 ? "tarjeta" : "tarjetas"}`}
       </p>
@@ -195,8 +225,9 @@ async function Tarjetas({ searchParams }: Pick<PageProps<"/admin/tarjetas">, "se
                   <td className="px-4 py-3">
                     <TagActions
                       id={r.id}
+                      slug={r.slug}
                       estado={r.estado}
-                      conDueno={Boolean(r.dueno_email)}
+                      duenoEmail={r.dueno_email}
                       tipo={r.tipo}
                       plan={r.tipo === "recuerdo" ? (planPorId.get(r.id) === "premium" ? "premium" : "basico") : undefined}
                     />

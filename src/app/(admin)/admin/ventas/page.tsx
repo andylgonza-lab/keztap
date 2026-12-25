@@ -91,6 +91,11 @@ async function Ventas({ searchParams }: Pick<PageProps<"/admin/ventas">, "search
         </Link>
       }
     >
+      {sp.borrada === "1" && (
+        <div className="mb-4">
+          <Notice tone="ok">Listo, la venta quedó borrada.</Notice>
+        </div>
+      )}
       {nueva && (
         <div className="mb-4">
           <Notice tone="ok">Listo, la venta N° {nueva} quedó registrada.</Notice>
