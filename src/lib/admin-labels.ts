@@ -61,3 +61,6 @@ export const canalLabel: Record<string, string> = {
   presencial: "En persona",
   otro: "Otro",
 };
+
+/** Resultado de un borrado desde el panel (botón BorrarBoton). */
+export type BorrarState = { error?: string; ok?: string };

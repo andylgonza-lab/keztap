@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { adminErrorMessage, requireAdmin } from "@/lib/admin";
+import type { BorrarState } from "@/lib/admin-labels";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,8 +14,6 @@ import { createClient } from "@/lib/supabase/server";
  * Storage, con la clave secreta, porque Postgres no puede hacerlo.
  * Toda acción exige escribir BORRAR, para que no pase por un toque.
  */
-
-export type BorrarState = { error?: string; ok?: string };
 
 type Ruta = { bucket: string; path: string };
 const BUCKETS = ["avatars", "vehicle-documents", "memories"] as const;

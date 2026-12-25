@@ -2,7 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { useActionState, useId, useState } from "react";
-import type { BorrarState } from "@/app/(admin)/admin/borrar/actions";
+import type { BorrarState } from "@/lib/admin-labels";
 
 /**
  * Botón "Borrar" del panel. Al tocarlo se abre un aviso que explica qué se
