@@ -5,7 +5,8 @@ import { SLUG_PATTERN } from "@/lib/slug";
 
 /**
  * Proxy (antes "middleware"): corre antes de cada página de la cuenta.
- *   1. Renueva la sesión de Supabase (cookies) si está por vencer.
+ *   1. Renueva la sesión de Supabase (cookies) si está por vencer, también
+ *      en /c/[slug] cuando quien abre la tarjeta tiene sesión.
  *   2. Si no hay sesión y se pide /mi-espacio o /admin, manda a /ingresar.
  *   3. Si ya hay sesión y se abre /ingresar, manda a /mi-espacio.
  *
@@ -16,12 +17,17 @@ import { SLUG_PATTERN } from "@/lib/slug";
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // /c/[slug]: página pública, sin sesión. Solo filtramos direcciones mal
-  // formadas para responder un 404 real sin tocar la base de datos.
+  // /c/[slug]: página pública. Las direcciones mal formadas reciben un 404
+  // real sin tocar la base de datos. Si quien la abre no tiene sesión, sigue
+  // directo. Si tiene sesión (la dueña), se renueva aquí: la página la usa
+  // para abrir sin clave la tarjeta de conductor y los recuerdos propios, y
+  // una página no puede guardar la sesión renovada. Sin esto, pasada una hora
+  // la sesión vencía en /c/ y se pedía la clave igual (o se cerraba la sesión).
   if (pathname.startsWith("/c/")) {
     const slug = pathname.slice(3).replace(/\/$/, "");
-    if (SLUG_PATTERN.test(slug)) return NextResponse.next();
-    return NextResponse.rewrite(new URL("/no-encontrado", request.url));
+    if (!SLUG_PATTERN.test(slug)) return NextResponse.rewrite(new URL("/no-encontrado", request.url));
+    const conSesion = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+    if (!conSesion) return NextResponse.next();
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
