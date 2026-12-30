@@ -39,7 +39,6 @@ export function Header() {
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
             Emprendimiento de {brand.ciudad}
-            <span className="hidden sm:inline"> · Entrega en mano en {brand.zonaEntrega}</span>
           </span>
         </p>
       </div>
