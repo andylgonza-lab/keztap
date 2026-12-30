@@ -3,7 +3,6 @@
  * (se renderizan en el servidor; solo usan <Reveal> para aparecer).
  */
 import {
-  Baby,
   Briefcase,
   Car,
   Check,
@@ -14,11 +13,9 @@ import {
   KeyRound,
   Lock,
   MessageCircle,
-  PartyPopper,
   PawPrint,
   Trash2,
   UserPlus,
-  UserRound,
   Users,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
@@ -103,21 +100,9 @@ export function Circle() {
 const useCases: { kind: ProductKind; icon: typeof Users; title: string; text: string; nota?: string }[] = [
   {
     kind: "sos",
-    icon: UserRound,
-    title: "Salió a comprar pan y no supo volver",
-    text: "Tu abuelo o tu papá tiene Alzheimer. Una mañana sale solo y se confunde de calle. Una vecina lo ve perdido, acerca su celular a la pulsera y ve tu nombre y tu número. Te llama, y en vez de horas de angustia, son unos minutos.",
-  },
-  {
-    kind: "sos",
     icon: HeartHandshake,
     title: "Cuando no puede decir quién es",
-    text: "Tu hijo tiene autismo. En un lugar con mucha gente se asusta y no logra hablar. Quien lo ayuda acerca su celular a la pulsera: ve su nombre, que tiene autismo, cómo tranquilizarlo y a quién llamar.",
-  },
-  {
-    kind: "sos",
-    icon: Users,
-    title: "Un segundo y ya no estaba",
-    text: "En la playa, en el mall o en una fiesta. Te das vuelta y tu hijo no está. Quien lo encuentra acerca su celular a la pulsera y te llama. Él no necesita saberse tu número de memoria.",
+    text: "Tienes un familiar con Alzheimer que se pierde. O un hijo con autismo que se asusta entre la gente, o que sufre una crisis y no logra hablar. O estás en la playa, te das vuelta y ya no ves a tu hijo. En todos estos casos, quien lo encuentra acerca su celular a la pulsera, ve su información y sabe con quién comunicarse. En minutos ya están hablando.",
   },
   {
     kind: "mascota",
@@ -129,45 +114,33 @@ const useCases: { kind: ProductKind; icon: typeof Users; title: string; text: st
     kind: "conductor",
     icon: Car,
     title: "Control de Carabineros",
-    text: "Te paran en un control y te piden los documentos del auto. En vez de vaciar la guantera, abres tu tarjeta con tu clave: padrón, permiso de circulación, revisión técnica y SOAP, todo en un mismo lugar.",
+    text: "Te piden los documentos del auto. En vez de vaciar la guantera, abres tu tarjeta con tu clave: padrón, permiso de circulación, revisión técnica y SOAP, todo en un mismo lugar.",
     nota: "Lleva siempre los documentos que exige la ley.",
   },
   {
     kind: "presentacion",
     icon: Briefcase,
     title: "Te presentas en un segundo",
-    text: "Conoces a alguien en una reunión o en una feria. En vez de buscar una tarjeta de papel que terminará en un cajón, acercas la tuya a su celular. Ya tiene tu WhatsApp, tus redes y a qué te dedicas.",
+    text: "Conoces a alguien en una reunión o en una feria. En vez de una tarjeta de papel que terminará en un cajón, acercas la tuya a su celular. Ya tiene tu WhatsApp, tus redes y a qué te dedicas.",
   },
   {
     kind: "recuerdo",
     icon: Flower2,
-    title: "Su voz, cuando quieras escucharla",
-    text: "Tu papá ya no está, pero tienes sus audios de WhatsApp, sus fotos y sus chats. Los guardas en un recuerdo. Cuando lo extrañas, acercas el celular y vuelves a escuchar su voz.",
-  },
-  {
-    kind: "recuerdo",
-    icon: PartyPopper,
-    title: "Ese día que solo vives una vez",
-    text: "Un matrimonio, unos 15 años, un aniversario o el primer cumpleaños de tu hija. Las fotos, los audios de los invitados y los saludos quedan juntos, listos para revivirlos cada vez que quieras.",
-  },
-  {
-    kind: "recuerdo",
-    icon: Baby,
-    title: "Escucha los latidos de tu bebé",
-    text: "En la ecografía escuchaste su corazón por primera vez. Guarda ese audio junto a las imágenes de la eco y compártelo con los abuelos y los tíos. Algún día se lo podrás mostrar a tu hijo o hija.",
+    title: "Lo que no quieres olvidar",
+    text: "La voz de tu papá en sus audios de WhatsApp. Las fotos y los saludos de un matrimonio o unos 15 años. Los latidos de tu bebé en la ecografía. Todo queda guardado en un recuerdo, y lo vuelves a vivir con solo acercar el celular.",
   },
 ];
 
 export function UseCases() {
   return (
-    <section aria-labelledby="casos-title" className="border-y border-border bg-surface/40 py-20 sm:py-28">
+    <section aria-labelledby="casos-title" className="border-y border-border bg-surface/40 py-16 sm:py-20">
       <div className="container-page">
         <SectionHeading
           id="casos-title"
           eyebrow="En la vida real"
           title="Momentos en que hace la diferencia"
         />
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {useCases.map((u, i) => {
             const color = productColors[u.kind];
             const product = getProduct(u.kind);
@@ -176,18 +149,18 @@ export function UseCases() {
                 as="li"
                 key={u.title}
                 delay={(i % 3) * 0.08}
-                className="flex flex-col rounded-[var(--radius-card)] border border-border bg-surface p-6"
+                className="flex flex-col rounded-2xl border border-border bg-surface p-5 last:sm:col-span-2 lg:col-span-2 lg:[&:nth-child(4)]:col-start-2 last:lg:col-span-2"
               >
                 <span
-                  className="grid h-11 w-11 place-items-center rounded-xl text-ink"
+                  className="grid h-9 w-9 place-items-center rounded-lg text-ink"
                   style={{ background: color }}
                 >
-                  <u.icon className="h-5 w-5" aria-hidden="true" />
+                  <u.icon className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 font-display text-lg font-bold">“{u.title}”</h3>
-                <p className="mt-2 leading-relaxed text-text-muted">{u.text}</p>
+                <h3 className="mt-4 font-display text-base font-bold">“{u.title}”</h3>
+                <p className="mt-2 text-sm leading-relaxed text-text-muted">{u.text}</p>
                 {u.nota && <p className="mt-2 text-sm font-medium">{u.nota}</p>}
-                <p className="mt-auto flex items-center gap-2 pt-4 text-sm font-medium text-text-muted">
+                <p className="mt-auto flex items-center gap-2 pt-3 text-xs font-medium text-text-muted">
                   <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
                   {product.name}
                 </p>
@@ -206,23 +179,23 @@ export function UseCases() {
 const privacy = [
   {
     icon: EyeOff,
-    title: "Tú decides qué se ve",
-    text: "Eliges uno por uno los datos que aparecen. Lo que no marques, no lo ve nadie.",
+    title: "Tu salud, a tu manera",
+    text: "En la pulsera SOS marcas uno por uno los datos de salud que aparecen. Lo que no marques, no lo ve nadie.",
   },
   {
     icon: KeyRound,
     title: "Lo delicado, con clave",
-    text: "Los papeles del auto y los recuerdos que quieras proteger se abren solo con tu clave. La guardamos de forma que ni nosotros podemos leerla.",
+    text: "Los papeles del auto se abren solo con tu clave. Tus recuerdos también, si así lo quieres. Ni nosotros podemos ver tu clave.",
   },
   {
     icon: Lock,
     title: "Guardado con cuidado",
-    text: "Tus documentos y recuerdos no quedan a la vista de cualquiera. Cuando los abres, el acceso dura solo unos minutos.",
+    text: "Tus documentos y recuerdos no quedan abiertos en internet. Cada vez que los abres, el permiso para verlos dura solo unos minutos.",
   },
   {
     icon: Trash2,
     title: "Cambias o borras cuando quieras",
-    text: "Puedes cambiar o borrar tus datos cuando quieras. Y si pierdes tu tarjeta, la marcas como perdida desde tu espacio y deja de mostrarse.",
+    text: "Desde tu espacio corriges o eliminas tus datos en cualquier momento. Si pierdes tu tarjeta, la marcas como perdida y deja de mostrarse.",
   },
 ];
 
@@ -234,8 +207,8 @@ export function Privacy() {
           <SectionHeading
             id="privacidad-title"
             eyebrow="Privacidad"
-            title="Tu información es tuya"
-            description="Tú decides qué se muestra y a quién. Lo más delicado, como tus datos de salud o tus documentos, lo cuidamos con especial atención."
+            title="La información es tuya"
+            description="En tu página se ve solo lo que tú escribes. Lo más delicado, como tus datos de salud, los papeles del auto o tus recuerdos, tiene protección extra: eliges qué mostrar o lo dejas con clave."
             align="left"
           />
           <Reveal className="mt-8 rounded-2xl border border-border bg-surface p-6 text-sm leading-relaxed text-text-muted">
