@@ -2,8 +2,17 @@ import { ArrowRight } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Counter } from "@/components/motion/Counter";
 import { CardProfileView } from "@/components/profile/CardProfileView";
+import { PetProfileView } from "@/components/profile/PetProfileView";
 import { ButtonLink } from "@/components/ui/Button";
-import { HeroPhone } from "./HeroPhone";
+import { HeroConductor } from "./HeroConductor";
+import { HeroPhone, type HeroSlide } from "./HeroPhone";
+
+/** Lo que se acerca al celular en cada vuelta del hero (datos de ejemplo). */
+const heroSlides: HeroSlide[] = [
+  { key: "tarjeta", variant: "presentacion", label: "Tarjeta de presentación", profile: <CardProfileView compact /> },
+  { key: "mascota", variant: "mascota", label: "Placa para mascotas", profile: <PetProfileView compact /> },
+  { key: "conductor", variant: "conductor", label: "Tarjeta de conductor", profile: <HeroConductor /> },
+];
 
 const stats = [
   { value: 5, label: "formas de llevar lo importante" },
@@ -56,7 +65,7 @@ export function Hero() {
               <p className="px-8 text-xs text-text-muted">Acerca una tarjeta y se abre su página</p>
             </div>
           }
-          profile={<CardProfileView compact />}
+          slides={heroSlides}
         />
       </div>
 
