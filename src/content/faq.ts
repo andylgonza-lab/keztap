@@ -72,7 +72,7 @@ export const faqs: { grupo: GrupoFaq; q: string; a: string }[] = [
   {
     grupo: "productos",
     q: "¿Por cuánto tiempo se guardan mis recuerdos?",
-    a: "La compra incluye 3 años desde que dejas lista tu tarjeta. Después puedes renovarlo año a año por $9.990, sea Básico o Premium: un monto simbólico que cubre lo que cuesta guardar tus archivos. Te avisamos en tu espacio 2 meses antes. Si no se renueva, deja de mostrarse, pero guardamos tus archivos 90 días más para que los descargues. Y cuando quieras, puedes bajar una copia de todo con un botón.",
+    a: "La compra incluye 2 años desde que dejas lista tu tarjeta. Después puedes renovarlo año a año por $9.990, sea Básico o Premium: un monto simbólico que cubre lo que cuesta guardar tus archivos. Te avisamos en tu espacio 2 meses antes. Si no se renueva, deja de mostrarse, pero guardamos tus archivos 90 días más para que los descargues. Y cuando quieras, puedes bajar una copia de todo con un botón.",
   },
   {
     grupo: "productos",

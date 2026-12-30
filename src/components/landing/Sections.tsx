@@ -265,7 +265,7 @@ const planIncludes: Record<ProductKind, string[]> = {
     "Llavero, tarjeta o sticker",
     "Básico: 100 MB, chats solo con su texto",
     "Premium: 250 MB, chats completos con fotos y audios",
-    `3 años incluidos; después, ${formatCLP(RENOVACION_ANUAL)} al año`,
+    `2 años incluidos; después, ${formatCLP(RENOVACION_ANUAL)} al año`,
   ],
 };
 

@@ -17,7 +17,7 @@ const resumen = [
   "Compras una tarjeta, pulsera o placa, y con ella una página que tú manejas desde tu espacio.",
   "Por ahora entregamos en mano en Los Álamos y en las comunas cercanas.",
   "Tienes 10 días para arrepentirte desde que la recibes, y 6 meses de garantía si falla.",
-  `Los Recuerdos incluyen 3 años. Después se renuevan por ${formatCLP(RENOVACION_ANUAL)} al año.`,
+  `Los Recuerdos incluyen 2 años. Después se renuevan por ${formatCLP(RENOVACION_ANUAL)} al año.`,
   "Los productos no tienen GPS y no reemplazan a los servicios de emergencia ni a tus documentos.",
 ];
 
@@ -117,7 +117,7 @@ export default function TerminosPage() {
           y audios. Los videos no se guardan.
         </p>
         <p>
-          La compra incluye 3 años de alojamiento, contados desde que se deja lista la tarjeta.
+          La compra incluye 2 años de alojamiento, contados desde que se deja lista la tarjeta.
           Después se puede renovar año a año por {formatCLP(RENOVACION_ANUAL)}, en ambos planes, un
           monto simbólico que cubre los costos de servidor y almacenamiento. Avisamos en tu espacio
           desde 60 días antes del vencimiento. Si no se renueva, el recuerdo deja de mostrarse y los

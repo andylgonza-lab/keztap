@@ -5,7 +5,7 @@
  * - Sin video por ahora (pesa demasiado para el plan gratis de Supabase).
  * - Plan Básico: 100 MB, chats solo texto. Plan Premium: 250 MB, chats
  *   completos (fotos, stickers y notas de voz). Hasta 50 MB por archivo.
- * - 3 años incluidos desde que se deja lista la tarjeta. Después se renueva
+ * - 2 años incluidos desde que se deja lista la tarjeta. Después se renueva
  *   año a año por un monto simbólico (RENOVACION_ANUAL). Avisamos desde
  *   60 días antes; al vencer, la página deja de verse y los archivos se
  *   guardan 90 días más para renovar o descargar.

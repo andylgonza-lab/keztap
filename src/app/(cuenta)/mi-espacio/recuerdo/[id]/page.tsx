@@ -221,8 +221,8 @@ async function Editor({ params, searchParams }: PageProps<"/mi-espacio/recuerdo/
           Tus archivos se guardan en un lugar privado. Cada vez que alguien abre tu recuerdo, los enlaces duran solo un
           rato.{" "}
           {mem?.vence_at
-            ? `Se muestra hasta el ${formatearFechaHora(mem.vence_at)}: 3 años desde que dejaste lista tu tarjeta. Después se renueva por ${formatCLP(RENOVACION_ANUAL)} al año.`
-            : `Se muestra durante 3 años desde que dejaste lista tu tarjeta. Después se renueva por ${formatCLP(RENOVACION_ANUAL)} al año.`}{" "}
+            ? `Se muestra hasta el ${formatearFechaHora(mem.vence_at)}: 2 años desde que dejaste lista tu tarjeta. Después se renueva por ${formatCLP(RENOVACION_ANUAL)} al año.`
+            : `Se muestra durante 2 años desde que dejaste lista tu tarjeta. Después se renueva por ${formatCLP(RENOVACION_ANUAL)} al año.`}{" "}
           Si no se renueva, guardamos los archivos {DIAS_GRACIA} días más para que los descargues.
         </span>
       </p>

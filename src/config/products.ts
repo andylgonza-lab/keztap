@@ -55,7 +55,8 @@ export const products: Product[] = [
     short: "Habla por ti cuando tú no puedes.",
     description:
       "Si alguna vez no puedes explicar lo que te pasa, tu pulsera lo hace por ti: quién eres, qué necesitan saber y a quién llamar. Tú eliges qué información se muestra.",
-    price: 39990,
+    // Sin stock por ahora (dic. 2026): "Próximamente". Precio guardado: $39.990.
+    price: null,
     formats: ["Pulsera de silicona", "Llavero", "Sticker"],
     features: [
       "A quién llamar, a un toque",
@@ -72,7 +73,8 @@ export const products: Product[] = [
     short: "Para que vuelva a casa.",
     description:
       "Si tu mascota se pierde, quien la encuentre acerca su celular a la placa y ve su nombre, su foto y a quién llamar. Puede escribirte por WhatsApp y contarte dónde está. La placa no tiene GPS.",
-    price: 19990,
+    // Sin stock por ahora (dic. 2026): "Próximamente". Precio guardado: $19.990.
+    price: null,
     formats: ["Placa para el collar", "Llavero"],
     features: [
       "Su foto, su nombre y cómo cuidarla",
@@ -113,7 +115,7 @@ export const products: Product[] = [
       "Fotos, audios y chats de WhatsApp",
       "Premium: el chat completo, con fotos y notas de voz",
       "Solo para ti, con clave o para todos",
-      "3 años incluidos; después, renovación anual de $9.990",
+      "2 años incluidos; después, renovación anual de $9.990",
     ],
     image: "/productos/recuerdo.webp",
     imageIsReference: true,

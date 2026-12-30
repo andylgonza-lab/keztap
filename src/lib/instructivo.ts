@@ -49,7 +49,7 @@ export function pasoDelProducto(tipo: ProductKind, plan: InstructivoTarjeta["pla
     case "conductor":
       return "Crea una clave de 6 a 8 números: se pedirá para ver tus documentos. No la anotes junto a la tarjeta.";
     case "recuerdo":
-      return `${plan === "premium" ? "Tu plan es Premium. " : plan === "basico" ? "Tu plan es Básico. " : ""}Elige quién puede verlo: solo tú, con clave o todos. Incluye 3 años; te avisamos antes de que venza.`;
+      return `${plan === "premium" ? "Tu plan es Premium. " : plan === "basico" ? "Tu plan es Básico. " : ""}Elige quién puede verlo: solo tú, con clave o todos. Incluye 2 años; te avisamos antes de que venza.`;
   }
 }
 
