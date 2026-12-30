@@ -8,14 +8,12 @@ import {
   Check,
   EyeOff,
   Flower2,
-  Gift,
   HeartHandshake,
   KeyRound,
   Lock,
   MessageCircle,
   PawPrint,
   Trash2,
-  UserPlus,
   Users,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
@@ -258,25 +256,6 @@ export function Privacy() {
 /* ------------------------------------------------------------------ */
 /* 8. Planes y precios                                                 */
 /* ------------------------------------------------------------------ */
-/** Promociones que vienen. Sin precio hasta definirlo (se muestran como "Próximamente"). */
-const promos = [
-  {
-    icon: Users,
-    title: "Pack familia",
-    text: "Pulseras SOS para tus papás, tus hijos y para ti, a mejor precio por llevar varias.",
-  },
-  {
-    icon: Gift,
-    title: "Para ti y los tuyos",
-    text: "Tu tarjeta de presentación y una pulsera SOS, juntas.",
-  },
-  {
-    icon: UserPlus,
-    title: "Recomienda a alguien",
-    text: "Si alguien compra porque tú le contaste, los dos reciben un descuento en su próxima compra.",
-  },
-];
-
 const planIncludes: Record<ProductKind, string[]> = {
   presentacion: ["Tu tarjeta, lista para acercar", "Tu página, que cambias cuando quieras", "Botón para guardarte en contactos"],
   sos: ["Tu pulsera de silicona", "Tú eliges qué datos se ven", "Tus contactos de emergencia"],
@@ -364,32 +343,6 @@ export function Pricing({ products }: { products: Product[] }) {
             );
           })}
         </ul>
-
-        <div className="mt-14">
-          <h3 className="text-center font-display text-xl font-bold">Promociones</h3>
-          <p className="mt-2 text-center text-sm text-text-muted">Estamos preparándolas. Si te interesa alguna, escríbenos y te avisamos.</p>
-          <ul className="mt-6 grid gap-5 md:grid-cols-3">
-            {promos.map((promo, i) => (
-              <Reveal
-                as="li"
-                key={promo.title}
-                delay={i * 0.06}
-                className="flex gap-4 rounded-[var(--radius-card)] border border-dashed border-border bg-surface/70 p-5"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-acc">
-                  <promo.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">{promo.title}</span>
-                    <span className="rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">Próximamente</span>
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{promo.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
 
         <p className="mt-8 text-center text-xs text-text-muted">
           Precios de referencia: pueden cambiar antes del lanzamiento. {/* TODO: confirmar si incluyen IVA */}

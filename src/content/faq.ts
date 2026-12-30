@@ -36,11 +36,6 @@ export const faqs: { grupo: GrupoFaq; q: string; a: string }[] = [
   },
   {
     grupo: "usar",
-    q: "Si la pierdo, ¿puedo pedir otra con mis mismos datos?",
-    a: "Próximamente. Estamos preparando la reposición: te entregaremos una nueva con todo lo que ya tenías, sin volver a llenar nada.",
-  },
-  {
-    grupo: "usar",
     q: "¿Necesita pilas o cargarse?",
     a: "No, nunca. Funciona con la energía del celular que se acerca.",
   },
