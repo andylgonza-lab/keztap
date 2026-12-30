@@ -11,12 +11,12 @@ export type FotoVisor = { id: string; titulo: string | null; url: string };
 export function VisorFotos({
   fotos,
   indice,
-  demo = false,
   onCambiar,
   onCerrar,
 }: {
   fotos: FotoVisor[];
   indice: number;
+  /** Ya no cambia nada: el ejemplo trae fotos reales de uso libre. */
   demo?: boolean;
   onCambiar: (i: number) => void;
   onCerrar: () => void;
@@ -77,7 +77,7 @@ export function VisorFotos({
         </div>
 
         <div className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-2" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-          {demo || !foto.url ? (
+          {!foto.url ? (
             <div className="grid aspect-square w-full max-w-md place-items-center rounded-2xl bg-gradient-to-br from-recuerdo/35 to-surface-2 text-text-muted">
               <span className="flex flex-col items-center gap-1 text-xs">
                 <ImageIcon className="h-6 w-6" aria-hidden="true" />

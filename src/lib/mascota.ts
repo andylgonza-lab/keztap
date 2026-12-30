@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assetPath } from "@/config/deploy";
 import { normalizePhone } from "@/lib/phone";
 import { MAX_CONTACTOS, type SosContacto } from "@/lib/sos";
 
@@ -128,7 +129,7 @@ export const demoPet: PetData = {
   cuidados: "Es asustadizo: no lo persigas, llámalo por su nombre y agáchate.",
   tiene_microchip: true,
   recompensa: true,
-  fotoUrl: null,
+  fotoUrl: assetPath("/ejemplos/toby.webp"),
   contactos: [
     { nombre: "Valentina Soto", relacion: "Dueña", telefono: "+56 9 0000 0003" },
     { nombre: "Diego Soto", relacion: "Dueño", telefono: "+56 9 0000 0004" },

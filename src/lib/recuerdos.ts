@@ -11,6 +11,8 @@
  *   guardan 90 días más para renovar o descargar.
  */
 
+import { assetPath } from "@/config/deploy";
+
 /** Renovación por 1 año, después de los 3 incluidos (CLP). Cubre servidor y almacenamiento. */
 export const RENOVACION_ANUAL = 9990;
 
@@ -225,7 +227,7 @@ export type RecuerdoAbierto = {
   elementos: ElementoAbierto[];
 };
 
-/** Datos ficticios para el ejemplo (clave: 123456). Las fotos son marcadores, no fotos reales. */
+/** Datos ficticios para el ejemplo (clave: 123456). Fotos de uso libre (Unsplash) en /public/ejemplos; los audios son marcadores. */
 export const DEMO_CLAVE_RECUERDO = "123456";
 export const demoRecuerdo: RecuerdoAbierto = {
   titulo: "Los recuerdos de la abuela Rosa",
@@ -233,12 +235,12 @@ export const demoRecuerdo: RecuerdoAbierto = {
   portadaId: "d1",
   fotoId: "d3",
   elementos: [
-    { id: "d1", tipo: "imagen", titulo: "Navidad en familia", url: "" },
-    { id: "d2", tipo: "imagen", titulo: "El jardín", url: "" },
-    { id: "d3", tipo: "imagen", titulo: "Su cumpleaños 80", url: "" },
-    { id: "d7", tipo: "imagen", titulo: "Paseo a la playa", url: "" },
-    { id: "d8", tipo: "imagen", titulo: "Con sus nietos", url: "" },
-    { id: "d9", tipo: "imagen", titulo: "Su casa en Talca", url: "" },
+    { id: "d1", tipo: "imagen", titulo: "Navidad en familia", url: assetPath("/ejemplos/recuerdo-navidad.webp") },
+    { id: "d2", tipo: "imagen", titulo: "El jardín", url: assetPath("/ejemplos/recuerdo-jardin.webp") },
+    { id: "d3", tipo: "imagen", titulo: "Su cumpleaños 80", url: assetPath("/ejemplos/recuerdo-cumpleanos.webp") },
+    { id: "d7", tipo: "imagen", titulo: "Paseo a la playa", url: assetPath("/ejemplos/recuerdo-playa.webp") },
+    { id: "d8", tipo: "imagen", titulo: "Con sus nietos", url: assetPath("/ejemplos/recuerdo-nietos.webp") },
+    { id: "d9", tipo: "imagen", titulo: "Su casa en Talca", url: assetPath("/ejemplos/recuerdo-casa.webp") },
     { id: "d4", tipo: "audio", titulo: "La abuela cantando", url: "", mime: "audio/mpeg" },
     { id: "d10", tipo: "audio", titulo: "Saludo de cumpleaños", url: "", mime: "audio/mpeg" },
     {
@@ -265,7 +267,7 @@ export const demoRecuerdo: RecuerdoAbierto = {
         ],
       },
       adjuntos: {
-        "IMG-20240312-WA0001.jpg": { tipo: "imagen", url: "", mime: "image/jpeg" },
+        "IMG-20240312-WA0001.jpg": { tipo: "imagen", url: assetPath("/ejemplos/recuerdo-chat-sopaipillas.webp"), mime: "image/jpeg" },
         "STK-20240312-WA0002.webp": { tipo: "imagen", url: "", mime: "image/webp" },
         "PTT-20240312-WA0003.opus": { tipo: "audio", url: "", mime: "audio/ogg" },
       },

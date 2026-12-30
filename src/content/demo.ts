@@ -1,8 +1,10 @@
 import type { CardData } from "@/lib/card";
+import { assetPath } from "@/config/deploy";
 
 /**
  * Perfiles de DEMOSTRACIÓN. Todos los datos son FICTICIOS:
- * nombres inventados, teléfonos y correos que no existen.
+ * nombres inventados, teléfonos y correos que no existen. Las fotos son de
+ * bancos de imágenes de uso libre (Unsplash), en /public/ejemplos.
  */
 export const demoCard: CardData = {
   nombre: "Camila Rojas",
@@ -17,7 +19,7 @@ export const demoCard: CardData = {
     { red: "instagram", url: "https://instagram.com/estudio.ejemplo" },
     { red: "linkedin", url: "https://www.linkedin.com/in/camila-rojas-ejemplo" },
   ],
-  avatarUrl: null,
+  avatarUrl: assetPath("/ejemplos/camila.webp"),
 };
 
 export const demoSos = {

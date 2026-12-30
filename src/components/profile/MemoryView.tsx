@@ -61,7 +61,7 @@ export function MemoryView({ data, demo = false, compact = false }: Props) {
     <div className={compact ? "pb-4" : "pb-8"}>
       {/* Portada */}
       <div className={`relative overflow-hidden bg-gradient-to-br from-recuerdo/45 via-recuerdo/15 to-surface-2 ${compact ? "h-28" : "h-40 sm:h-52"}`}>
-        {portada && <Imagen foto={portada} demo={demo} etiqueta={false} className="h-full w-full object-cover" />}
+        {portada && <Imagen foto={portada} etiqueta={false} className="h-full w-full object-cover" />}
       </div>
 
       <div className={compact ? "px-4" : "px-5 sm:px-6"}>
@@ -72,7 +72,7 @@ export function MemoryView({ data, demo = false, compact = false }: Props) {
           }`}
         >
           {principal ? (
-            <Imagen foto={principal} demo={demo} etiqueta={false} className="h-full w-full object-cover" />
+            <Imagen foto={principal} etiqueta={false} className="h-full w-full object-cover" />
           ) : (
             <span className="grid h-full w-full place-items-center" aria-hidden="true">
               <Heart className={compact ? "h-7 w-7" : "h-10 w-10"} />
@@ -158,8 +158,8 @@ export function MemoryView({ data, demo = false, compact = false }: Props) {
 }
 
 /** Una foto, o un marcador si es el ejemplo. */
-function Imagen({ foto, demo, etiqueta = true, className = "" }: { foto: Foto; demo: boolean; etiqueta?: boolean; className?: string }) {
-  if (demo || !foto.url) {
+function Imagen({ foto, etiqueta = true, className = "" }: { foto: Foto; etiqueta?: boolean; className?: string }) {
+  if (!foto.url) {
     return (
       <div className={`grid place-items-center bg-gradient-to-br from-recuerdo/35 to-surface-2 text-text-muted ${className}`}>
         <span className="flex flex-col items-center gap-1 text-xs">
@@ -184,7 +184,7 @@ function Fotos({ fotos, demo, compact }: { fotos: Foto[]; demo: boolean; compact
       <ul className="grid grid-cols-3 gap-1">
         {fotos.slice(0, 6).map((f) => (
           <li key={f.id}>
-            <Imagen foto={f} demo={demo} etiqueta={false} className="aspect-square w-full rounded-lg object-cover" />
+            <Imagen foto={f} etiqueta={false} className="aspect-square w-full rounded-lg object-cover" />
           </li>
         ))}
       </ul>
@@ -201,7 +201,7 @@ function Fotos({ fotos, demo, compact }: { fotos: Foto[]; demo: boolean; compact
               onClick={() => setAbierta(i)}
               className="block w-full overflow-hidden rounded-xl transition-opacity hover:opacity-90"
             >
-              <Imagen foto={f} demo={demo} etiqueta={false} className="aspect-square w-full object-cover" />
+              <Imagen foto={f} etiqueta={false} className="aspect-square w-full object-cover" />
               <span className="sr-only">Ver {f.titulo ?? `la foto ${i + 1}`} en grande</span>
             </button>
           </li>
