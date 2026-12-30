@@ -89,7 +89,7 @@ export function Footer() {
             </p>
           )}
           <p>
-            Precios en pesos chilenos, de referencia y sujetos a cambio. Conoce tus derechos como consumidor en{" "}
+            Precios de referencia, sujetos a cambio. Conoce tus derechos como consumidor en{" "}
             <a href="https://www.sernac.cl" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text">
               sernac.cl
             </a>

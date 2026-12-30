@@ -28,6 +28,7 @@ import { formatCLP } from "@/lib/format";
 import { RENOVACION_ANUAL } from "@/lib/recuerdos";
 import { HowItWorksSteps } from "./HowItWorks";
 import { LiveDemo } from "./LiveDemo";
+import { RecuerdoPlanes } from "./RecuerdoPlanes";
 import { YourCircle } from "./YourCircle";
 
 /* ------------------------------------------------------------------ */
@@ -224,9 +225,8 @@ export function Privacy() {
               ))}
             </ul>
             <p className="mt-4">
-              No vendemos tus datos. Tus datos de salud solo se guardan si tú das tu permiso, como
-              pide la ley chilena de datos personales (Ley 21.719), y puedes retirarlo cuando
-              quieras.
+              No vendemos tus datos. Tus datos de salud solo se guardan si tú das tu permiso, y
+              puedes retirarlo cuando quieras.
             </p>
             <p className="mt-3">
               El detalle está en nuestra{" "}
@@ -260,47 +260,18 @@ const planIncludes: Record<ProductKind, string[]> = {
   presentacion: ["Tu tarjeta, lista para acercar", "Tu página, que cambias cuando quieras", "Botón para guardarte en contactos"],
   sos: ["Tu pulsera de silicona", "Tú eliges qué datos se ven", "Tus contactos de emergencia"],
   mascota: ["La placa para su collar", "Su foto, su nombre y a quién llamar", "Modo búsqueda si se pierde"],
-  conductor: ["Tu tarjeta para el auto", "Documentos protegidos con tu clave", "Fechas de vencimiento a la vista"],
+  conductor: [
+    "Tarjeta o sticker para el parabrisas",
+    "Padrón, permiso de circulación, revisión técnica y SOAP",
+    "Documentos protegidos con tu clave",
+    "Fechas de vencimiento a la vista",
+  ],
+  // En Recuerdos, el plan elegido suma arriba sus chats y su espacio (ver RecuerdoPlanes).
   recuerdo: [
-    "Llavero, tarjeta o sticker",
-    "Guardas fotos, audios, textos y chats de WhatsApp",
-    "Los videos no se guardan",
-    `2 años incluidos; después, ${formatCLP(RENOVACION_ANUAL)} al año`,
+    "Fotos, audios y textos, sin videos",
+    `2 años incluidos, luego ${formatCLP(RENOVACION_ANUAL)} al año`,
   ],
 };
-
-/**
- * Diferencia entre los planes de Recuerdos. Cantidades aproximadas: las fotos
- * se guardan achicadas (unos 400 KB cada una, ver lib/achicar-foto.ts).
- */
-function RecuerdoPlanes() {
-  const planes = [
-    {
-      nombre: "Básico",
-      espacio: "100 MB · unas 200 fotos",
-      chat: "Chats solo con el texto de los mensajes.",
-    },
-    {
-      nombre: "Premium",
-      espacio: "250 MB · unas 500 fotos",
-      chat: "Chats completos, como en WhatsApp: con sus fotos, stickers y notas de voz.",
-    },
-  ];
-  return (
-    <div className="mt-5 grid gap-2">
-      {planes.map((pl) => (
-        <div key={pl.nombre} className="rounded-xl border border-border bg-surface-2/60 p-3 text-sm">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-2">
-            <span className="font-semibold">{pl.nombre}</span>
-            <span className="text-xs text-text-muted">{pl.espacio}</span>
-          </p>
-          <p className="mt-1 leading-relaxed text-text-muted">{pl.chat}</p>
-        </div>
-      ))}
-      <p className="text-xs text-text-muted">Cantidades aproximadas: dependen del tamaño de cada archivo.</p>
-    </div>
-  );
-}
 
 /** products: catálogo con precios de Supabase (ver lib/catalog.ts). */
 export function Pricing({ products }: { products: Product[] }) {
@@ -311,20 +282,26 @@ export function Pricing({ products }: { products: Product[] }) {
           id="precios-title"
           eyebrow="Precios"
           title="Sabes cuánto pagas desde el principio"
-          description="Precios en pesos chilenos. Por ahora entregamos en mano: gratis en Los Álamos y alrededores, y a convenir en las comunas cercanas. Coordinamos todo contigo por WhatsApp."
+          description="Por ahora entregamos en mano: gratis en Los Álamos y alrededores, y a convenir en las comunas cercanas. Coordinamos todo contigo por WhatsApp."
         />
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* 3 arriba y 2 centrados abajo en escritorio; en tablet, el último ocupa el centro. */}
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {products.map((p, i) => {
             const color = productColors[p.kind];
+            const conPlanes = p.kind === "recuerdo" && p.price !== null && p.premiumPrice != null;
             return (
               <Reveal
                 as="li"
                 key={p.slug}
                 delay={i * 0.06}
-                className="flex flex-col rounded-[var(--radius-card)] border border-border bg-surface p-6"
+                className="flex flex-col rounded-[var(--radius-card)] border border-border bg-surface p-6 lg:col-span-2 lg:[&:nth-child(4)]:col-start-2 sm:max-lg:last:col-span-2 sm:max-lg:last:w-[calc(50%-0.625rem)] sm:max-lg:last:justify-self-center"
               >
                 <span className="h-1.5 w-10 rounded-full" style={{ background: color }} aria-hidden="true" />
                 <h3 className="mt-5 font-display text-lg font-bold">{p.name}</h3>
+                {conPlanes ? (
+                  <RecuerdoPlanes name={p.name} color={color} price={p.price!} premiumPrice={p.premiumPrice!} includes={planIncludes.recuerdo} />
+                ) : (
+                <>
                 <p className="mt-4">
                   {p.price !== null ? (
                     <>
@@ -350,7 +327,6 @@ export function Pricing({ products }: { products: Product[] }) {
                     </li>
                   ))}
                 </ul>
-                {p.kind === "recuerdo" && <RecuerdoPlanes />}
                 <div className="mt-auto pt-8">
                   {p.price !== null ? (
                     <ButtonLink
@@ -373,6 +349,8 @@ export function Pricing({ products }: { products: Product[] }) {
                     </ButtonLink>
                   )}
                 </div>
+                </>
+                )}
               </Reveal>
             );
           })}
