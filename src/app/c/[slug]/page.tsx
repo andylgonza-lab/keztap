@@ -284,20 +284,21 @@ async function MascotaContent({ slug }: { slug: string }) {
  * Con ?visita=1 la dueña ve lo mismo que cualquier otra persona.
  */
 async function ConductorContent({ slug, comoVisita }: { slug: string; comoVisita: boolean }) {
-  const conClave = (
+  const conClave = (otraCuenta = false) => (
     <div className="overflow-hidden rounded-[2rem] border border-border bg-surface/80 backdrop-blur">
+      {otraCuenta && <OtraCuenta />}
       <ClaveGate slug={slug} action={abrirDocumentos} minutos={MINUTOS_ENLACE} />
     </div>
   );
-  if (comoVisita) return conClave;
+  if (comoVisita) return conClave();
 
   const user = await getCurrentUser();
-  if (!user) return conClave;
+  if (!user) return conClave();
 
   // RLS: solo encuentra la tarjeta y el vehículo si son de esta persona.
   const supabase = await createClient();
   const { data: tag } = await supabase.from("tags").select("id").eq("slug", slug).eq("owner_id", user.id).maybeSingle();
-  if (!tag) return conClave;
+  if (!tag) return conClave(true);
   const { data: veh } = await supabase.from("vehicles").select("id").eq("tag_id", tag.id).maybeSingle();
   if (!veh) {
     return (
@@ -337,9 +338,11 @@ async function ConductorContent({ slug, comoVisita }: { slug: string; comoVisita
  */
 async function RecuerdoContent({ slug, comoVisita }: { slug: string; comoVisita: boolean }) {
   // 1. ¿Es la dueña? (RLS: solo encuentra la tarjeta si es suya)
+  let otraCuenta = false;
   if (!comoVisita) {
     const user = await getCurrentUser();
     if (user) {
+      otraCuenta = true;
       const supabase = await createClient();
       const { data: tag } = await supabase.from("tags").select("id").eq("slug", slug).eq("owner_id", user.id).maybeSingle();
       if (tag) {
@@ -413,9 +416,12 @@ async function RecuerdoContent({ slug, comoVisita }: { slug: string; comoVisita:
   }
   if (mem.visibilidad === "privada") {
     return (
-      <Message icon={<Lock className="h-6 w-6" />} title="Este recuerdo es privado">
-        Su dueño eligió guardarlo solo para sí. Si es tuyo, entra a tu espacio para verlo.
-      </Message>
+      <>
+        {otraCuenta && <OtraCuenta suelta />}
+        <Message icon={<Lock className="h-6 w-6" />} title="Este recuerdo es privado">
+          Su dueño eligió guardarlo solo para sí. Si es tuyo, entra a tu espacio para verlo.
+        </Message>
+      </>
     );
   }
   if (publico) {
@@ -427,8 +433,28 @@ async function RecuerdoContent({ slug, comoVisita }: { slug: string; comoVisita:
   }
   return (
     <RecuerdoCaja>
+      {otraCuenta && <OtraCuenta />}
       <RecuerdoGate slug={slug} action={abrirRecuerdo} minutos={MINUTOS_ENLACE_RECUERDO} />
     </RecuerdoCaja>
+  );
+}
+
+/**
+ * Quien abre la tarjeta tiene la sesión abierta, pero con una cuenta que no
+ * es la dueña (por ejemplo, otra cuenta de Google del mismo celular). Le
+ * explica por qué se pide la clave. No muestra a quién pertenece la tarjeta.
+ */
+function OtraCuenta({ suelta = false }: { suelta?: boolean }) {
+  return (
+    <div className={suelta ? "mb-4" : "px-5 pt-6 sm:px-6"}>
+      <Notice>
+        Entraste a {brand.name} con una cuenta que no es la dueña de esta tarjeta. Si es tuya, sal de tu espacio y vuelve a
+        entrar con la cuenta con que la dejaste lista: así se abre sin clave.{" "}
+        <Link href="/mi-espacio" className="font-semibold underline underline-offset-4">
+          Ir a mi espacio
+        </Link>
+      </Notice>
+    </div>
   );
 }
 
