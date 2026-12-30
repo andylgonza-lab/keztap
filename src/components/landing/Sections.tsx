@@ -263,11 +263,44 @@ const planIncludes: Record<ProductKind, string[]> = {
   conductor: ["Tu tarjeta para el auto", "Documentos protegidos con tu clave", "Fechas de vencimiento a la vista"],
   recuerdo: [
     "Llavero, tarjeta o sticker",
-    "Básico: 100 MB, chats solo con su texto",
-    "Premium: 250 MB, chats completos con fotos y audios",
+    "Guardas fotos, audios, textos y chats de WhatsApp",
+    "Los videos no se guardan",
     `2 años incluidos; después, ${formatCLP(RENOVACION_ANUAL)} al año`,
   ],
 };
+
+/**
+ * Diferencia entre los planes de Recuerdos. Cantidades aproximadas: las fotos
+ * se guardan achicadas (unos 400 KB cada una, ver lib/achicar-foto.ts).
+ */
+function RecuerdoPlanes() {
+  const planes = [
+    {
+      nombre: "Básico",
+      espacio: "100 MB · unas 200 fotos",
+      chat: "Chats solo con el texto de los mensajes.",
+    },
+    {
+      nombre: "Premium",
+      espacio: "250 MB · unas 500 fotos",
+      chat: "Chats completos, como en WhatsApp: con sus fotos, stickers y notas de voz.",
+    },
+  ];
+  return (
+    <div className="mt-5 grid gap-2">
+      {planes.map((pl) => (
+        <div key={pl.nombre} className="rounded-xl border border-border bg-surface-2/60 p-3 text-sm">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <span className="font-semibold">{pl.nombre}</span>
+            <span className="text-xs text-text-muted">{pl.espacio}</span>
+          </p>
+          <p className="mt-1 leading-relaxed text-text-muted">{pl.chat}</p>
+        </div>
+      ))}
+      <p className="text-xs text-text-muted">Cantidades aproximadas: dependen del tamaño de cada archivo.</p>
+    </div>
+  );
+}
 
 /** products: catálogo con precios de Supabase (ver lib/catalog.ts). */
 export function Pricing({ products }: { products: Product[] }) {
@@ -317,6 +350,7 @@ export function Pricing({ products }: { products: Product[] }) {
                     </li>
                   ))}
                 </ul>
+                {p.kind === "recuerdo" && <RecuerdoPlanes />}
                 <div className="mt-auto pt-8">
                   {p.price !== null ? (
                     <ButtonLink

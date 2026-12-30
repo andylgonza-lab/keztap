@@ -67,7 +67,7 @@ export const faqs: { grupo: GrupoFaq; q: string; a: string }[] = [
   {
     grupo: "productos",
     q: "¿Qué diferencia hay entre Recuerdos Básico y Premium?",
-    a: "El Básico tiene 100 MB para fotos, audios y textos, y guarda tus chats de WhatsApp solo con su texto. El Premium tiene 250 MB y guarda el chat completo: con sus fotos, stickers y notas de voz, como lo ves en WhatsApp. Los videos no se guardan en ninguno. Si empiezas con el Básico, después puedes pasarte al Premium sin perder nada.",
+    a: "En los dos guardas fotos, audios, textos y chats de WhatsApp. La gran diferencia está en los chats: el Básico guarda solo el texto de los mensajes, y el Premium guarda el chat completo, con sus fotos, stickers y notas de voz, como lo ves en WhatsApp. También cambia el espacio: el Básico tiene 100 MB (unas 200 fotos) y el Premium 250 MB (unas 500 fotos). Los videos no se guardan en ninguno. Si empiezas con el Básico, después puedes pasarte al Premium sin perder nada.",
   },
   {
     grupo: "productos",

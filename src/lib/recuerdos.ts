@@ -13,7 +13,7 @@
 
 import { assetPath } from "@/config/deploy";
 
-/** Renovación por 1 año, después de los 3 incluidos (CLP). Cubre servidor y almacenamiento. */
+/** Renovación por 1 año, después de los 2 incluidos (CLP). Cubre servidor y almacenamiento. */
 export const RENOVACION_ANUAL = 9990;
 
 export const planes = ["basico", "premium"] as const;

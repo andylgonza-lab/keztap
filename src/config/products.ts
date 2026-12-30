@@ -112,8 +112,9 @@ export const products: Product[] = [
     premiumPrice: 39990,
     formats: ["Llavero", "Tarjeta", "Sticker"],
     features: [
-      "Fotos, audios y chats de WhatsApp",
-      "Premium: el chat completo, con fotos y notas de voz",
+      "Fotos, audios, textos y chats de WhatsApp (sin videos)",
+      "Básico: 100 MB y chats solo con su texto",
+      "Premium: 250 MB y el chat completo, con fotos, stickers y notas de voz",
       "Solo para ti, con clave o para todos",
       "2 años incluidos; después, renovación anual de $9.990",
     ],
